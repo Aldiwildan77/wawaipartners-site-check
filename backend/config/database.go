@@ -20,9 +20,10 @@ type Database struct {
 	Port     int    `env:"DB_PORT" envDefault:"3306"`
 	User     string `env:"DB_USER" envDefault:"root"`
 	Password string `env:"DB_PASSWORD" envDefault:""`
-	Name     string `env:"DB_NAME" envDefault:""`
+	Schema   string `env:"DB_SCHEMA" envDefault:""`
 	Charset  string `env:"DB_CHARSET" envDefault:"utf8mb4"`
 	Debug    bool   `env:"DB_DEBUG" envDefault:"false"`
+	TimeZone string `env:"DB_TIMEZONE" envDefault:"UTC"`
 	Dialect  string `env:"DB_DIALECT" envDefault:"mysql"`
 }
 
@@ -35,7 +36,7 @@ func (d Database) GetDialector() gorm.Dialector {
 			d.Password,
 			d.Host,
 			d.Port,
-			d.Name,
+			d.Schema,
 		)
 		return mysql.Open(dsn)
 	case string(DialectPostgres):
@@ -43,7 +44,7 @@ func (d Database) GetDialector() gorm.Dialector {
 			d.Host,
 			d.User,
 			d.Password,
-			d.Name,
+			d.Schema,
 			d.Port,
 		)
 		return postgres.Open(dsn)
