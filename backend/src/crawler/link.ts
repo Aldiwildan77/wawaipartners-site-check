@@ -72,7 +72,11 @@ export async function checkLinks(links: string[], timeoutMs: number): Promise<Li
 
     // 500–599 → server problem
     if (status >= 500 && status < 600) {
-      report.serverError.push({ url, httpCode: status, httpCodeText: STATUS_CODES[status] });
+      report.serverError.push({
+        url,
+        httpCode: status,
+        httpCodeText: STATUS_CODES[status] || "Server Error",
+      });
       continue;
     }
 
