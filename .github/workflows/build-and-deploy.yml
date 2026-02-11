@@ -1,0 +1,114 @@
+name: Smart Build and Deploy (pnpm)
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      ##################################################
+      # Detect Changes
+      ##################################################
+      - name: Detect changes
+        id: changes
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            backend:
+              - 'backend/**'
+            frontend:
+              - 'frontend/**'
+
+      ##################################################
+      # Stop early if nothing changed
+      ##################################################
+      - name: Stop if no relevant changes
+        if: steps.changes.outputs.backend == 'false' && steps.changes.outputs.frontend == 'false'
+        run: |
+          echo "No backend or frontend changes detected."
+          exit 0
+
+      ##################################################
+      # Setup Node + PNPM
+      ##################################################
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 8
+
+      ##################################################
+      # Backend Build (only if changed)
+      ##################################################
+      - name: Install backend deps
+        if: steps.changes.outputs.backend == 'true'
+        run: |
+          cd backend
+          pnpm install --frozen-lockfile
+
+      - name: Build backend
+        if: steps.changes.outputs.backend == 'true'
+        run: |
+          cd backend
+          pnpm build
+
+      ##################################################
+      # Frontend Build (only if changed)
+      ##################################################
+      - name: Install frontend deps
+        if: steps.changes.outputs.frontend == 'true'
+        run: |
+          cd frontend
+          pnpm install --frozen-lockfile
+
+      - name: Build frontend
+        if: steps.changes.outputs.frontend == 'true'
+        run: |
+          cd frontend
+          pnpm build
+
+      ##################################################
+      # Prepare Deploy Branch
+      ##################################################
+      - name: Push to deploy branch
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+
+          git checkout deploy || git checkout -b deploy
+          git rm -rf . || true
+
+          ################################
+          # Backend (only if changed)
+          ################################
+          if [ "${{ steps.changes.outputs.backend }}" = "true" ]; then
+            mkdir -p backend
+            cp -r backend/dist backend/
+            cp backend/package.json backend/
+            cp backend/pnpm-lock.yaml backend/
+          fi
+
+          ################################
+          # Frontend (only if changed)
+          ################################
+          if [ "${{ steps.changes.outputs.frontend }}" = "true" ]; then
+            mkdir -p public_html
+            cp -r frontend/dist/* public_html/
+          fi
+
+          git add .
+          git commit -m "Deploy build from $GITHUB_SHA" || echo "No changes"
+          git push origin deploy --force
