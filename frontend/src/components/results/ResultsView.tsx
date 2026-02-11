@@ -13,15 +13,15 @@ interface ResultsViewProps {
 
 export function ResultsView({ url, results, onReset }: ResultsViewProps) {
   return (
-    <div className='w-full max-w-4xl space-y-6'>
-      <div className='text-center mb-8'>
-        <h2 className='text-3xl font-semibold text-text-primary mb-2'>
+    <div className='w-full max-w-4xl space-y-4 md:space-y-6'>
+      <div className='text-center mb-6 md:mb-8'>
+        <h2 className='text-2xl md:text-3xl font-semibold text-text-primary mb-2'>
           Quality Check Results
         </h2>
-        <p className='text-text-secondary break-all'>{url}</p>
+        <p className='text-sm md:text-base text-text-secondary break-all px-4'>{url}</p>
       </div>
 
-      <div className='grid gap-6'>
+      <div className='grid gap-4 md:gap-6'>
         {results.page_counter && <PageCounter data={results.page_counter} />}
 
         {results.emails && <EmailsFound emails={results.emails} />}
@@ -37,7 +37,7 @@ export function ResultsView({ url, results, onReset }: ResultsViewProps) {
 
       <button
         onClick={onReset}
-        className='w-full bg-surface hover:bg-border text-text-primary font-medium py-3 px-6 rounded-xl border border-border transition-colors'
+        className='w-full bg-surface hover:bg-border text-text-primary font-medium py-2.5 md:py-3 px-4 md:px-6 rounded-xl border border-border transition-colors text-sm md:text-base'
       >
         Start New Scan
       </button>

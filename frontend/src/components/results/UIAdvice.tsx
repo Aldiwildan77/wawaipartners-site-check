@@ -45,21 +45,21 @@ export function UIAdvice({ data }: UIAdviceProps) {
   };
 
   return (
-    <div className='bg-surface rounded-xl border border-border p-6'>
-      <div className='flex items-start gap-4'>
-        <div className='shrink-0 w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-2xl'>
+    <div className='bg-surface rounded-xl border border-border p-4 md:p-6'>
+      <div className='flex items-start gap-3 md:gap-4'>
+        <div className='shrink-0 w-10 h-10 md:w-12 md:h-12 bg-primary/10 rounded-xl flex items-center justify-center text-xl md:text-2xl'>
           🎨
         </div>
         <div className='flex-1'>
-          <h3 className='text-lg font-semibold text-text-primary mb-2'>
+          <h3 className='text-base md:text-lg font-semibold text-text-primary mb-2'>
             UI/UX Recommendations
           </h3>
-          <p className='text-text-secondary mb-4'>{data.summary}</p>
+          <p className='text-sm md:text-base text-text-secondary mb-4'>{data.summary}</p>
 
           {(data.desktop_issues !== undefined ||
             data.mobile_issues !== undefined ||
             data.tablet_issues !== undefined) && (
-            <div className='grid grid-cols-3 gap-3 mb-4'>
+            <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4'>
               {data.desktop_issues !== undefined && (
                 <div className='bg-background px-4 py-3 rounded-lg'>
                   <div className='text-sm text-text-secondary'>Desktop</div>

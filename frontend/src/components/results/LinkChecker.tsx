@@ -30,18 +30,18 @@ export function LinkChecker({ data }: LinkCheckerProps) {
   };
 
   return (
-    <div className='bg-surface rounded-xl border border-border p-6'>
-      <div className='flex items-start gap-4'>
-        <div className='shrink-0 w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-2xl'>
+    <div className='bg-surface rounded-xl border border-border p-4 md:p-6'>
+      <div className='flex items-start gap-3 md:gap-4'>
+        <div className='shrink-0 w-10 h-10 md:w-12 md:h-12 bg-primary/10 rounded-xl flex items-center justify-center text-xl md:text-2xl'>
           🔗
         </div>
         <div className='flex-1'>
-          <h3 className='text-lg font-semibold text-text-primary mb-4'>
+          <h3 className='text-base md:text-lg font-semibold text-text-primary mb-3 md:mb-4'>
             Link Checker
           </h3>
 
           {data.total !== undefined && (
-            <div className='grid grid-cols-3 gap-3 mb-4'>
+            <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4'>
               <div className='bg-background px-4 py-3 rounded-lg'>
                 <div className='text-sm text-text-secondary'>Total Links</div>
                 <div className='text-2xl font-semibold text-text-primary'>
