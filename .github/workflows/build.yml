@@ -118,10 +118,24 @@ jobs:
 
           git checkout deploy || git checkout -b deploy
 
-          # Safe remove (ignore if empty branch)
-          git rm -rf . 2>/dev/null || true
+          ################################
+          # Remove only what changed
+          ################################
+          if [ "${{ steps.changes.outputs.backend }}" = "true" ]; then
+            echo "Removing old backend artifacts..."
+            rm -rf backend
+          fi
 
-          # Only copy if artifacts exist
+          if [ "${{ steps.changes.outputs.frontend }}" = "true" ]; then
+            echo "Removing old frontend artifacts..."
+            # Remove frontend files at root (but keep backend folder)
+            find . -maxdepth 1 -type f -delete
+            find . -maxdepth 1 -type d ! -name '.' ! -name '..' ! -name '.git' ! -name 'backend' -exec rm -rf {} +
+          fi
+
+          ################################
+          # Copy new artifacts
+          ################################
           if [ -d deploy-temp ]; then
             cp -r deploy-temp/* .
             rm -rf deploy-temp
