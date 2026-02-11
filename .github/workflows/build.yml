@@ -20,29 +20,6 @@ jobs:
           persist-credentials: true
 
       ##################################################
-      # Detect Changes
-      ##################################################
-      - name: Detect changes
-        id: changes
-        uses: dorny/paths-filter@v3
-        with:
-          filters: |
-            backend:
-              - 'backend/**'
-            frontend:
-              - 'frontend/**'
-
-      ##################################################
-      # Stop early if nothing changed
-      ##################################################
-      - name: Stop if no relevant changes
-        if: steps.changes.outputs.backend == 'false' && steps.changes.outputs.frontend == 'false'
-        run: |
-          echo "No backend or frontend changes detected."
-          echo "Skipping deploy."
-          exit 0
-
-      ##################################################
       # Setup Node + PNPM
       ##################################################
       - name: Setup Node
@@ -56,93 +33,63 @@ jobs:
           version: 10
 
       ##################################################
-      # Backend Build (only if changed)
+      # Backend Build
       ##################################################
       - name: Install backend deps
-        if: steps.changes.outputs.backend == 'true'
         run: |
           cd backend
           pnpm install --frozen-lockfile
 
       - name: Build backend
-        if: steps.changes.outputs.backend == 'true'
         run: |
           cd backend
           pnpm build
 
       ##################################################
-      # Frontend Build (only if changed)
+      # Frontend Build
       ##################################################
       - name: Install frontend deps
-        if: steps.changes.outputs.frontend == 'true'
         run: |
           cd frontend
           pnpm install --frozen-lockfile
 
       - name: Build frontend
-        if: steps.changes.outputs.frontend == 'true'
         run: |
           cd frontend
           pnpm build
 
       ##################################################
-      # Prepare Deploy Branch SAFELY
+      # Prepare Deploy Artifacts
       ##################################################
       - name: Prepare deploy artifacts
-        if: steps.changes.outputs.backend == 'true' || steps.changes.outputs.frontend == 'true'
         run: |
           mkdir deploy-temp
 
-          ################################
           # Backend artifacts
-          ################################
-          if [ "${{ steps.changes.outputs.backend }}" = "true" ]; then
-            mkdir -p deploy-temp/backend
-            cp -r backend/dist deploy-temp/backend/
-            cp backend/package.json deploy-temp/backend/
-            cp backend/pnpm-lock.yaml deploy-temp/backend/
-          fi
+          mkdir -p deploy-temp/backend
+          cp -r backend/dist deploy-temp/backend/
+          cp backend/package.json deploy-temp/backend/
+          cp backend/pnpm-lock.yaml deploy-temp/backend/
 
-          ################################
           # Frontend artifacts (at root for Cloudways)
-          ################################
-          if [ "${{ steps.changes.outputs.frontend }}" = "true" ]; then
-            cp -r frontend/dist/* deploy-temp/
-          fi
+          cp -r frontend/dist/* deploy-temp/
 
+      ##################################################
+      # Push to Deploy Branch
+      ##################################################
       - name: Push to deploy branch
-        if: steps.changes.outputs.backend == 'true' || steps.changes.outputs.frontend == 'true'
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
 
           git checkout deploy || git checkout -b deploy
 
-          ################################
-          # Remove only what changed
-          ################################
-          if [ "${{ steps.changes.outputs.backend }}" = "true" ]; then
-            echo "Removing old backend artifacts..."
-            rm -rf backend
-          fi
+          # Remove everything except .git
+          git rm -rf . 2>/dev/null || true
 
-          if [ "${{ steps.changes.outputs.frontend }}" = "true" ]; then
-            echo "Removing old frontend artifacts..."
-            # Remove frontend files at root (but keep backend folder)
-            find . -maxdepth 1 -type f -delete
-            find . -maxdepth 1 -type d ! -name '.' ! -name '..' ! -name '.git' ! -name 'backend' -exec rm -rf {} +
-          fi
-
-          ################################
           # Copy new artifacts
-          ################################
-          if [ -d deploy-temp ]; then
-            cp -r deploy-temp/* .
-            rm -rf deploy-temp
-          else
-            echo "No deploy artifacts found. Skipping."
-            exit 0
-          fi
+          cp -r deploy-temp/* .
+          rm -rf deploy-temp
 
           git add .
           git commit -m "Deploy build from $GITHUB_SHA" || echo "No changes"
