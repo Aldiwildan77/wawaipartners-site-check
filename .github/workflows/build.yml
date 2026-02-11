@@ -39,6 +39,7 @@ jobs:
         if: steps.changes.outputs.backend == 'false' && steps.changes.outputs.frontend == 'false'
         run: |
           echo "No backend or frontend changes detected."
+          echo "Skipping deploy."
           exit 0
 
       ##################################################
@@ -88,6 +89,7 @@ jobs:
       # Prepare Deploy Branch SAFELY
       ##################################################
       - name: Prepare deploy artifacts
+        if: steps.changes.outputs.backend == 'true' || steps.changes.outputs.frontend == 'true'
         run: |
           mkdir deploy-temp
 
@@ -110,16 +112,24 @@ jobs:
           fi
 
       - name: Push to deploy branch
+        if: steps.changes.outputs.backend == 'true' || steps.changes.outputs.frontend == 'true'
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
 
           git checkout deploy || git checkout -b deploy
-          git rm -rf . || true
 
-          cp -r deploy-temp/* .
+          # Safe remove (ignore if empty branch)
+          git rm -rf . 2>/dev/null || true
 
-          rm -rf deploy-temp
+          # Only copy if artifacts exist
+          if [ -d deploy-temp ]; then
+            cp -r deploy-temp/* .
+            rm -rf deploy-temp
+          else
+            echo "No deploy artifacts found. Skipping."
+            exit 0
+          fi
 
           git add .
           git commit -m "Deploy build from $GITHUB_SHA" || echo "No changes"
