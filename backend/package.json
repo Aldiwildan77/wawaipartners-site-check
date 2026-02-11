@@ -12,7 +12,11 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write ."
   },
-  "keywords": [],
+  "keywords": [
+    "fastify",
+    "api",
+    "sitecheck"
+  ],
   "author": {
     "email": "aldiwild77@gmail.com",
     "name": "Muhammad Wildan Aldiansyah",
