@@ -70,12 +70,33 @@ function App() {
   const handleStartScan = async () => {
     if (!url || selectedChecks.length === 0) return;
 
+    let processedUrl = url.trim();
+
+    // Check if URL has a protocol
+    const protocolMatch = processedUrl.match(/^(\w+):\/\//i);
+
+    if (protocolMatch) {
+      // Has a protocol - check if it's http or https
+      const protocol = protocolMatch[1].toLowerCase();
+      if (protocol !== 'http' && protocol !== 'https') {
+        setState('error');
+        setError(`Invalid protocol "${protocol}://". Only HTTP and HTTPS are supported.`);
+        return;
+      }
+    } else {
+      // No protocol - add https://
+      processedUrl = `https://${processedUrl}`;
+    }
+
+    // Update the URL state to show the full URL
+    setUrl(processedUrl);
+
     try {
       setState('scanning');
       setError(null);
       setShowChecksMenu(false);
 
-      const response = await startScan({ url, checks: selectedChecks });
+      const response = await startScan({ url: processedUrl, checks: selectedChecks });
       setScanId(response.scan_id);
 
       // Poll for status
