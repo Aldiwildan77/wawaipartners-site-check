@@ -74,6 +74,7 @@ function App() {
       setState('scanning');
       setError(null);
       setShowChecksMenu(false);
+
       const response = await startScan({ url, checks: selectedChecks });
       setScanId(response.scan_id);
 
