@@ -1,12 +1,12 @@
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 
+import { jsonSchemaTransform } from "fastify-type-provider-zod";
 import { app } from "./app.js";
 import { env } from "./config/index.js";
+import { scan } from "./routes/scan.js";
 
 async function start() {
-  // await app.register(scanRoutes);
-
   if (env.NODE_ENV === "development") {
     // Swagger JSON
     await app.register(swagger, {
@@ -18,6 +18,7 @@ async function start() {
         },
         servers: [{ url: `${env.HOST}:${env.PORT}` }],
       },
+      transform: jsonSchemaTransform,
     });
 
     // Swagger UI
@@ -30,6 +31,7 @@ async function start() {
     });
   }
 
+  await app.register(scan);
   await app.listen({ port: env.PORT, host: env.HOST });
 }
 

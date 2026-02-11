@@ -1,0 +1,89 @@
+import { constants } from "http2";
+import pLimit from "p-limit";
+import { fetch } from "undici";
+import { LinkReport } from "./types.js";
+
+export interface LinkCheckResult {
+  url: string;
+  status: number;
+  ok: boolean;
+}
+
+export async function checkLinkStatus(url: string, timeoutMs: number) {
+  try {
+    const response = await fetch(url, {
+      method: "GET",
+      signal: AbortSignal.timeout(timeoutMs),
+      redirect: "follow",
+    });
+
+    const categoryMap = {
+      [constants.HTTP_STATUS_OK]: "ok",
+      [constants.HTTP_STATUS_NOT_FOUND]: "broken",
+      [constants.HTTP_STATUS_FORBIDDEN]: "blocked",
+      [constants.HTTP_STATUS_INTERNAL_SERVER_ERROR]: "server_error",
+      999: "blocked",
+    };
+
+    return {
+      url,
+      status: response.status,
+      category: categoryMap[response.status] || null,
+    };
+  } catch {
+    return {
+      url,
+      status: 0,
+      category: "failed",
+    };
+  }
+}
+
+export async function checkLinks(links: string[], timeoutMs: number): Promise<LinkReport> {
+  const limit = pLimit(5);
+
+  const results = await Promise.all(
+    links.map((link) => limit(() => checkLinkStatus(link, timeoutMs))),
+  );
+
+  const report: LinkReport = {
+    total: results.length,
+    ok: 0,
+    broken: [],
+    serverError: [],
+    blocked: [],
+    failed: [],
+  };
+
+  for (const r of results) {
+    const { url, status } = r;
+
+    if (status >= 200 && status < 400) {
+      report.ok++;
+      continue;
+    }
+
+    // 404 / 410 → truly broken
+    if (status === 404 || status === 410) {
+      report.broken.push({ url, status });
+      continue;
+    }
+
+    // 500–599 → server problem
+    if (status >= 500 && status < 600) {
+      report.serverError.push({ url, status });
+      continue;
+    }
+
+    // Common bot-block responses
+    if (status === 401 || status === 403 || status === 999) {
+      report.blocked.push({ url, status });
+      continue;
+    }
+
+    // Network failure or unknown
+    report.failed.push({ url, status });
+  }
+
+  return report;
+}
