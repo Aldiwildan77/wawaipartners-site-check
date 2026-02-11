@@ -13,14 +13,19 @@ export interface CrawledPage {
 export interface CrawlResult {
   pages: CrawledPage[];
   visited: number;
+  pageCount: number;
+  pageUrls: string[];
+  subdomainPageCount: number;
+  subdomainPageUrls: string[];
+  emails: string[];
   linkReport: LinkReport;
 }
 
 export interface LinkReport {
   total: number;
   ok: number;
-  broken: Array<{ url: string; status: number }>;
-  serverError: Array<{ url: string; status: number }>;
-  blocked: Array<{ url: string; status: number }>;
-  failed: Array<{ url: string; status: number }>;
+  broken: Array<{ url: string; httpCode: number; httpCodeText?: string }>;
+  serverError: Array<{ url: string; httpCode: number; httpCodeText?: string }>;
+  blocked: Array<{ url: string; httpCode: number; httpCodeText?: string }>;
+  failed: Array<{ url: string; httpCode: number; httpCodeText?: string }>;
 }

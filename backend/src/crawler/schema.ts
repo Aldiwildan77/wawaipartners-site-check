@@ -2,7 +2,8 @@ import { z } from "zod";
 
 export const linkItemSchema = z.object({
   url: z.string().url(),
-  status: z.number(),
+  httpCode: z.number().optional(),
+  httpCodeText: z.string().optional(),
 });
 
 export const linkReportSchema = z.object({
@@ -22,5 +23,10 @@ export const crawledPageSchema = z.object({
 export const crawlResultSchema = z.object({
   pages: z.array(crawledPageSchema),
   visited: z.number(),
+  pageCount: z.number(),
+  pageUrls: z.array(z.string().url()),
+  subdomainPageCount: z.number(),
+  subdomainPageUrls: z.array(z.string().url()),
+  emails: z.array(z.string().email()),
   linkReport: linkReportSchema,
 });

@@ -1,16 +1,47 @@
 import { fetchHtml } from "./fetcher.js";
 import { checkLinks } from "./link.js";
 import { extractLinks } from "./parser.js";
+import { fetchRobotsTxt, fetchSitemap } from "./robots.js";
 import { CrawlOptions, CrawlResult } from "./types.js";
-import { isHtmlUrl, isSameOrigin, normalizeUrl } from "./url.js";
+import { isHtmlUrl, isSameRootDomain, isSubdomain, normalizeUrl } from "./url.js";
 
 export async function crawl(startUrl: string, options: CrawlOptions): Promise<CrawlResult> {
   const base = new URL(startUrl);
   const visited = new Set<string>();
   const pages = [];
   const allLinks = [];
+  const allEmails = new Set<string>();
 
   const queue: Array<{ url: string; depth: number }> = [{ url: normalizeUrl(startUrl), depth: 0 }];
+
+  // Fetch and parse robots.txt to discover additional URLs
+  try {
+    const robotsData = await fetchRobotsTxt(startUrl, options.timeoutMs);
+
+    // Add allowed paths from robots.txt
+    for (const path of robotsData.allowedPaths) {
+      const normalized = normalizeUrl(path);
+      if (!visited.has(normalized)) {
+        queue.push({ url: normalized, depth: 0 });
+      }
+    }
+
+    // Fetch and parse sitemaps
+    for (const sitemapUrl of robotsData.sitemaps) {
+      const sitemapUrls = await fetchSitemap(sitemapUrl, options.timeoutMs);
+      for (const url of sitemapUrls) {
+        const normalized = normalizeUrl(url);
+        const urlObj = new URL(normalized);
+
+        // Only add if same root domain and HTML
+        if (isSameRootDomain(base, urlObj) && isHtmlUrl(urlObj) && !visited.has(normalized)) {
+          queue.push({ url: normalized, depth: 0 });
+        }
+      }
+    }
+  } catch (err) {
+    console.warn(`[crawler] Error processing robots.txt: ${(err as Error).message}`);
+  }
 
   while (queue.length > 0 && visited.size < options.maxPages) {
     const current = queue.shift()!;
@@ -21,9 +52,14 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
 
     try {
       const html = await fetchHtml(current.url, options.timeoutMs);
-      const links = extractLinks(html, current.url);
+      const extracted = extractLinks(html, current.url);
+      const { links, emails } = extracted;
 
+      // Collect all links for link checking
       allLinks.push(...links);
+
+      // Collect all emails
+      emails.forEach((email) => allEmails.add(email));
 
       pages.push({
         url: current.url,
@@ -35,7 +71,7 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
         const normalized = normalizeUrl(link);
         const url = new URL(normalized);
 
-        if (!isSameOrigin(base, url)) continue;
+        if (!isSameRootDomain(base, url)) continue;
         if (!isHtmlUrl(url)) continue;
         if (visited.has(normalized)) continue;
 
@@ -52,9 +88,18 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
 
   const checkLinkResult = await checkLinks(allLinks, options.timeoutMs);
 
+  // Separate subdomain pages from main domain pages
+  const subdomainPages = pages.filter((p) => isSubdomain(base, new URL(p.url)));
+  const subdomainUrls = subdomainPages.map((p) => p.url);
+
   return {
     pages,
     visited: visited.size,
+    pageCount: pages.length,
+    pageUrls: pages.map((p) => p.url),
+    subdomainPageCount: subdomainPages.length,
+    subdomainPageUrls: subdomainUrls,
+    emails: [...allEmails],
     linkReport: { ...checkLinkResult },
   };
 }
