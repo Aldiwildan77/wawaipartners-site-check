@@ -104,11 +104,10 @@ jobs:
           fi
 
           ################################
-          # Frontend artifacts
+          # Frontend artifacts (at root for Cloudways)
           ################################
           if [ "${{ steps.changes.outputs.frontend }}" = "true" ]; then
-            mkdir -p deploy-temp/public_html
-            cp -r frontend/dist/* deploy-temp/public_html/
+            cp -r frontend/dist/* deploy-temp/
           fi
 
       - name: Push to deploy branch
