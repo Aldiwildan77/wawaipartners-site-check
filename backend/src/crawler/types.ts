@@ -25,6 +25,31 @@ export interface ContentCheckReport {
   summary: string;
 }
 
+export interface UIAdviceItem {
+  device: "desktop" | "mobile" | "tablet" | "general";
+  category:
+    | "layout"
+    | "navigation"
+    | "typography"
+    | "accessibility"
+    | "performance"
+    | "responsive"
+    | "ux";
+  severity: "low" | "medium" | "high";
+  issue: string;
+  recommendation: string;
+}
+
+export interface UIAdviceReport {
+  url: string;
+  advice: UIAdviceItem[];
+  totalAdvice: number;
+  desktopIssues: number;
+  mobileIssues: number;
+  tabletIssues: number;
+  summary: string;
+}
+
 export interface CrawlResult {
   pages: CrawledPage[];
   visited: number;
@@ -34,6 +59,7 @@ export interface CrawlResult {
   subdomainPageUrls: string[];
   emails: string[];
   contentReport: ContentCheckReport | null;
+  uiAdviceReport: UIAdviceReport | null;
   linkReport: LinkReport;
 }
 

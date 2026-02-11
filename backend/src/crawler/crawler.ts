@@ -3,7 +3,8 @@ import { fetchHtml } from "./fetcher.js";
 import { checkLinks } from "./link.js";
 import { extractLinks } from "./parser.js";
 import { fetchRobotsTxt, fetchSitemap } from "./robots.js";
-import { ContentCheckReport, CrawlOptions, CrawlResult } from "./types.js";
+import { ContentCheckReport, CrawlOptions, CrawlResult, UIAdviceReport } from "./types.js";
+import { analyzeUI } from "./ui-advisor.js";
 import { isHtmlUrl, isSameRootDomain, isSubdomain, normalizeUrl } from "./url.js";
 
 export async function crawl(startUrl: string, options: CrawlOptions): Promise<CrawlResult> {
@@ -12,7 +13,10 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
   const pages = [];
   const allLinks = [];
   const allEmails = new Set<string>();
+
   let contentReport: ContentCheckReport | null = null;
+  let uiAdviceReport: UIAdviceReport | null = null;
+
   const normalizedStartUrl = normalizeUrl(startUrl);
 
   const queue: Array<{ url: string; depth: number }> = [{ url: normalizedStartUrl, depth: 0 }];
@@ -64,9 +68,10 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
       // Collect all emails
       emails.forEach((email) => allEmails.add(email));
 
-      // Run content checker ONLY on the main requested URL (not subdomains)
+      // Run content checker and UI advisor ONLY on the main requested URL (not subdomains)
       if (current.url === normalizedStartUrl && !contentReport) {
         contentReport = await checkContent(html, current.url);
+        uiAdviceReport = await analyzeUI(html, current.url);
       }
 
       pages.push({
@@ -109,6 +114,7 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
     subdomainPageUrls: subdomainUrls,
     emails: [...allEmails],
     contentReport,
+    uiAdviceReport,
     linkReport: { ...checkLinkResult },
   };
 }

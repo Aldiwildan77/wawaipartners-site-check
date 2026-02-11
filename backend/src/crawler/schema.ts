@@ -30,6 +30,32 @@ export const contentCheckReportSchema = z.object({
   summary: z.string(),
 });
 
+export const uiAdviceItemSchema = z.object({
+  device: z.enum(["desktop", "mobile", "tablet", "general"]),
+  category: z.enum([
+    "layout",
+    "navigation",
+    "typography",
+    "accessibility",
+    "performance",
+    "responsive",
+    "ux",
+  ]),
+  severity: z.enum(["low", "medium", "high"]),
+  issue: z.string(),
+  recommendation: z.string(),
+});
+
+export const uiAdviceReportSchema = z.object({
+  url: z.string().url(),
+  advice: z.array(uiAdviceItemSchema),
+  totalAdvice: z.number(),
+  desktopIssues: z.number(),
+  mobileIssues: z.number(),
+  tabletIssues: z.number(),
+  summary: z.string(),
+});
+
 export const crawledPageSchema = z.object({
   url: z.string().url(),
   links: z.array(z.string().url()),
@@ -44,5 +70,6 @@ export const crawlResultSchema = z.object({
   subdomainPageUrls: z.array(z.string().url()),
   emails: z.array(z.string().email()),
   contentReport: contentCheckReportSchema.nullable(),
+  uiAdviceReport: uiAdviceReportSchema.nullable(),
   linkReport: linkReportSchema,
 });
