@@ -1,7 +1,10 @@
+export type CheckType = "page_counter" | "link_checker" | "content_checker" | "ui_advice";
+
 export interface CrawlOptions {
   maxPages: number;
   maxDepth: number;
   timeoutMs: number;
+  checks?: CheckType[];
 }
 
 export interface CrawledPage {

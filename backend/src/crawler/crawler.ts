@@ -14,6 +14,12 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
   const allLinks = [];
   const allEmails = new Set<string>();
 
+  // Determine which checks to run
+  const checks = options.checks || ["page_counter", "link_checker", "content_checker", "ui_advice"];
+  const shouldCheckLinks = checks.includes("link_checker");
+  const shouldCheckContent = checks.includes("content_checker");
+  const shouldCheckUI = checks.includes("ui_advice");
+
   let contentReport: ContentCheckReport | null = null;
   let uiAdviceReport: UIAdviceReport | null = null;
 
@@ -69,9 +75,13 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
       emails.forEach((email) => allEmails.add(email));
 
       // Run content checker and UI advisor ONLY on the main requested URL (not subdomains)
-      if (current.url === normalizedStartUrl && !contentReport) {
-        contentReport = await checkContent(html, current.url);
-        uiAdviceReport = await analyzeUI(html, current.url);
+      if (current.url === normalizedStartUrl) {
+        if (shouldCheckContent && !contentReport) {
+          contentReport = await checkContent(html, current.url);
+        }
+        if (shouldCheckUI && !uiAdviceReport) {
+          uiAdviceReport = await analyzeUI(html, current.url);
+        }
       }
 
       pages.push({
@@ -99,7 +109,10 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
     }
   }
 
-  const checkLinkResult = await checkLinks(allLinks, options.timeoutMs);
+  // Only check links if link_checker is requested
+  const checkLinkResult = shouldCheckLinks
+    ? await checkLinks(allLinks, options.timeoutMs)
+    : { total: 0, ok: 0, broken: [], serverError: [], blocked: [], failed: [] };
 
   // Separate subdomain pages from main domain pages
   const subdomainPages = pages.filter((p) => isSubdomain(base, new URL(p.url)));
@@ -115,6 +128,6 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
     emails: [...allEmails],
     contentReport,
     uiAdviceReport,
-    linkReport: { ...checkLinkResult },
+    linkReport: checkLinkResult,
   };
 }

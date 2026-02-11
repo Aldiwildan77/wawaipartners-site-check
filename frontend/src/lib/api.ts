@@ -106,7 +106,7 @@ export async function startScan(request: ScanRequest): Promise<ScanResponse> {
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ url: request.url }),
+    body: JSON.stringify({ url: request.url, checks: request.checks }),
   });
 
   if (!response.ok) {

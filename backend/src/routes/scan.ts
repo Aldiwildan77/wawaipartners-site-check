@@ -19,6 +19,10 @@ export async function scan(app: FastifyInstance) {
         summary: "Start website scan",
         body: z.object({
           url: z.url(),
+          checks: z
+            .array(z.enum(["page_counter", "link_checker", "content_checker", "ui_advice"]))
+            .optional()
+            .default(["page_counter", "link_checker", "content_checker", "ui_advice"]),
         }),
         response: {
           200: z.object({
@@ -30,7 +34,7 @@ export async function scan(app: FastifyInstance) {
       },
     },
     async (req) => {
-      const { url } = req.body;
+      const { url, checks } = req.body;
       const scanId = `scan_${nanoid(8)}`;
 
       // Initialize scan record
@@ -41,6 +45,7 @@ export async function scan(app: FastifyInstance) {
           maxDepth: 3,
           maxPages: env.MAX_PAGES,
           timeoutMs: env.SCAN_TIMEOUT_MS,
+          checks: checks || ["page_counter", "link_checker", "content_checker", "ui_advice"],
         });
         console.log("Crawl Result:", result);
         scanStore.complete(scanId, result);
