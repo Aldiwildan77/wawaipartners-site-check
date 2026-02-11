@@ -1,21 +1,20 @@
-import swagger from '@fastify/swagger';
-import swaggerUI from '@fastify/swagger-ui';
+import swagger from "@fastify/swagger";
+import swaggerUI from "@fastify/swagger-ui";
 
-import { app } from './app';
-import { env } from './config/index';
+import { app } from "./app.js";
+import { env } from "./config/index.js";
 
 async function start() {
   // await app.register(scanRoutes);
 
-  if (env.NODE_ENV === 'development') {
+  if (env.NODE_ENV === "development") {
     // Swagger JSON
     await app.register(swagger, {
       openapi: {
         info: {
-          title: 'WawaiPartners SiteCheck API',
-          description:
-            'API for website scanning and QA checks for WawaiPartners',
-          version: '1.0.0',
+          title: "WawaiPartners SiteCheck API",
+          description: "API for website scanning and QA checks for WawaiPartners",
+          version: "1.0.0",
         },
         servers: [{ url: `${env.HOST}:${env.PORT}` }],
       },
@@ -23,9 +22,9 @@ async function start() {
 
     // Swagger UI
     await app.register(swaggerUI, {
-      routePrefix: '/docs',
+      routePrefix: "/docs",
       uiConfig: {
-        docExpansion: 'list',
+        docExpansion: "list",
         deepLinking: false,
       },
     });
@@ -34,4 +33,7 @@ async function start() {
   await app.listen({ port: env.PORT, host: env.HOST });
 }
 
-start();
+start().catch((err) => {
+  app.log.error(err);
+  process.exit(1);
+});

@@ -1,12 +1,10 @@
-import 'dotenv/config';
+import "dotenv/config";
 
-import { z } from 'zod';
+import { z } from "zod";
 
 const envSchema = z.object({
-  NODE_ENV: z
-    .enum(['development', 'production', 'staging'])
-    .default('development'),
-  HOST: z.string().default('0.0.0.0'),
+  NODE_ENV: z.enum(["development", "production", "staging"]).default("development"),
+  HOST: z.string().default("0.0.0.0"),
   PORT: z.string().transform(Number).default(3000),
 
   OPENROUTER_API_KEY: z.string().min(1),
