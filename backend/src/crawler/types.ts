@@ -10,6 +10,21 @@ export interface CrawledPage {
   links: string[];
 }
 
+export interface ContentIssue {
+  type: "spelling" | "grammar" | "placeholder" | "quality";
+  severity: "low" | "medium" | "high";
+  message: string;
+  context?: string;
+}
+
+export interface ContentCheckReport {
+  url: string;
+  issues: ContentIssue[];
+  totalIssues: number;
+  hasPlaceholder: boolean;
+  summary: string;
+}
+
 export interface CrawlResult {
   pages: CrawledPage[];
   visited: number;
@@ -18,6 +33,7 @@ export interface CrawlResult {
   subdomainPageCount: number;
   subdomainPageUrls: string[];
   emails: string[];
+  contentReport: ContentCheckReport | null;
   linkReport: LinkReport;
 }
 

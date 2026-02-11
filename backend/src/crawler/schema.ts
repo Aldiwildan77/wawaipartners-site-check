@@ -15,6 +15,21 @@ export const linkReportSchema = z.object({
   failed: z.array(linkItemSchema),
 });
 
+export const contentIssueSchema = z.object({
+  type: z.enum(["spelling", "grammar", "placeholder", "quality"]),
+  severity: z.enum(["low", "medium", "high"]),
+  message: z.string(),
+  context: z.string().optional(),
+});
+
+export const contentCheckReportSchema = z.object({
+  url: z.string().url(),
+  issues: z.array(contentIssueSchema),
+  totalIssues: z.number(),
+  hasPlaceholder: z.boolean(),
+  summary: z.string(),
+});
+
 export const crawledPageSchema = z.object({
   url: z.string().url(),
   links: z.array(z.string().url()),
@@ -28,5 +43,6 @@ export const crawlResultSchema = z.object({
   subdomainPageCount: z.number(),
   subdomainPageUrls: z.array(z.string().url()),
   emails: z.array(z.string().email()),
+  contentReport: contentCheckReportSchema.nullable(),
   linkReport: linkReportSchema,
 });

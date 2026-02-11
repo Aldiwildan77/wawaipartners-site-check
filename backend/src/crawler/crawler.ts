@@ -1,8 +1,9 @@
+import { checkContent } from "./content-checker.js";
 import { fetchHtml } from "./fetcher.js";
 import { checkLinks } from "./link.js";
 import { extractLinks } from "./parser.js";
 import { fetchRobotsTxt, fetchSitemap } from "./robots.js";
-import { CrawlOptions, CrawlResult } from "./types.js";
+import { ContentCheckReport, CrawlOptions, CrawlResult } from "./types.js";
 import { isHtmlUrl, isSameRootDomain, isSubdomain, normalizeUrl } from "./url.js";
 
 export async function crawl(startUrl: string, options: CrawlOptions): Promise<CrawlResult> {
@@ -11,8 +12,10 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
   const pages = [];
   const allLinks = [];
   const allEmails = new Set<string>();
+  let contentReport: ContentCheckReport | null = null;
+  const normalizedStartUrl = normalizeUrl(startUrl);
 
-  const queue: Array<{ url: string; depth: number }> = [{ url: normalizeUrl(startUrl), depth: 0 }];
+  const queue: Array<{ url: string; depth: number }> = [{ url: normalizedStartUrl, depth: 0 }];
 
   // Fetch and parse robots.txt to discover additional URLs
   try {
@@ -61,6 +64,11 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
       // Collect all emails
       emails.forEach((email) => allEmails.add(email));
 
+      // Run content checker ONLY on the main requested URL (not subdomains)
+      if (current.url === normalizedStartUrl && !contentReport) {
+        contentReport = await checkContent(html, current.url);
+      }
+
       pages.push({
         url: current.url,
         html,
@@ -100,6 +108,7 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
     subdomainPageCount: subdomainPages.length,
     subdomainPageUrls: subdomainUrls,
     emails: [...allEmails],
+    contentReport,
     linkReport: { ...checkLinkResult },
   };
 }
