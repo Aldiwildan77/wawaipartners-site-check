@@ -12,6 +12,14 @@ const envSchema = z.object({
 
   MAX_PAGES: z.string().transform(Number).default(50),
   SCAN_TIMEOUT_MS: z.string().transform(Number).default(15000),
+
+  DATABASE_HOST: z.string().default("localhost"),
+  DATABASE_PORT: z.string().transform(Number).default(3306),
+  DATABASE_USER: z.string().default("admin"),
+  DATABASE_PASSWORD: z.string().default("123"),
+  DATABASE_NAME: z.string().default("test"),
+  DATABASE_CONNECTION_LIMIT: z.string().transform(Number).default(10),
+  DATABASE_DEBUG: z.boolean().default(false),
 });
 
 export const env = envSchema.parse(process.env);

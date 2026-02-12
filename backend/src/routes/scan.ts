@@ -6,7 +6,6 @@ import { ZodTypeProvider } from "fastify-type-provider-zod";
 import { env } from "../config/index.js";
 import { crawl } from "../crawler/index.js";
 import { crawlResultSchema } from "../crawler/schema.js";
-import { scanStore } from "../store/scan.js";
 
 export async function scan(app: FastifyInstance) {
   const appRoute = app.withTypeProvider<ZodTypeProvider>();
@@ -37,9 +36,6 @@ export async function scan(app: FastifyInstance) {
       const { url, checks } = req.body;
       const scanId = `scan_${nanoid(8)}`;
 
-      // Initialize scan record
-      scanStore.create(scanId);
-
       try {
         const result = await crawl(url, {
           maxDepth: 3,
@@ -48,7 +44,6 @@ export async function scan(app: FastifyInstance) {
           checks: checks || ["page_counter", "link_checker", "content_checker", "ui_advice"],
         });
         console.log("Crawl Result:", result);
-        scanStore.complete(scanId, result);
 
         return {
           scanId,
@@ -57,7 +52,6 @@ export async function scan(app: FastifyInstance) {
         };
       } catch (err) {
         console.error(err);
-        scanStore.fail(scanId, (err as Error).message);
 
         return {
           scanId,
