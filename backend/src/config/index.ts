@@ -20,6 +20,10 @@ const envSchema = z.object({
   DATABASE_NAME: z.string().default("test"),
   DATABASE_CONNECTION_LIMIT: z.string().transform(Number).default(10),
   DATABASE_DEBUG: z.boolean().default(false),
+
+  REDIS_HOST: z.string().optional(),
+  REDIS_PORT: z.string().optional(),
+  REDIS_PASSWORD: z.string().optional(),
 });
 
 export const env = envSchema.parse(process.env);

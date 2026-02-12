@@ -15,6 +15,8 @@ const dialect = new MysqlDialect({
   }),
 });
 
-export const db = new Kysely<Database>({
+const db = new Kysely<Database>({
   dialect,
 });
+
+export { db };
