@@ -1,5 +1,6 @@
 import { Job } from "bullmq";
 
+import { env } from "../config/index.js";
 import { CrawlResult } from "../core/modules/crawler/types.js";
 import { generateScanResultEmail } from "../core/modules/scan.template.js";
 import { BaseWorker } from "../infrastructure/bullmq/index.js";
@@ -73,9 +74,7 @@ export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
         ? [
             {
               filename: `sitecheck-report-${scanId}.pdf`,
-              content: Buffer.isBuffer(pdfBuffer)
-                ? pdfBuffer
-                : Buffer.from(pdfBuffer as any),
+              content: Buffer.isBuffer(pdfBuffer) ? pdfBuffer : Buffer.from(pdfBuffer as any),
               contentType: "application/pdf",
             },
           ]
@@ -89,6 +88,8 @@ export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
           html,
           text,
           attachments,
+          cc: env.CC_EMAIL ? env.CC_EMAIL.split(",").map((email) => email.trim()) : undefined,
+          bcc: env.BCC_EMAIL ? env.BCC_EMAIL.split(",").map((email) => email.trim()) : undefined,
         });
       } catch (emailError) {
         console.error(`[EmailWorker] SMTP error for scan ${scanId}:`, emailError);

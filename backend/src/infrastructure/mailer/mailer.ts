@@ -71,11 +71,15 @@ class Mailer {
       return;
     }
 
-    const { to, subject, html, text, from, replyTo, attachments } = params;
+    const { to, subject, html, text, from, replyTo, cc, bcc, attachments } = params;
 
     if (!html && !text) {
       throw new Error("Either html or text content must be provided");
     }
+
+    // Use CC/BCC from params, or fall back to config
+    const ccList = cc;
+    const bccList = bcc;
 
     try {
       const emailOptions = {
@@ -85,6 +89,8 @@ class Mailer {
         html,
         text,
         replyTo,
+        cc: ccList ? (Array.isArray(ccList) ? ccList.join(", ") : ccList) : undefined,
+        bcc: bccList ? (Array.isArray(bccList) ? bccList.join(", ") : bccList) : undefined,
         attachments: attachments?.map((att) => ({
           filename: att.filename,
           content: att.content,

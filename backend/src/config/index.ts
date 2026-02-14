@@ -43,6 +43,10 @@ const envSchema = z.object({
 
   EMAIL_FROM: z.string().email().default("noreply@sitecheck.wawaipartners.com"),
 
+  // Optional CC/BCC emails (comma-separated for multiple)
+  CC_EMAIL: z.string().optional(),
+  BCC_EMAIL: z.string().optional(),
+
   // PDF Generation
   ENABLE_PDF_GENERATION: z
     .string()

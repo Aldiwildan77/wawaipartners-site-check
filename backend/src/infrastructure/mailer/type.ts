@@ -11,5 +11,7 @@ export interface SendEmailParams {
   text?: string;
   from?: string;
   replyTo?: string;
+  cc?: string | string[];
+  bcc?: string | string[];
   attachments?: EmailAttachment[];
 }
