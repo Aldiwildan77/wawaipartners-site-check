@@ -1,3 +1,5 @@
+import { CrawlResult } from "../modules/crawler/types.js";
+
 type CreateScanRequest = {
   id: string;
   url: string;
@@ -9,25 +11,25 @@ type ScanResult = {
   serial: string;
   url: string;
   email: string;
-  status: "pending" | "completed" | "failed";
-  completedAt: Date | null;
+  status: "pending" | "completed" | "failed" | "running";
+  completedAt: string;
   checks: string[];
-  results: JSON | null;
-  emails: string[];
-  urls: string[];
+  result: CrawlResult | null;
+  emails?: string[];
+  urls?: string[];
 };
 
 type GenerateScanResultEmailData = {
   url: string;
   checks: string[];
-  results: JSON | null;
+  result: CrawlResult | null;
   serial: string;
-  completedAt: Date;
+  completedAt: Date | string;
 };
 
 type UpdateScanRequest = {
-  status: "pending" | "completed" | "failed";
-  results?: JSON | null;
+  status: "pending" | "completed" | "failed" | "running";
+  result?: CrawlResult | null;
 };
 
 export { CreateScanRequest, GenerateScanResultEmailData, ScanResult, UpdateScanRequest };

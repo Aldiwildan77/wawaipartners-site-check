@@ -1,4 +1,5 @@
 import { MailerService } from "../../infrastructure/mailer/index.js";
+import { ScanResult } from "../entities/scan.js";
 import { IScanRepository } from "../repositories/scan.js";
 import { crawl } from "./crawler/crawler.js";
 import { CrawlOptions, CrawlResult } from "./crawler/types.js";
@@ -55,7 +56,7 @@ export class ScanService {
       if (this.repository) {
         await this.repository.update(scanId, {
           status: "completed",
-          results: JSON.parse(JSON.stringify(result)),
+          result: JSON.parse(JSON.stringify(result)),
         });
       }
 
@@ -80,11 +81,41 @@ export class ScanService {
     }
   }
 
+  async getScanResult(scanId: string): Promise<ScanResult | null> {
+    if (!this.repository) {
+      return null;
+    }
+
+    const scanResult = await this.repository.findById(scanId);
+
+    if (!scanResult) {
+      return null;
+    }
+
+    if (!scanResult.email) {
+      throw new Error("Email not provided for this scan result");
+    }
+
+    const result: ScanResult = {
+      serial: scanResult.serial,
+      url: scanResult.url,
+      email: scanResult.email,
+      status: scanResult.status,
+      completedAt: scanResult.completed_at
+        ? scanResult.completed_at.toISOString()
+        : new Date().toISOString(),
+      checks: JSON.parse(scanResult.checks) as string[],
+      result: scanResult.result as CrawlResult | null,
+    };
+
+    return result;
+  }
+
   async sendScanResults(params: {
     to: string;
     url: string;
     checks: string[];
-    results: Record<string, unknown>;
+    results: CrawlResult;
     scanId: string;
     completedAt: string;
   }): Promise<void> {
@@ -92,9 +123,9 @@ export class ScanService {
     const { subject, html, text } = generateScanResultEmail({
       url,
       checks,
-      results: JSON.parse(JSON.stringify(results)),
+      result: results,
       serial: scanId,
-      completedAt: new Date(Date.parse(completedAt)),
+      completedAt,
     });
 
     await this.mailer.sendEmail({

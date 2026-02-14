@@ -71,6 +71,61 @@ class ScanHandler {
       },
     );
   }
+
+  async handleGetScanResult() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.get(
+      "/api/scan/:id",
+      {
+        schema: {
+          tags: ["Scan"],
+          summary: "Get scan result by ID",
+          params: z.object({
+            id: z.string().uuid(),
+          }),
+          response: {
+            200: z.object({
+              serial: z.string(),
+              url: z.string(),
+              email: z.string().optional(),
+              status: z.string(),
+              completedAt: z.string(),
+              checks: z.array(z.string()),
+              result: crawlResultSchema.nullable(),
+            }),
+            404: z.object({
+              message: z.string(),
+            }),
+            500: z.object({
+              message: z.string(),
+            }),
+          },
+        },
+      },
+      async (req) => {
+        const { id } = req.params;
+
+        try {
+          const scanResult = await this.scanService.getScanResult(id);
+
+          if (!scanResult) {
+            return {
+              message: "Scan not found",
+            };
+          }
+
+          return scanResult;
+        } catch (err) {
+          console.error(err);
+
+          return {
+            message: "Error retrieving scan result",
+          };
+        }
+      },
+    );
+  }
 }
 
 export { ScanHandler };

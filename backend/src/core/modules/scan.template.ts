@@ -5,7 +5,7 @@ export function generateScanResultEmail(data: GenerateScanResultEmailData): {
   html: string;
   text: string;
 } {
-  const { url, checks, results: result, serial, completedAt } = data;
+  const { url, checks, result: result, serial, completedAt } = data;
 
   const subject = `Website QA Results for ${url}`;
 

@@ -11,7 +11,7 @@ export interface ScanResultsTable {
   email: string;
   url: string;
   status: "pending" | "running" | "completed" | "failed";
-  checks: string; // Stored as JSON string, parse to get string[]
+  checks: string;
   result: unknown | null;
   completed_at: ColumnType<Date, Date | undefined, never>;
   created_at: ColumnType<Date, Date | undefined, never>;

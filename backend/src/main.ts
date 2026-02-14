@@ -59,6 +59,7 @@ async function start() {
   const scan = new ScanHandler(scanService, app);
 
   await app.register(scan.handleScan.bind(scan));
+  await app.register(scan.handleGetScanResult.bind(scan));
   await app.listen({ port: env.PORT, host: env.HOST });
 }
 
