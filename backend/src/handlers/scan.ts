@@ -32,7 +32,7 @@ class ScanHandler {
               .default(["page_counter", "link_checker", "content_checker", "ui_advice"]),
           }),
           response: {
-            200: z.object({
+            201: z.object({
               status: z.string(),
               result: crawlResultSchema.nullable(),
             }),
@@ -42,7 +42,7 @@ class ScanHandler {
           },
         },
       },
-      async (req) => {
+      async (req, reply) => {
         const { url, checks } = req.body;
         const scanId = randomUUID();
 
@@ -58,15 +58,13 @@ class ScanHandler {
             throw new Error("Scan failed");
           }
 
-          return result;
+          return reply.status(201).send(result);
         } catch (err) {
           console.error(err);
 
-          return {
-            scanId,
-            status: "failed",
-            result: null,
-          };
+          return reply.status(500).send({
+            message: "Error executing scan",
+          });
         }
       },
     );
@@ -94,6 +92,9 @@ class ScanHandler {
               checks: z.array(z.string()),
               result: crawlResultSchema.nullable(),
             }),
+            400: z.object({
+              message: z.string(),
+            }),
             404: z.object({
               message: z.string(),
             }),
@@ -103,25 +104,95 @@ class ScanHandler {
           },
         },
       },
-      async (req) => {
+      async (req, reply) => {
         const { id } = req.params;
 
         try {
           const scanResult = await this.scanService.getScanResult(id);
 
           if (!scanResult) {
-            return {
+            return reply.status(404).send({
               message: "Scan not found",
-            };
+            });
           }
 
-          return scanResult;
+          if (!scanResult.email) {
+            return reply.status(400).send({
+              message: "Email not provided for this scan result",
+            });
+          }
+
+          return reply.status(200).send(scanResult);
         } catch (err) {
           console.error(err);
 
-          return {
+          return reply.status(500).send({
             message: "Error retrieving scan result",
-          };
+          });
+        }
+      },
+    );
+  }
+
+  async handleSubmitEmailScan() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.put(
+      "/api/scan/:id/email",
+      {
+        schema: {
+          tags: ["Scan"],
+          summary: "Submit email for scan result",
+          params: z.object({
+            id: z.string().uuid(),
+          }),
+          body: z.object({
+            email: z.string().email(),
+          }),
+          response: {
+            200: z.object({
+              message: z.string(),
+            }),
+            400: z.object({
+              message: z.string(),
+            }),
+            404: z.object({
+              message: z.string(),
+            }),
+            500: z.object({
+              message: z.string(),
+            }),
+          },
+        },
+      },
+      async (req, reply) => {
+        const { id } = req.params;
+        const { email } = req.body;
+
+        try {
+          await this.scanService.submitEmail(id, email);
+
+          return reply.status(200).send({
+            message: "Email added successfully",
+          });
+        } catch (err) {
+          if (err instanceof Error && err.message === "Scan not found") {
+            return reply.status(404).send({
+              message: "Scan not found",
+            });
+          }
+
+          if (err instanceof Error && err.message === "Email already submitted for this scan") {
+            return reply.status(400).send({
+              message: "Email already submitted for this scan",
+            });
+          }
+
+          console.error(err);
+
+          return reply.status(500).send({
+            message: "Error adding email to scan result",
+          });
         }
       },
     );

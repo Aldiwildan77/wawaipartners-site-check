@@ -60,6 +60,8 @@ async function start() {
 
   await app.register(scan.handleScan.bind(scan));
   await app.register(scan.handleGetScanResult.bind(scan));
+  await app.register(scan.handleSubmitEmailScan.bind(scan));
+
   await app.listen({ port: env.PORT, host: env.HOST });
 }
 

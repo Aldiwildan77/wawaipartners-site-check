@@ -7,14 +7,14 @@ import { generateScanResultEmail } from "./scan.template.js";
 
 interface ScanServiceConfig {
   mailer: MailerService;
-  repository?: IScanRepository;
+  repository: IScanRepository;
   maxPages: number;
   timeoutMs: number;
 }
 
 export class ScanService {
   private mailer: MailerService;
-  private repository?: IScanRepository;
+  private repository: IScanRepository;
   private maxPages: number;
   private timeoutMs: number;
 
@@ -92,10 +92,6 @@ export class ScanService {
       return null;
     }
 
-    if (!scanResult.email) {
-      throw new Error("Email not provided for this scan result");
-    }
-
     const result: ScanResult = {
       serial: scanResult.serial,
       url: scanResult.url,
@@ -109,6 +105,20 @@ export class ScanService {
     };
 
     return result;
+  }
+
+  async submitEmail(scanId: string, email: string): Promise<void> {
+    const scanResult = await this.repository?.findById(scanId);
+
+    if (!scanResult) {
+      throw new Error("Scan not found");
+    }
+
+    if (scanResult.email) {
+      throw new Error("Email already submitted for this scan");
+    }
+
+    await this.repository.addEmail(scanId, email);
   }
 
   async sendScanResults(params: {
@@ -135,9 +145,4 @@ export class ScanService {
       text,
     });
   }
-}
-
-// Factory function to create service instance
-export function createScanService(config: ScanServiceConfig): ScanService {
-  return new ScanService(config);
 }
