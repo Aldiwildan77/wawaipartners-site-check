@@ -6,10 +6,11 @@ import { app } from "./app.js";
 import { env } from "./config/index.js";
 import { ScanService } from "./core/modules/scan.js";
 import { ScanHandler } from "./handlers/scan.js";
+import { workerManager } from "./infrastructure/bullmq/index.js";
 import { db } from "./infrastructure/database/database.js";
 import { Mailer } from "./infrastructure/mailer/mailer.js";
+import { pdfGenerator } from "./infrastructure/pdf/index.js";
 import { ScanRepository } from "./repositories/scan/repository.js";
-import { workerManager } from "./infrastructure/bullmq/index.js";
 import { CrawlWorker } from "./workers/crawl-worker.js";
 import { EmailWorker } from "./workers/email-worker.js";
 
@@ -59,9 +60,13 @@ async function start() {
       : undefined,
   );
 
+  // Initialize PDF generator
+  console.log("[Main] Initializing PDF generator...");
+  await pdfGenerator.initialize();
+
   // Initialize workers
   console.log("[Main] Initializing workers...");
-  const crawlWorker = new CrawlWorker(QUEUE_NAMES.CRAWL, scanRepository, 3);
+  const crawlWorker = new CrawlWorker(QUEUE_NAMES.CRAWL, scanRepository, 10);
   const emailWorker = new EmailWorker(QUEUE_NAMES.EMAIL, mailer, 10);
 
   workerManager.registerWorker("crawl-worker", crawlWorker);
@@ -103,6 +108,10 @@ async function start() {
       // Close workers
       await workerManager.closeAll();
       console.log("[Main] Workers closed");
+
+      // Close PDF generator
+      await pdfGenerator.close();
+      console.log("[Main] PDF generator closed");
 
       // Close database connection
       await db.destroy();

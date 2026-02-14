@@ -1,10 +1,12 @@
 import { queueManager } from "../../infrastructure/bullmq/index.js";
 import { MailerService } from "../../infrastructure/mailer/index.js";
+import { pdfGenerator } from "../../infrastructure/pdf/index.js";
 import { CrawlJobPayload } from "../../workers/crawl-worker.js";
 import { EmailJobPayload } from "../../workers/email-worker.js";
 import { ScanResult } from "../entities/scan.js";
 import { IScanRepository } from "../repositories/scan.js";
 import { CrawlResult } from "./crawler/types.js";
+import { generateScanReportPdf } from "./pdf-report.js";
 
 interface ScanServiceConfig {
   mailer: MailerService;
@@ -130,14 +132,29 @@ export class ScanService {
     // Add email to database
     await this.repository.addEmail(scanId, email);
 
-    // Queue email job
+    // Generate PDF report in module layer
+    console.log(`[ScanService] Generating PDF report for scan ${scanId}`);
+    const checks = JSON.parse(scanResult.checks) as string[];
+    const result = JSON.parse(scanResult.result!) as CrawlResult;
+    const completedAt = scanResult.completed_at?.toISOString() || new Date().toISOString();
+
+    const pdfBuffer = await generateScanReportPdf(pdfGenerator, {
+      url: scanResult.url,
+      scanId,
+      completedAt,
+      checks,
+      result,
+    });
+
+    // Queue email job with PDF buffer
     const emailPayload: EmailJobPayload = {
       scanId,
       to: email,
       url: scanResult.url,
-      checks: JSON.parse(scanResult.checks) as string[],
-      result: JSON.parse(scanResult.result!) as CrawlResult,
-      completedAt: scanResult.completed_at?.toISOString() || new Date().toISOString(),
+      checks,
+      result,
+      completedAt,
+      pdfBuffer,
     };
 
     await queueManager.addJob<EmailJobPayload>(this.emailQueueName, "send-email", emailPayload, {

@@ -51,7 +51,7 @@ class Mailer {
       return;
     }
 
-    const { to, subject, html, text, from, replyTo } = params;
+    const { to, subject, html, text, from, replyTo, attachments } = params;
 
     if (!html && !text) {
       throw new Error("Either html or text content must be provided");
@@ -65,12 +65,18 @@ class Mailer {
         html,
         text,
         replyTo,
+        attachments: attachments?.map((att) => ({
+          filename: att.filename,
+          content: att.content,
+          contentType: att.contentType,
+        })),
       };
 
       await this.transporter.sendMail(emailOptions);
 
       const recipients = Array.isArray(to) ? to.join(", ") : to;
-      console.log(`[Mailer] Email sent successfully to ${recipients}`);
+      const attachmentInfo = attachments ? ` with ${attachments.length} attachment(s)` : "";
+      console.log(`[Mailer] Email sent successfully to ${recipients}${attachmentInfo}`);
     } catch (error) {
       console.error("[Mailer] Failed to send email:", error);
       throw error;
