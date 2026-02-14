@@ -1,6 +1,6 @@
 export function Footer() {
   return (
-    <div className='fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-sm border-t border-border py-3 z-10 animate-slide-up'>
+    <div className='w-full bg-background/80 backdrop-blur-sm border-t border-border py-3 mt-8'>
       <p className='text-xs text-text-secondary text-center'>
         Made with love by{' '}
         <a

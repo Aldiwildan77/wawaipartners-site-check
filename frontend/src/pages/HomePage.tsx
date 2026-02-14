@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Footer } from '../components/Footer';
+import { Header } from '../components/Header';
 import { ResultsView } from '../components/results';
 import {
   EmailDialog,
@@ -8,8 +10,6 @@ import {
   ScanningState,
 } from '../components/scan';
 import { useTheme } from '../hooks/useTheme';
-import { Footer } from '../components/Footer';
-import { Header } from '../components/Header';
 import {
   cancelScan,
   EmailRequiredError,
@@ -193,7 +193,11 @@ export function HomePage() {
       } else {
         // Some other error occurred
         setState('error');
-        setError(resultErr instanceof Error ? resultErr.message : 'Failed to fetch results');
+        setError(
+          resultErr instanceof Error
+            ? resultErr.message
+            : 'Failed to fetch results',
+        );
       }
     }
   };
@@ -242,53 +246,55 @@ export function HomePage() {
   };
 
   return (
-    <div className='min-h-screen bg-background text-text-primary flex flex-col items-center justify-center px-4 md:px-6 lg:px-8 py-8 md:py-0'>
+    <div className='min-h-screen bg-background text-text-primary flex flex-col px-4 md:px-6 lg:px-8'>
       <Header theme={theme} onToggleTheme={toggleTheme} />
 
-      {state === 'idle' && (
-        <ScanForm
-          url={url}
-          onUrlChange={setUrl}
-          selectedChecks={selectedChecks}
-          onCheckToggle={handleCheckToggle}
-          onSubmit={handleStartScan}
-          availableChecks={AVAILABLE_CHECKS}
-          showChecksMenu={showChecksMenu}
-          onToggleChecksMenu={() => setShowChecksMenu(!showChecksMenu)}
-        />
-      )}
+      <div className='grow flex flex-col items-center justify-center'>
+        {state === 'idle' && (
+          <ScanForm
+            url={url}
+            onUrlChange={setUrl}
+            selectedChecks={selectedChecks}
+            onCheckToggle={handleCheckToggle}
+            onSubmit={handleStartScan}
+            availableChecks={AVAILABLE_CHECKS}
+            showChecksMenu={showChecksMenu}
+            onToggleChecksMenu={() => setShowChecksMenu(!showChecksMenu)}
+          />
+        )}
 
-      {state === 'scanning' && (
-        <ScanningState
-          url={url}
-          progress={progress}
-          status={scanStatus}
-          checks={selectedChecks}
-        />
-      )}
+        {state === 'scanning' && (
+          <ScanningState
+            url={url}
+            progress={progress}
+            status={scanStatus}
+            checks={selectedChecks}
+          />
+        )}
 
-      {state === 'email-gate' && (
-        <EmailDialog
-          email={email}
-          onEmailChange={setEmail}
-          onSubmit={handleEmailSubmit}
-          url={url}
-          error={emailError}
-          submitting={emailSubmitting}
-        />
-      )}
+        {state === 'email-gate' && (
+          <EmailDialog
+            email={email}
+            onEmailChange={setEmail}
+            onSubmit={handleEmailSubmit}
+            url={url}
+            error={emailError}
+            submitting={emailSubmitting}
+          />
+        )}
 
-      {state === 'complete' && scanResult && (
-        <ResultsView
-          url={url}
-          result={scanResult}
-          checks={scanChecks}
-          completedAt={completedAt}
-          onReset={handleReset}
-        />
-      )}
+        {state === 'complete' && scanResult && (
+          <ResultsView
+            url={url}
+            result={scanResult}
+            checks={scanChecks}
+            completedAt={completedAt}
+            onReset={handleReset}
+          />
+        )}
 
-      {state === 'error' && <ErrorState error={error} onReset={handleReset} />}
+        {state === 'error' && <ErrorState error={error} onReset={handleReset} />}
+      </div>
 
       <Footer />
     </div>

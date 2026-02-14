@@ -152,20 +152,22 @@ export function ResultPage() {
   }
 
   return (
-    <div className='min-h-screen bg-background text-text-primary flex flex-col items-center justify-center px-4 md:px-6 lg:px-8 py-8 pb-20 pt-24'>
+    <div className='min-h-screen bg-background text-text-primary flex flex-col px-4 md:px-6 lg:px-8'>
       <Header theme={theme} onToggleTheme={toggleTheme} />
 
       {/* Decorative gradient blur */}
       <div className='fixed top-0 left-0 w-full h-64 bg-linear-to-b from-primary/5 via-accent/3 to-transparent pointer-events-none animate-fade-in' />
       <div className='fixed bottom-0 right-0 w-96 h-96 bg-linear-to-tl from-orange-500/10 via-transparent to-transparent rounded-full blur-3xl pointer-events-none animate-fade-in' />
 
-      <ResultsView
-        url={resultData.url}
-        result={resultData.result}
-        checks={resultData.checks}
-        completedAt={resultData.completedAt}
-        onReset={handleReset}
-      />
+      <div className='grow flex flex-col items-center justify-center pt-24 pb-8'>
+        <ResultsView
+          url={resultData.url}
+          result={resultData.result}
+          checks={resultData.checks}
+          completedAt={resultData.completedAt}
+          onReset={handleReset}
+        />
+      </div>
 
       <Footer />
     </div>
