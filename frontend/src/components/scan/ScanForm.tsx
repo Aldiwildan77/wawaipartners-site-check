@@ -213,7 +213,7 @@ export function ScanForm({
             return (
               <span
                 key={checkId}
-                className='inline-flex items-center gap-1 px-2.5 py-1 bg-surface border border-border rounded-full text-xs md:text-sm text-text-primary'
+                className='inline-flex items-center gap-1 px-2.5 py-1 bg-surface rounded-full text-xs md:text-sm text-text-primary'
               >
                 <span className='text-sm'>{check?.icon}</span>
                 <span>{check?.label}</span>
@@ -255,7 +255,9 @@ export function ScanForm({
                 className={`rounded-xl border p-3 md:p-5 ${feature.color} transition-all duration-300 hover:scale-105 hover:shadow-md animate-slide-up`}
                 style={{ animationDelay: `${index * 100}ms` }}
               >
-                <div className='text-xl md:text-2xl mb-1.5 md:mb-2'>{feature.icon}</div>
+                <div className='text-xl md:text-2xl mb-1.5 md:mb-2'>
+                  {feature.icon}
+                </div>
                 <h3 className='text-xs md:text-sm font-semibold text-text-primary mb-1'>
                   {feature.title}
                 </h3>
