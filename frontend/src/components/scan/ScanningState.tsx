@@ -17,10 +17,10 @@ export function ScanningState({ url, progress, status, checks }: ScanningStatePr
   const statusLabel = status === 'pending' ? 'Starting scan...' : 'Scanning in progress...';
 
   return (
-    <div className='w-full max-w-lg space-y-6 text-center px-4'>
+    <div className='w-full max-w-lg space-y-6 text-center px-4 animate-fade-in'>
       {/* Spinner with progress */}
-      <div className='flex justify-center'>
-        <div className='relative w-20 h-20'>
+      <div className='flex justify-center animate-scale-in'>
+        <div className='relative w-20 h-20 transition-transform duration-300 hover:scale-110'>
           <div className='absolute inset-0 border-4 border-border rounded-full'></div>
           <div
             className='absolute inset-0 border-4 border-primary border-t-transparent rounded-full animate-spin'
@@ -35,7 +35,7 @@ export function ScanningState({ url, progress, status, checks }: ScanningStatePr
       </div>
 
       {/* Status */}
-      <div className='space-y-2'>
+      <div className='space-y-2 animate-slide-down [animation-delay:100ms]'>
         <h2 className='text-xl md:text-2xl font-medium text-text-primary'>
           {statusLabel}
         </h2>
@@ -43,19 +43,20 @@ export function ScanningState({ url, progress, status, checks }: ScanningStatePr
       </div>
 
       {/* Progress bar */}
-      <div className='w-full bg-border rounded-full h-2 overflow-hidden'>
+      <div className='w-full bg-border rounded-full h-2 overflow-hidden animate-slide-up [animation-delay:200ms]'>
         <div
-          className='h-full bg-primary rounded-full transition-all duration-500'
+          className='h-full bg-primary rounded-full transition-all duration-500 ease-out'
           style={{ width: `${Math.max(progressPercent, 3)}%` }}
         />
       </div>
 
       {/* Active checks */}
-      <div className='flex flex-wrap justify-center gap-2'>
-        {checks.map((checkId) => (
+      <div className='flex flex-wrap justify-center gap-2 animate-slide-up [animation-delay:300ms]'>
+        {checks.map((checkId, index) => (
           <span
             key={checkId}
-            className='inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface border border-border rounded-full text-xs text-text-secondary'
+            className='inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface border border-border rounded-full text-xs text-text-secondary transition-all duration-300 hover:scale-105 hover:border-primary animate-slide-in-right'
+            style={{ animationDelay: `${400 + index * 100}ms` }}
           >
             <span className='inline-block w-1.5 h-1.5 bg-primary rounded-full animate-pulse'></span>
             {CHECK_LABELS[checkId] || checkId}
@@ -63,7 +64,7 @@ export function ScanningState({ url, progress, status, checks }: ScanningStatePr
         ))}
       </div>
 
-      <p className='text-xs text-text-secondary'>
+      <p className='text-xs text-text-secondary animate-fade-in [animation-delay:500ms]'>
         This usually takes 1-3 minutes depending on site size
       </p>
     </div>

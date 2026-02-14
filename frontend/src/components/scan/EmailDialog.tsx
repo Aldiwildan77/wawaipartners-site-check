@@ -35,10 +35,10 @@ export function EmailDialog({ email, onEmailChange, onSubmit, result, url, error
   };
 
   return (
-    <div className='fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50'>
-      <div className='bg-surface rounded-2xl border border-border shadow-2xl max-w-md w-full overflow-hidden'>
+    <div className='fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in'>
+      <div className='bg-surface rounded-2xl border border-border shadow-2xl max-w-md w-full overflow-hidden animate-scale-in'>
         {/* Success header */}
-        <div className='bg-primary/10 border-b border-border px-6 py-5 text-center'>
+        <div className='bg-primary/10 border-b border-border px-6 py-5 text-center animate-slide-down'>
           <div className='w-14 h-14 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-3'>
             <svg
               width='28'
@@ -61,29 +61,29 @@ export function EmailDialog({ email, onEmailChange, onSubmit, result, url, error
 
         {/* Preview stats — only shown when result is available */}
         {result && (
-          <div className='px-6 py-4 border-b border-border'>
+          <div className='px-6 py-4 border-b border-border animate-slide-up [animation-delay:100ms]'>
             <div className='grid grid-cols-3 gap-3 text-center'>
-              <div className='bg-background rounded-lg py-2.5 px-2'>
+              <div className='bg-background rounded-lg py-2.5 px-2 transition-all duration-300 hover:scale-105 animate-slide-up [animation-delay:200ms]'>
                 <div className='text-lg font-bold text-text-primary'>{result.pageCount}</div>
                 <div className='text-[10px] text-text-secondary uppercase tracking-wide'>Pages</div>
               </div>
-              <div className='bg-background rounded-lg py-2.5 px-2'>
+              <div className='bg-background rounded-lg py-2.5 px-2 transition-all duration-300 hover:scale-105 animate-slide-up [animation-delay:300ms]'>
                 <div className={`text-lg font-bold ${healthColors[healthScore]}`}>{totalIssues}</div>
                 <div className='text-[10px] text-text-secondary uppercase tracking-wide'>Issues</div>
               </div>
-              <div className='bg-background rounded-lg py-2.5 px-2'>
+              <div className='bg-background rounded-lg py-2.5 px-2 transition-all duration-300 hover:scale-105 animate-slide-up [animation-delay:400ms]'>
                 <div className='text-lg font-bold text-primary'>{totalAdvice}</div>
                 <div className='text-[10px] text-text-secondary uppercase tracking-wide'>Tips</div>
               </div>
             </div>
-            <p className={`text-center text-sm mt-3 font-medium ${healthColors[healthScore]}`}>
+            <p className={`text-center text-sm mt-3 font-medium ${healthColors[healthScore]} animate-fade-in [animation-delay:500ms]`}>
               {healthLabels[healthScore]}
             </p>
           </div>
         )}
 
         {/* Email capture */}
-        <div className='px-6 py-5 space-y-4'>
+        <div className='px-6 py-5 space-y-4 animate-slide-up [animation-delay:200ms]'>
           <div className='text-center'>
             <p className='text-sm text-text-secondary'>
               Enter your email to see the full report. We'll also send a copy to your inbox.
