@@ -46,8 +46,8 @@ import { RedisClient } from "./redis-client.js";
 export const redis = new RedisClient({
   host: env.REDIS_HOST || "localhost",
   port: parseInt(env.REDIS_PORT || "6379", 10),
-  username: env.REDIS_USERNAME || undefined,
-  password: env.REDIS_PASSWORD || undefined,
+  ...(env.REDIS_USERNAME && { username: env.REDIS_USERNAME }),
+  ...(env.REDIS_PASSWORD && { password: env.REDIS_PASSWORD }),
   maxRetriesPerRequest: null,
   enableReadyCheck: false,
 });
