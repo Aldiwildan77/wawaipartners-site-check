@@ -47,15 +47,16 @@ async function start() {
   // Initialize dependencies
   const scanRepository = new ScanRepository(db);
 
-  // Initialize mailer (SMTP is optional for development)
+  // Initialize mailer
   const mailer = new Mailer(
-    env.SMTP_HOST && env.SMTP_USER
+    env.SMTP_USER && env.SMTP_PASSWORD
       ? {
-          host: env.SMTP_HOST,
-          port: env.SMTP_PORT!,
-          secure: env.SMTP_SECURE,
+          provider: env.EMAIL_PROVIDER,
           user: env.SMTP_USER,
-          pass: env.SMTP_PASSWORD!,
+          pass: env.SMTP_PASSWORD,
+          host: env.SMTP_HOST,
+          port: env.SMTP_PORT,
+          secure: env.SMTP_SECURE,
         }
       : undefined,
   );

@@ -27,6 +27,11 @@ const envSchema = z.object({
   REDIS_PASSWORD: z.string().optional(),
   REDIS_KEY_PREFIX: z.string().optional(),
 
+  // Email provider type: 'smtp' or 'gmail'
+  EMAIL_PROVIDER: z.enum(["smtp", "gmail"]).default("smtp"),
+
+  // SMTP/Gmail Configuration (reused for both providers)
+  // For Gmail: SMTP_USER = your Gmail address, SMTP_PASSWORD = App Password
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.string().transform(Number).optional(),
   SMTP_SECURE: z
@@ -35,6 +40,7 @@ const envSchema = z.object({
     .transform((val) => val === "true"),
   SMTP_USER: z.string().optional(),
   SMTP_PASSWORD: z.string().optional(),
+
   EMAIL_FROM: z.string().email().default("noreply@sitecheck.wawaipartners.com"),
 
   // PDF Generation

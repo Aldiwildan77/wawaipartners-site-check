@@ -4,31 +4,51 @@ import nodemailer from "nodemailer";
 import { env } from "../../config/index.js";
 import { SendEmailParams } from "./type.js";
 
+type MailConfig = {
+  provider: "smtp" | "gmail";
+  user: string;
+  pass: string;
+  host?: string;
+  port?: number;
+  secure?: boolean;
+};
+
 class Mailer {
   private transporter: Transporter | null = null;
 
-  constructor(smptConfig?: {
-    host: string;
-    port: number;
-    secure: boolean;
-    user: string;
-    pass: string;
-  }) {
-    // Only create transporter if SMTP config is provided
-    if (smptConfig?.host && smptConfig?.user) {
+  constructor(config?: MailConfig) {
+    if (!config?.user || !config?.pass) {
+      console.warn("[Mailer] No email service configured - emails will not be sent");
+      return;
+    }
+
+    // Gmail with App Password
+    if (config.provider === "gmail") {
       this.transporter = nodemailer.createTransport({
-        host: smptConfig.host,
-        port: smptConfig.port,
-        secure: smptConfig.secure ?? false,
+        service: "gmail",
         auth: {
-          user: smptConfig.user,
-          pass: smptConfig.pass,
+          user: config.user,
+          pass: config.pass,
         },
       });
-
+      console.log("[Mailer] Using Gmail with App Password");
+      this.verifyConnection();
+    }
+    // Standard SMTP
+    else if (config.provider === "smtp" && config.host) {
+      this.transporter = nodemailer.createTransport({
+        host: config.host,
+        port: config.port || 587,
+        secure: config.secure ?? false,
+        auth: {
+          user: config.user,
+          pass: config.pass,
+        },
+      });
+      console.log("[Mailer] Using SMTP");
       this.verifyConnection();
     } else {
-      console.warn("[Mailer] SMTP not configured - emails will not be sent");
+      console.warn("[Mailer] Invalid email configuration - emails will not be sent");
     }
   }
 
