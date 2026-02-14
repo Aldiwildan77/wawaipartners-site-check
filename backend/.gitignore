@@ -1,3 +1,7 @@
 /node_modules
 
+# Environments
 *.env
+
+# Build output
+dist/
