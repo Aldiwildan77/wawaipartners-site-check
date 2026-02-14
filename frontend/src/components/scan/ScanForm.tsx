@@ -213,8 +213,8 @@ export function ScanForm({
               onClick={() => onCheckToggle(check.id)}
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs md:text-sm border transition-all duration-200 hover:scale-105 cursor-pointer ${
                 isActive
-                  ? 'bg-surface hover:bg-border text-text-primary border-border border-opacity-90'
-                  : 'bg-surface hover:bg-surface text-text-secondary border-border/90 opacity-80'
+                  ? 'bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 border-orange-500/30'
+                  : 'bg-surface/50 hover:bg-surface text-text-secondary border-border/50 opacity-60'
               }`}
             >
               <span className='text-sm'>{check.icon}</span>
