@@ -1,18 +1,48 @@
+import type { CrawlResult } from '../../lib/api';
+
 interface EmailDialogProps {
   email: string;
   onEmailChange: (email: string) => void;
   onSubmit: () => void;
+  result?: CrawlResult | null;
+  url: string;
+  error?: string | null;
+  submitting?: boolean;
 }
 
-export function EmailDialog({ email, onEmailChange, onSubmit }: EmailDialogProps) {
+export function EmailDialog({ email, onEmailChange, onSubmit, result, url, error, submitting }: EmailDialogProps) {
+  const totalIssues = result
+    ? (result.linkReport?.broken?.length || 0) +
+      (result.linkReport?.serverError?.length || 0) +
+      (result.linkReport?.failed?.length || 0) +
+      (result.contentReport?.totalIssues || 0)
+    : 0;
+
+  const totalAdvice = result?.uiAdviceReport?.totalAdvice || 0;
+
+  const healthScore = totalIssues === 0 ? 'great' : totalIssues <= 5 ? 'good' : totalIssues <= 15 ? 'needs-work' : 'critical';
+  const healthColors = {
+    great: 'text-green-400',
+    good: 'text-green-400',
+    'needs-work': 'text-yellow-400',
+    critical: 'text-red-400',
+  };
+  const healthLabels = {
+    great: 'Looking great!',
+    good: 'Looking good',
+    'needs-work': 'Needs some work',
+    critical: 'Needs attention',
+  };
+
   return (
     <div className='fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50'>
-      <div className='bg-surface rounded-2xl border border-border shadow-2xl max-w-md w-full p-6 space-y-6'>
-        <div className='text-center space-y-2'>
-          <div className='w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4'>
+      <div className='bg-surface rounded-2xl border border-border shadow-2xl max-w-md w-full overflow-hidden'>
+        {/* Success header */}
+        <div className='bg-primary/10 border-b border-border px-6 py-5 text-center'>
+          <div className='w-14 h-14 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-3'>
             <svg
-              width='32'
-              height='32'
+              width='28'
+              height='28'
               viewBox='0 0 24 24'
               fill='none'
               stroke='currentColor'
@@ -23,36 +53,75 @@ export function EmailDialog({ email, onEmailChange, onSubmit }: EmailDialogProps
               <polyline points='22 4 12 14.01 9 11.01'></polyline>
             </svg>
           </div>
-          <h2 className='text-2xl font-semibold text-text-primary'>
+          <h2 className='text-xl font-semibold text-text-primary'>
             Scan Complete!
           </h2>
-          <p className='text-text-secondary'>
-            Enter your email to view the results and receive a copy in your
-            inbox
-          </p>
+          <p className='text-sm text-text-secondary mt-1 break-all'>{url}</p>
         </div>
 
-        <div className='space-y-4'>
-          <input
-            type='email'
-            placeholder='your@email.com'
-            value={email}
-            onChange={(e) => onEmailChange(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && email) {
-                onSubmit();
-              }
-            }}
-            className='w-full px-4 py-3 bg-background border border-border rounded-xl text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary'
-            autoFocus
-          />
+        {/* Preview stats — only shown when result is available */}
+        {result && (
+          <div className='px-6 py-4 border-b border-border'>
+            <div className='grid grid-cols-3 gap-3 text-center'>
+              <div className='bg-background rounded-lg py-2.5 px-2'>
+                <div className='text-lg font-bold text-text-primary'>{result.pageCount}</div>
+                <div className='text-[10px] text-text-secondary uppercase tracking-wide'>Pages</div>
+              </div>
+              <div className='bg-background rounded-lg py-2.5 px-2'>
+                <div className={`text-lg font-bold ${healthColors[healthScore]}`}>{totalIssues}</div>
+                <div className='text-[10px] text-text-secondary uppercase tracking-wide'>Issues</div>
+              </div>
+              <div className='bg-background rounded-lg py-2.5 px-2'>
+                <div className='text-lg font-bold text-primary'>{totalAdvice}</div>
+                <div className='text-[10px] text-text-secondary uppercase tracking-wide'>Tips</div>
+              </div>
+            </div>
+            <p className={`text-center text-sm mt-3 font-medium ${healthColors[healthScore]}`}>
+              {healthLabels[healthScore]}
+            </p>
+          </div>
+        )}
+
+        {/* Email capture */}
+        <div className='px-6 py-5 space-y-4'>
+          <div className='text-center'>
+            <p className='text-sm text-text-secondary'>
+              Enter your email to see the full report. We'll also send a copy to your inbox.
+            </p>
+          </div>
+
+          <div>
+            <input
+              type='email'
+              placeholder='your@email.com'
+              value={email}
+              onChange={(e) => onEmailChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && email && !submitting) {
+                  onSubmit();
+                }
+              }}
+              className={`w-full px-4 py-3 bg-background border rounded-xl text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary text-sm ${
+                error ? 'border-red-500' : 'border-border'
+              }`}
+              autoFocus
+              disabled={submitting}
+            />
+            {error && (
+              <p className='text-xs text-red-400 mt-1.5'>{error}</p>
+            )}
+          </div>
+
           <button
             onClick={onSubmit}
-            disabled={!email}
-            className='w-full bg-primary hover:bg-primary-hover text-white font-medium py-3 px-6 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
+            disabled={!email || submitting}
+            className='w-full bg-primary hover:bg-primary-hover text-white font-medium py-3 px-6 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm'
           >
-            View Results
+            {submitting ? 'Loading...' : 'View Full Report'}
           </button>
+          <p className='text-[11px] text-text-secondary text-center'>
+            No spam. We only send your report and occasional website tips.
+          </p>
         </div>
       </div>
     </div>

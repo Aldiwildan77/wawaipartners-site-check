@@ -16,6 +16,33 @@ interface ScanFormProps {
   onToggleChecksMenu: () => void;
 }
 
+const FEATURES = [
+  {
+    icon: '📊',
+    title: 'Page Counter',
+    description: 'Crawl your domain and discover every internal page, including subdomains.',
+    color: 'border-blue-500/30 bg-blue-500/5',
+  },
+  {
+    icon: '🔗',
+    title: 'Link Checker',
+    description: 'Find broken links, server errors, and buttons that lead nowhere.',
+    color: 'border-orange-500/30 bg-orange-500/5',
+  },
+  {
+    icon: '📝',
+    title: 'Content Checker',
+    description: 'Detect spelling issues, grammar problems, and leftover placeholder text.',
+    color: 'border-green-500/30 bg-green-500/5',
+  },
+  {
+    icon: '🎨',
+    title: 'UI/UX Advice',
+    description: 'Get AI-powered recommendations for desktop, mobile, and tablet experience.',
+    color: 'border-purple-500/30 bg-purple-500/5',
+  },
+];
+
 export function ScanForm({
   url,
   onUrlChange,
@@ -27,14 +54,17 @@ export function ScanForm({
   onToggleChecksMenu,
 }: ScanFormProps) {
   return (
-    <div className='w-full max-w-3xl space-y-6 md:space-y-8'>
+    <div className='w-full max-w-3xl space-y-8 md:space-y-10'>
       {/* Header */}
-      <div className='text-center space-y-2 md:space-y-3'>
-        <h1 className='text-3xl md:text-4xl lg:text-5xl font-normal text-text-primary'>
-          Ready when you are.
+      <div className='text-center space-y-3 md:space-y-4'>
+        <h1 className='text-3xl md:text-4xl lg:text-5xl font-bold'>
+          <span className='bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent'>
+            Website Quality Check
+          </span>
         </h1>
-        <p className='text-text-secondary text-base md:text-lg'>
-          Free website quality checker
+        <p className='text-text-secondary text-base md:text-lg max-w-xl mx-auto'>
+          Get a free, comprehensive quality report for your website. Find broken links,
+          content issues, and UX improvements in minutes.
         </p>
       </div>
 
@@ -79,9 +109,9 @@ export function ScanForm({
             <button
               onClick={onSubmit}
               disabled={!url || selectedChecks.length === 0}
-              className='shrink-0 px-4 md:px-6 py-2 md:py-2.5 bg-primary hover:bg-primary-hover text-white rounded-full font-medium text-sm md:text-base transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+              className='shrink-0 px-4 md:px-6 py-2 md:py-2.5 bg-gradient-to-r from-primary to-accent hover:opacity-90 text-white rounded-full font-semibold text-sm md:text-base transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-md'
             >
-              Check
+              Check Now
             </button>
           </div>
         </div>
@@ -136,6 +166,43 @@ export function ScanForm({
           })}
         </div>
       )}
+
+      {/* Feature Cards */}
+      <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4'>
+        {FEATURES.map((feature) => (
+          <div
+            key={feature.title}
+            className={`rounded-xl border p-4 md:p-5 ${feature.color} transition-colors`}
+          >
+            <div className='text-2xl mb-2'>{feature.icon}</div>
+            <h3 className='text-sm font-semibold text-text-primary mb-1'>{feature.title}</h3>
+            <p className='text-xs text-text-secondary leading-relaxed'>{feature.description}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Trust Indicators */}
+      <div className='flex flex-wrap items-center justify-center gap-4 md:gap-6 text-xs text-text-secondary'>
+        <span className='flex items-center gap-1.5'>
+          <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' className='text-green-500'>
+            <path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'></path>
+          </svg>
+          No account required
+        </span>
+        <span className='flex items-center gap-1.5'>
+          <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' className='text-green-500'>
+            <polyline points='20 6 9 17 4 12'></polyline>
+          </svg>
+          100% free
+        </span>
+        <span className='flex items-center gap-1.5'>
+          <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' className='text-green-500'>
+            <circle cx='12' cy='12' r='10'></circle>
+            <polyline points='12 6 12 12 16 14'></polyline>
+          </svg>
+          Results in minutes
+        </span>
+      </div>
     </div>
   );
 }

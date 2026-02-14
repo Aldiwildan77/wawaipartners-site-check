@@ -1,21 +1,15 @@
-interface ContentIssue {
-  type: string;
-  text: string;
-  severity?: string;
-  message?: string;
-  suggestion?: string;
-}
+import type { ContentIssue } from '../../lib/api';
 
 interface ContentCheckerProps {
-  data: {
+  report: {
+    totalIssues: number;
+    hasPlaceholder: boolean;
     summary: string;
-    total_issues?: number;
-    has_placeholder?: boolean;
     issues: ContentIssue[];
   };
 }
 
-export function ContentChecker({ data }: ContentCheckerProps) {
+export function ContentChecker({ report }: ContentCheckerProps) {
   const getSeverityColor = (severity?: string) => {
     switch (severity) {
       case 'high':
@@ -39,9 +33,9 @@ export function ContentChecker({ data }: ContentCheckerProps) {
           <h3 className='text-base md:text-lg font-semibold text-text-primary mb-2'>
             Content Quality
           </h3>
-          <p className='text-sm md:text-base text-text-secondary mb-4'>{data.summary}</p>
+          <p className='text-sm md:text-base text-text-secondary mb-4'>{report.summary}</p>
 
-          {data.has_placeholder && (
+          {report.hasPlaceholder && (
             <div className='bg-yellow-500/10 border border-yellow-500/20 rounded-lg px-4 py-3 mb-4'>
               <p className='text-sm text-yellow-600 dark:text-yellow-500 font-medium'>
                 ⚠️ Placeholder content detected on this page
@@ -49,22 +43,22 @@ export function ContentChecker({ data }: ContentCheckerProps) {
             </div>
           )}
 
-          {data.total_issues !== undefined && data.total_issues > 0 && (
+          {report.totalIssues > 0 && (
             <div className='bg-background px-4 py-3 rounded-lg mb-4 inline-block'>
               <div className='text-sm text-text-secondary'>Total Issues</div>
               <div className='text-2xl font-semibold text-text-primary'>
-                {data.total_issues}
+                {report.totalIssues}
               </div>
             </div>
           )}
 
-          {data.issues && data.issues.length > 0 && (
+          {report.issues.length > 0 && (
             <div className='space-y-2'>
               <h4 className='text-sm font-medium text-text-primary'>
                 Content Issues:
               </h4>
               <div className='space-y-2 max-h-96 overflow-y-auto'>
-                {data.issues.map((issue, idx) => (
+                {report.issues.map((issue, idx) => (
                   <div
                     key={idx}
                     className={`px-4 py-3 rounded-lg border ${getSeverityColor(issue.severity)}`}
@@ -85,9 +79,9 @@ export function ContentChecker({ data }: ContentCheckerProps) {
                     {issue.message && (
                       <p className='text-sm font-medium mb-1'>{issue.message}</p>
                     )}
-                    {issue.text && (
+                    {issue.context && (
                       <p className='text-sm text-text-secondary italic'>
-                        "{issue.text}"
+                        "{issue.context}"
                       </p>
                     )}
                   </div>

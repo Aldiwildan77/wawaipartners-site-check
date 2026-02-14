@@ -1,13 +1,11 @@
 interface PageCounterProps {
-  data: {
-    total: number;
-    pages: string[];
-    subdomain_count?: number;
-    subdomain_pages?: string[];
-  };
+  pageCount: number;
+  pages: string[];
+  subdomainPageCount: number;
+  subdomainPages: string[];
 }
 
-export function PageCounter({ data }: PageCounterProps) {
+export function PageCounter({ pageCount, pages, subdomainPageCount, subdomainPages }: PageCounterProps) {
   return (
     <div className='bg-surface rounded-xl border border-border p-4 md:p-6'>
       <div className='flex items-start gap-3 md:gap-4'>
@@ -23,28 +21,26 @@ export function PageCounter({ data }: PageCounterProps) {
             <div className='bg-background px-4 py-3 rounded-lg'>
               <div className='text-sm text-text-secondary'>Total Pages</div>
               <div className='text-2xl font-semibold text-text-primary'>
-                {data.total}
+                {pageCount}
               </div>
             </div>
-            {data.subdomain_count !== undefined && data.subdomain_count > 0 && (
+            {subdomainPageCount > 0 && (
               <div className='bg-background px-4 py-3 rounded-lg'>
-                <div className='text-sm text-text-secondary'>
-                  Subdomain Pages
-                </div>
+                <div className='text-sm text-text-secondary'>Subdomain Pages</div>
                 <div className='text-2xl font-semibold text-text-primary'>
-                  {data.subdomain_count}
+                  {subdomainPageCount}
                 </div>
               </div>
             )}
           </div>
 
-          {data.pages && data.pages.length > 0 && (
+          {pages.length > 0 && (
             <div className='space-y-2'>
               <h4 className='text-sm font-medium text-text-primary'>
                 All Pages:
               </h4>
               <div className='space-y-1 max-h-80 overflow-y-auto'>
-                {data.pages.map((page, idx) => (
+                {pages.map((page, idx) => (
                   <div
                     key={idx}
                     className='text-sm text-text-secondary bg-background px-3 py-2 rounded-lg break-all hover:text-text-primary transition-colors'
@@ -56,13 +52,13 @@ export function PageCounter({ data }: PageCounterProps) {
             </div>
           )}
 
-          {data.subdomain_pages && data.subdomain_pages.length > 0 && (
+          {subdomainPages.length > 0 && (
             <div className='space-y-2 mt-4'>
               <h4 className='text-sm font-medium text-text-primary'>
                 Subdomain Pages:
               </h4>
               <div className='space-y-1 max-h-60 overflow-y-auto'>
-                {data.subdomain_pages.map((page, idx) => (
+                {subdomainPages.map((page, idx) => (
                   <div
                     key={idx}
                     className='text-sm text-text-secondary bg-background px-3 py-2 rounded-lg break-all hover:text-text-primary transition-colors'

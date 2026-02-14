@@ -209,4 +209,35 @@ export class ScanService {
       progress: scan.status === "completed" ? 100 : undefined,
     };
   }
+
+  async cancelScan(scanId: string): Promise<void> {
+    const scan = await this.repository.findById(scanId);
+
+    if (!scan) {
+      throw new Error("Scan not found");
+    }
+
+    if (scan.status !== "pending" && scan.status !== "running") {
+      throw new Error("Scan cannot be cancelled");
+    }
+
+    // Update scan status to cancelled
+    await this.repository.update(scanId, {
+      status: "cancelled",
+    });
+
+    // Try to remove waiting job from queue
+    try {
+      const jobs = await queueManager.getJobs(this.crawlQueueName, ["waiting", "delayed"]);
+      const job = jobs.find((j) => (j.data as CrawlJobPayload).scanId === scanId);
+      if (job && job.id) {
+        await queueManager.removeJob(this.crawlQueueName, job.id);
+        console.log(`[ScanService] Removed queued job for scan ${scanId}`);
+      }
+    } catch (err) {
+      console.error(`[ScanService] Error removing job for scan ${scanId}:`, err);
+    }
+
+    console.log(`[ScanService] Scan ${scanId} cancelled`);
+  }
 }

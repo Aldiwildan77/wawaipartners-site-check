@@ -1,23 +1,17 @@
-interface UIAdviceItem {
-  device?: string;
-  category?: string;
-  severity?: string;
-  issue?: string;
-  recommendation?: string;
-}
+import type { UIAdviceItem } from '../../lib/api';
 
 interface UIAdviceProps {
-  data: {
+  report: {
+    totalAdvice: number;
+    desktopIssues: number;
+    mobileIssues: number;
+    tabletIssues: number;
     summary: string;
-    total_advice?: number;
-    desktop_issues?: number;
-    mobile_issues?: number;
-    tablet_issues?: number;
     advice: UIAdviceItem[];
   };
 }
 
-export function UIAdvice({ data }: UIAdviceProps) {
+export function UIAdvice({ report }: UIAdviceProps) {
   const getSeverityColor = (severity?: string) => {
     switch (severity) {
       case 'high':
@@ -54,46 +48,36 @@ export function UIAdvice({ data }: UIAdviceProps) {
           <h3 className='text-base md:text-lg font-semibold text-text-primary mb-2'>
             UI/UX Recommendations
           </h3>
-          <p className='text-sm md:text-base text-text-secondary mb-4'>{data.summary}</p>
+          <p className='text-sm md:text-base text-text-secondary mb-4'>{report.summary}</p>
 
-          {(data.desktop_issues !== undefined ||
-            data.mobile_issues !== undefined ||
-            data.tablet_issues !== undefined) && (
-            <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4'>
-              {data.desktop_issues !== undefined && (
-                <div className='bg-background px-4 py-3 rounded-lg'>
-                  <div className='text-sm text-text-secondary'>Desktop</div>
-                  <div className='text-2xl font-semibold text-text-primary'>
-                    {data.desktop_issues}
-                  </div>
-                </div>
-              )}
-              {data.mobile_issues !== undefined && (
-                <div className='bg-background px-4 py-3 rounded-lg'>
-                  <div className='text-sm text-text-secondary'>Mobile</div>
-                  <div className='text-2xl font-semibold text-text-primary'>
-                    {data.mobile_issues}
-                  </div>
-                </div>
-              )}
-              {data.tablet_issues !== undefined && (
-                <div className='bg-background px-4 py-3 rounded-lg'>
-                  <div className='text-sm text-text-secondary'>Tablet</div>
-                  <div className='text-2xl font-semibold text-text-primary'>
-                    {data.tablet_issues}
-                  </div>
-                </div>
-              )}
+          <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4'>
+            <div className='bg-background px-4 py-3 rounded-lg'>
+              <div className='text-sm text-text-secondary'>Desktop</div>
+              <div className='text-2xl font-semibold text-text-primary'>
+                {report.desktopIssues}
+              </div>
             </div>
-          )}
+            <div className='bg-background px-4 py-3 rounded-lg'>
+              <div className='text-sm text-text-secondary'>Mobile</div>
+              <div className='text-2xl font-semibold text-text-primary'>
+                {report.mobileIssues}
+              </div>
+            </div>
+            <div className='bg-background px-4 py-3 rounded-lg'>
+              <div className='text-sm text-text-secondary'>Tablet</div>
+              <div className='text-2xl font-semibold text-text-primary'>
+                {report.tabletIssues}
+              </div>
+            </div>
+          </div>
 
-          {data.advice && data.advice.length > 0 && (
+          {report.advice.length > 0 && (
             <div className='space-y-2'>
               <h4 className='text-sm font-medium text-text-primary'>
                 Recommendations:
               </h4>
               <div className='space-y-3 max-h-96 overflow-y-auto'>
-                {data.advice.map((item, idx) => (
+                {report.advice.map((item, idx) => (
                   <div
                     key={idx}
                     className={`px-4 py-3 rounded-lg border ${getSeverityColor(item.severity)}`}

@@ -1,33 +1,46 @@
-interface LinkIssue {
-  link: string;
-  status: number;
-  status_text?: string;
-  type?: 'broken' | 'server_error' | 'blocked' | 'failed';
-}
+import type { LinkItem } from '../../lib/api';
 
 interface LinkCheckerProps {
-  data: {
-    total?: number;
-    ok?: number;
-    issues: LinkIssue[];
+  report: {
+    total: number;
+    ok: number;
+    broken: LinkItem[];
+    serverError: LinkItem[];
+    blocked: LinkItem[];
+    failed: LinkItem[];
   };
 }
 
-export function LinkChecker({ data }: LinkCheckerProps) {
-  const getSeverityColor = (type?: string) => {
-    switch (type) {
-      case 'broken':
-        return 'text-red-500';
-      case 'server_error':
-        return 'text-orange-500';
-      case 'blocked':
-        return 'text-yellow-500';
-      case 'failed':
-        return 'text-gray-500';
-      default:
-        return 'text-text-secondary';
-    }
-  };
+type IssueType = 'broken' | 'server_error' | 'blocked' | 'failed';
+
+const SEVERITY_COLORS: Record<IssueType, string> = {
+  broken: 'text-red-500',
+  server_error: 'text-orange-500',
+  blocked: 'text-yellow-500',
+  failed: 'text-gray-500',
+};
+
+const BORDER_COLORS: Record<IssueType, string> = {
+  broken: '#ef4444',
+  server_error: '#f97316',
+  blocked: '#eab308',
+  failed: '#6b7280',
+};
+
+const TYPE_LABELS: Record<IssueType, string> = {
+  broken: 'Broken',
+  server_error: 'Server Error',
+  blocked: 'Blocked',
+  failed: 'Failed',
+};
+
+export function LinkChecker({ report }: LinkCheckerProps) {
+  const issues: Array<LinkItem & { type: IssueType }> = [
+    ...report.broken.map((item) => ({ ...item, type: 'broken' as const })),
+    ...report.serverError.map((item) => ({ ...item, type: 'server_error' as const })),
+    ...report.blocked.map((item) => ({ ...item, type: 'blocked' as const })),
+    ...report.failed.map((item) => ({ ...item, type: 'failed' as const })),
+  ];
 
   return (
     <div className='bg-surface rounded-xl border border-border p-4 md:p-6'>
@@ -40,60 +53,49 @@ export function LinkChecker({ data }: LinkCheckerProps) {
             Link Checker
           </h3>
 
-          {data.total !== undefined && (
-            <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4'>
-              <div className='bg-background px-4 py-3 rounded-lg'>
-                <div className='text-sm text-text-secondary'>Total Links</div>
-                <div className='text-2xl font-semibold text-text-primary'>
-                  {data.total}
-                </div>
-              </div>
-              <div className='bg-background px-4 py-3 rounded-lg'>
-                <div className='text-sm text-text-secondary'>Working</div>
-                <div className='text-2xl font-semibold text-green-500'>
-                  {data.ok || 0}
-                </div>
-              </div>
-              <div className='bg-background px-4 py-3 rounded-lg'>
-                <div className='text-sm text-text-secondary'>Issues</div>
-                <div className='text-2xl font-semibold text-red-500'>
-                  {data.issues?.length || 0}
-                </div>
+          <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4'>
+            <div className='bg-background px-4 py-3 rounded-lg'>
+              <div className='text-sm text-text-secondary'>Total Links</div>
+              <div className='text-2xl font-semibold text-text-primary'>
+                {report.total}
               </div>
             </div>
-          )}
+            <div className='bg-background px-4 py-3 rounded-lg'>
+              <div className='text-sm text-text-secondary'>Working</div>
+              <div className='text-2xl font-semibold text-green-500'>
+                {report.ok}
+              </div>
+            </div>
+            <div className='bg-background px-4 py-3 rounded-lg'>
+              <div className='text-sm text-text-secondary'>Issues</div>
+              <div className='text-2xl font-semibold text-red-500'>
+                {issues.length}
+              </div>
+            </div>
+          </div>
 
-          {data.issues && data.issues.length > 0 ? (
+          {issues.length > 0 ? (
             <div className='space-y-2'>
               <h4 className='text-sm font-medium text-text-primary'>
-                Broken Links:
+                Link Issues:
               </h4>
               <div className='space-y-2 max-h-96 overflow-y-auto'>
-                {data.issues.map((issue, idx) => (
+                {issues.map((issue, idx) => (
                   <div
                     key={idx}
                     className='bg-background px-3 py-2.5 rounded-lg border-l-4'
-                    style={{
-                      borderLeftColor:
-                        issue.type === 'broken'
-                          ? '#ef4444'
-                          : issue.type === 'server_error'
-                            ? '#f97316'
-                            : issue.type === 'blocked'
-                              ? '#eab308'
-                              : '#6b7280',
-                    }}
+                    style={{ borderLeftColor: BORDER_COLORS[issue.type] }}
                   >
                     <p className='text-sm text-text-primary font-mono break-all mb-1'>
-                      {issue.link}
+                      {issue.url}
                     </p>
                     <div className='flex items-center gap-2 text-xs'>
-                      <span className={`font-semibold ${getSeverityColor(issue.type)}`}>
-                        {issue.status_text || `HTTP ${issue.status}`}
+                      <span className={`font-semibold ${SEVERITY_COLORS[issue.type]}`}>
+                        {issue.httpCodeText || `HTTP ${issue.httpCode}`}
                       </span>
                       <span className='text-text-secondary'>•</span>
-                      <span className='text-text-secondary capitalize'>
-                        {issue.type?.replace('_', ' ') || 'Error'}
+                      <span className='text-text-secondary'>
+                        {TYPE_LABELS[issue.type]}
                       </span>
                     </div>
                   </div>

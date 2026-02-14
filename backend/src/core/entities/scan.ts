@@ -28,7 +28,7 @@ type GenerateScanResultEmailData = {
 };
 
 type UpdateScanRequest = {
-  status: "pending" | "completed" | "failed" | "running";
+  status: "pending" | "completed" | "failed" | "running" | "cancelled";
   result?: CrawlResult | null;
 };
 

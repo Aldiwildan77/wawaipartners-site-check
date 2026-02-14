@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ResultsView } from './components/results';
 import {
   EmailDialog,
@@ -6,17 +6,51 @@ import {
   ScanForm,
   ScanningState,
 } from './components/scan';
+import { ThemeToggle } from './components/ThemeToggle';
+import { useTheme } from './hooks/useTheme';
 import './index.css';
 import {
-  getResults,
+  cancelScan,
+  EmailRequiredError,
+  getScanResult,
   getScanStatus,
   startScan,
-  type ScanResult,
+  submitEmail,
+  type CrawlResult,
+  type StatusResponse,
 } from './lib/api';
 
-type AppState = 'idle' | 'scanning' | 'complete' | 'error';
+type AppState = 'idle' | 'scanning' | 'email-gate' | 'complete' | 'error';
+
+const AVAILABLE_CHECKS = [
+  {
+    id: 'page_counter',
+    label: 'Page Counter',
+    description: 'Crawl domain, count/list internal pages',
+    icon: '📊',
+  },
+  {
+    id: 'link_checker',
+    label: 'Link Checker',
+    description: 'Find broken links (4xx/5xx)',
+    icon: '🔗',
+  },
+  {
+    id: 'content_checker',
+    label: 'Content Checker',
+    description: 'Detect spelling & placeholder content',
+    icon: '📝',
+  },
+  {
+    id: 'ui_advice',
+    label: 'UI Advice',
+    description: 'UX feedback for desktop, mobile, tablet',
+    icon: '🎨',
+  },
+];
 
 function App() {
+  const { theme, toggleTheme } = useTheme();
   const [state, setState] = useState<AppState>('idle');
   const [url, setUrl] = useState('');
   const [selectedChecks, setSelectedChecks] = useState<string[]>([
@@ -26,38 +60,48 @@ function App() {
     'ui_advice',
   ]);
   const [scanId, setScanId] = useState<string | null>(null);
-  const [results, setResults] = useState<ScanResult | null>(null);
+  const [scanResult, setScanResult] = useState<CrawlResult | null>(null);
+  const [scanChecks, setScanChecks] = useState<string[]>([]);
+  const [completedAt, setCompletedAt] = useState<string>('');
   const [email, setEmail] = useState('');
-  const [showEmailDialog, setShowEmailDialog] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [showChecksMenu, setShowChecksMenu] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [scanStatus, setScanStatus] = useState<StatusResponse['status']>('pending');
 
-  const availableChecks = [
-    {
-      id: 'page_counter',
-      label: 'Page Counter',
-      description: 'Crawl domain, count/list internal pages',
-      icon: '📊',
-    },
-    {
-      id: 'link_checker',
-      label: 'Link Checker',
-      description: 'Find broken links (4xx/5xx)',
-      icon: '🔗',
-    },
-    {
-      id: 'content_checker',
-      label: 'Content Checker',
-      description: 'Detect spelling & placeholder content',
-      icon: '📝',
-    },
-    {
-      id: 'ui_advice',
-      label: 'UI Advice',
-      description: 'UX feedback for desktop, mobile, tablet',
-      icon: '🎨',
-    },
-  ];
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const scanIdRef = useRef<string | null>(null);
+
+  const stopPolling = useCallback(() => {
+    if (pollRef.current) {
+      clearInterval(pollRef.current);
+      pollRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => stopPolling();
+  }, [stopPolling]);
+
+  // Cancel scan on tab close
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (scanIdRef.current) {
+        cancelScan(scanIdRef.current);
+      }
+    };
+
+    if (state === 'scanning' && scanId) {
+      scanIdRef.current = scanId;
+      window.addEventListener('beforeunload', handleBeforeUnload);
+    } else {
+      scanIdRef.current = null;
+    }
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [state, scanId]);
 
   const handleCheckToggle = (checkId: string) => {
     setSelectedChecks((prev) =>
@@ -71,12 +115,9 @@ function App() {
     if (!url || selectedChecks.length === 0) return;
 
     let processedUrl = url.trim();
-
-    // Check if URL has a protocol
     const protocolMatch = processedUrl.match(/^(\w+):\/\//i);
 
     if (protocolMatch) {
-      // Has a protocol - check if it's http or https
       const protocol = protocolMatch[1].toLowerCase();
       if (protocol !== 'http' && protocol !== 'https') {
         setState('error');
@@ -84,38 +125,54 @@ function App() {
         return;
       }
     } else {
-      // No protocol - add https://
       processedUrl = `https://${processedUrl}`;
     }
 
-    // Update the URL state to show the full URL
     setUrl(processedUrl);
 
     try {
       setState('scanning');
       setError(null);
       setShowChecksMenu(false);
+      setProgress(0);
+      setScanStatus('pending');
 
       const response = await startScan({ url: processedUrl, checks: selectedChecks });
-      setScanId(response.scan_id);
+      setScanId(response.scanId);
 
-      // Poll for status
-      const pollInterval = setInterval(async () => {
+      pollRef.current = setInterval(async () => {
         try {
-          const status = await getScanStatus(response.scan_id);
+          const status = await getScanStatus(response.scanId);
+          setScanStatus(status.status);
+          setProgress(status.progress ?? 0);
 
           if (status.status === 'completed') {
-            clearInterval(pollInterval);
-            setShowEmailDialog(true);
+            stopPolling();
+            try {
+              const resultData = await getScanResult(response.scanId);
+              // Email already provided — skip email dialog
+              setScanResult(resultData.result);
+              setScanChecks(resultData.checks);
+              setCompletedAt(resultData.completedAt);
+              setState('complete');
+            } catch (resultErr) {
+              if (resultErr instanceof EmailRequiredError) {
+                // Backend requires email — show email dialog
+                setState('email-gate');
+              } else {
+                setState('error');
+                setError(resultErr instanceof Error ? resultErr.message : 'Failed to fetch results');
+              }
+            }
           } else if (status.status === 'failed') {
-            clearInterval(pollInterval);
+            stopPolling();
             setState('error');
-            setError('Scan failed. Please try again.');
+            setError('Scan failed. The website may be unreachable or took too long to respond.');
           }
         } catch (err) {
-          clearInterval(pollInterval);
+          stopPolling();
           setState('error');
-          setError(err instanceof Error ? err.message : 'Unknown error');
+          setError(err instanceof Error ? err.message : 'Connection error');
         }
       }, 2000);
     } catch (err) {
@@ -124,31 +181,57 @@ function App() {
     }
   };
 
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [emailSubmitting, setEmailSubmitting] = useState(false);
+
   const handleEmailSubmit = async () => {
     if (!scanId || !email) return;
 
+    setEmailError(null);
+    setEmailSubmitting(true);
+
     try {
-      const response = await getResults(scanId, email);
-      setResults(response.results);
-      setShowEmailDialog(false);
+      await submitEmail(scanId, email);
+
+      // After email submitted, fetch full results
+      const resultData = await getScanResult(scanId);
+      setScanResult(resultData.result);
+      setScanChecks(resultData.checks);
+      setCompletedAt(resultData.completedAt);
       setState('complete');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to get results');
+      if (err instanceof EmailRequiredError) {
+        // Email still not accepted — stay on dialog
+        setEmailError('Please provide a valid email to view your results.');
+      } else {
+        setEmailError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      }
+    } finally {
+      setEmailSubmitting(false);
     }
   };
 
   const handleReset = () => {
+    stopPolling();
     setState('idle');
     setUrl('');
     setScanId(null);
-    setResults(null);
+    setScanResult(null);
+    setScanChecks([]);
+    setCompletedAt('');
     setEmail('');
+    setEmailError(null);
+    setEmailSubmitting(false);
     setError(null);
+    setProgress(0);
+    setScanStatus('pending');
     setShowChecksMenu(false);
   };
 
   return (
-    <div className='dark min-h-screen bg-background text-text-primary flex flex-col items-center justify-center px-4 md:px-6 lg:px-8 py-8 md:py-0'>
+    <div className='min-h-screen bg-background text-text-primary flex flex-col items-center justify-center px-4 md:px-6 lg:px-8 py-8 md:py-0'>
+      <ThemeToggle theme={theme} onToggle={toggleTheme} />
+
       {state === 'idle' && (
         <ScanForm
           url={url}
@@ -156,24 +239,40 @@ function App() {
           selectedChecks={selectedChecks}
           onCheckToggle={handleCheckToggle}
           onSubmit={handleStartScan}
-          availableChecks={availableChecks}
+          availableChecks={AVAILABLE_CHECKS}
           showChecksMenu={showChecksMenu}
           onToggleChecksMenu={() => setShowChecksMenu(!showChecksMenu)}
         />
       )}
 
-      {state === 'scanning' && <ScanningState />}
+      {state === 'scanning' && (
+        <ScanningState
+          url={url}
+          progress={progress}
+          status={scanStatus}
+          checks={selectedChecks}
+        />
+      )}
 
-      {showEmailDialog && (
+      {state === 'email-gate' && (
         <EmailDialog
           email={email}
           onEmailChange={setEmail}
           onSubmit={handleEmailSubmit}
+          url={url}
+          error={emailError}
+          submitting={emailSubmitting}
         />
       )}
 
-      {state === 'complete' && results && (
-        <ResultsView url={url} results={results} onReset={handleReset} />
+      {state === 'complete' && scanResult && (
+        <ResultsView
+          url={url}
+          result={scanResult}
+          checks={scanChecks}
+          completedAt={completedAt}
+          onReset={handleReset}
+        />
       )}
 
       {state === 'error' && <ErrorState error={error} onReset={handleReset} />}

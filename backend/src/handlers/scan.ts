@@ -138,6 +138,7 @@ class ScanHandler {
             }),
             400: z.object({
               message: z.string(),
+              err_code: z.string().optional(),
             }),
             404: z.object({
               message: z.string(),
@@ -163,6 +164,7 @@ class ScanHandler {
           if (!scanResult.email) {
             return reply.status(400).send({
               message: "Email not provided for this scan result",
+              err_code: "EMAIL_NOT_PROVIDED",
             });
           }
 
@@ -242,6 +244,65 @@ class ScanHandler {
 
           return reply.status(500).send({
             message: "Error adding email to scan result",
+          });
+        }
+      },
+    );
+  }
+  async handleCancelScan() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.post(
+      "/api/scan/:id/cancel",
+      {
+        schema: {
+          tags: ["Scan"],
+          summary: "Cancel a running or pending scan",
+          params: z.object({
+            id: z.string().uuid(),
+          }),
+          response: {
+            200: z.object({
+              message: z.string(),
+            }),
+            400: z.object({
+              message: z.string(),
+            }),
+            404: z.object({
+              message: z.string(),
+            }),
+            500: z.object({
+              message: z.string(),
+            }),
+          },
+        },
+      },
+      async (req, reply) => {
+        const { id } = req.params;
+
+        try {
+          await this.scanService.cancelScan(id);
+
+          return reply.status(200).send({
+            message: "Scan cancelled",
+          });
+        } catch (err) {
+          if (err instanceof Error && err.message === "Scan not found") {
+            return reply.status(404).send({
+              message: "Scan not found",
+            });
+          }
+
+          if (err instanceof Error && err.message === "Scan cannot be cancelled") {
+            return reply.status(400).send({
+              message: "Scan cannot be cancelled (already completed or failed)",
+            });
+          }
+
+          console.error(err);
+
+          return reply.status(500).send({
+            message: "Error cancelling scan",
           });
         }
       },

@@ -1,15 +1,16 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Define custom colors that map to utility classes */
   --color-background: hsl(0 0% 100%);
   --color-surface: hsl(210 20% 98%);
   --color-border: hsl(220 13% 91%);
   --color-text-primary: hsl(222 47% 11%);
   --color-text-secondary: hsl(215 16% 47%);
-  --color-primary: hsl(217 91% 60%);
-  --color-primary-hover: hsl(217 91% 51%);
+  --color-primary: hsl(221 83% 53%);
+  --color-primary-hover: hsl(221 83% 45%);
   --color-primary-subtle: hsl(214 100% 97%);
+  --color-accent: hsl(262 83% 58%);
+  --color-accent-subtle: hsl(262 100% 97%);
 }
 
 .dark {
@@ -19,6 +20,8 @@
   --color-text-primary: hsl(210 20% 98%);
   --color-text-secondary: hsl(217 10% 64%);
   --color-primary: hsl(217 91% 60%);
-  --color-primary-hover: hsl(213 94% 68%);
+  --color-primary-hover: hsl(213 94% 72%);
   --color-primary-subtle: hsl(220 67% 16%);
+  --color-accent: hsl(262 83% 68%);
+  --color-accent-subtle: hsl(262 50% 15%);
 }

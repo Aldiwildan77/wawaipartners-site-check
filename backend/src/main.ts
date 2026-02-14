@@ -100,6 +100,7 @@ async function start() {
   await app.register(scan.handleGetScanStatus.bind(scan));
   await app.register(scan.handleGetScanResult.bind(scan));
   await app.register(scan.handleSubmitEmailScan.bind(scan));
+  await app.register(scan.handleCancelScan.bind(scan));
 
   // Graceful shutdown handlers
   const gracefulShutdown = async (signal: string) => {
