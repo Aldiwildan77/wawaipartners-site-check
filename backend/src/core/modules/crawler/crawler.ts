@@ -22,6 +22,7 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
 
   let contentReport: ContentCheckReport | null = null;
   let uiAdviceReport: UIAdviceReport | null = null;
+  let sitemapUrlsFound = 0;
 
   const normalizedStartUrl = normalizeUrl(startUrl);
 
@@ -39,9 +40,24 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
       }
     }
 
+    // Fetch and parse sitemaps from robots.txt
+    const sitemapsToFetch = [...robotsData.sitemaps];
+
+    // If no sitemaps found in robots.txt, try default locations
+    if (sitemapsToFetch.length === 0) {
+      console.log("[crawler] No sitemaps in robots.txt, trying default locations");
+      const defaultSitemaps = [
+        `${base.origin}/sitemap.xml`,
+        `${base.origin}/sitemap_index.xml`,
+      ];
+      sitemapsToFetch.push(...defaultSitemaps);
+    }
+
     // Fetch and parse sitemaps
-    for (const sitemapUrl of robotsData.sitemaps) {
+    for (const sitemapUrl of sitemapsToFetch) {
       const sitemapUrls = await fetchSitemap(sitemapUrl, options.timeoutMs);
+      sitemapUrlsFound += sitemapUrls.length;
+
       for (const url of sitemapUrls) {
         const normalized = normalizeUrl(url);
         const urlObj = new URL(normalized);
@@ -126,6 +142,7 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
     subdomainPageCount: subdomainPages.length,
     subdomainPageUrls: subdomainUrls,
     emails: [...allEmails],
+    sitemapUrlsFound: sitemapUrlsFound > 0 ? sitemapUrlsFound : undefined,
     contentReport,
     uiAdviceReport,
     linkReport: checkLinkResult,

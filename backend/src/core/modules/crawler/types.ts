@@ -61,6 +61,7 @@ export interface CrawlResult {
   subdomainPageCount: number;
   subdomainPageUrls: string[];
   emails: string[];
+  sitemapUrlsFound?: number; // Number of URLs discovered from sitemap.xml
   contentReport: ContentCheckReport | null;
   uiAdviceReport: UIAdviceReport | null;
   linkReport: LinkReport;
