@@ -296,7 +296,8 @@ export function HomePage() {
         {state === 'error' && <ErrorState error={error} onReset={handleReset} />}
       </div>
 
-      <Footer />
+      {/* Show footer only in idle, complete, and error states */}
+      {(state === 'idle' || state === 'complete' || state === 'error') && <Footer />}
     </div>
   );
 }
