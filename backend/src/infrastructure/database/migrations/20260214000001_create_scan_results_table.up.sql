@@ -1,8 +1,6 @@
 -- Migration: Create scan_results table
 -- Created: 2026-02-14
-DROP TABLE IF EXISTS scan_results;
-
-CREATE TABLE scan_results (
+CREATE TABLE IF NOT EXISTS scan_results (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   serial VARCHAR(255) NOT NULL UNIQUE,
   email VARCHAR(255) NOT NULL,
