@@ -4,7 +4,11 @@ import swaggerUI from "@fastify/swagger-ui";
 import { jsonSchemaTransform } from "fastify-type-provider-zod";
 import { app } from "./app.js";
 import { env } from "./config/index.js";
-import { scan } from "./routes/scan.js";
+import { ScanService } from "./core/modules/scan.js";
+import { ScanHandler } from "./handlers/scan.js";
+import { db } from "./infrastructure/database/database.js";
+import { Mailer } from "./infrastructure/mailer/mailer.js";
+import { ScanRepository } from "./repositories/scan/repository.js";
 
 async function start() {
   if (env.NODE_ENV === "development") {
@@ -31,7 +35,30 @@ async function start() {
     });
   }
 
-  await app.register(scan);
+  const scanRepository = new ScanRepository(db);
+
+  const mailer = new Mailer({
+    host: env.SMTP_HOST!,
+    port: env.SMTP_PORT!,
+    secure: env.SMTP_SECURE,
+    user: env.SMTP_USER!,
+    pass: env.SMTP_PASSWORD!,
+  });
+
+  const scanService = new ScanService({
+    mailer,
+    repository: scanRepository,
+    maxPages: env.MAX_PAGES,
+    timeoutMs: env.SCAN_TIMEOUT_MS,
+  });
+
+  app.decorate("scanRepository", scanRepository);
+  app.decorate("mailer", mailer);
+  app.decorate("scanService", scanService);
+
+  const scan = new ScanHandler(scanService, app);
+
+  await app.register(scan.handleScan.bind(scan));
   await app.listen({ port: env.PORT, host: env.HOST });
 }
 

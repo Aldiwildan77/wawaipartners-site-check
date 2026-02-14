@@ -9,6 +9,7 @@ export interface ScanResultsTable {
   id: Generated<number>;
   serial: Generated<string>;
   email: string;
+  url: string;
   status: "pending" | "completed" | "failed";
   checks: string[];
   result: unknown | null;

@@ -1,6 +1,6 @@
 import * as cheerio from "cheerio";
 import { fetch } from "undici";
-import { env } from "../config/index.js";
+import { env } from "../../../config/index.js";
 
 export interface UIAdviceItem {
   device: "desktop" | "mobile" | "tablet" | "general";
@@ -205,7 +205,9 @@ function performQuickUIChecks(html: string): UIAdviceItem[] {
   }
 
   // Check for forms without labels
-  const inputs = $("input[type='text'], input[type='email'], input[type='password'], textarea").length;
+  const inputs = $(
+    "input[type='text'], input[type='email'], input[type='password'], textarea",
+  ).length;
   const labels = $("label").length;
   if (inputs > 0 && labels < inputs) {
     advice.push({
@@ -238,12 +240,10 @@ function performQuickUIChecks(html: string): UIAdviceItem[] {
   }
 
   // Check for touch target sizes (buttons)
-  const tinyButtons = $("button, a.btn, .button")
-    .filter((_, el) => {
-      const text = $(el).text().trim();
-      return text.length > 0 && text.length < 3;
-    })
-    .length;
+  const tinyButtons = $("button, a.btn, .button").filter((_, el) => {
+    const text = $(el).text().trim();
+    return text.length > 0 && text.length < 3;
+  }).length;
 
   if (tinyButtons > 0) {
     advice.push({
@@ -251,7 +251,8 @@ function performQuickUIChecks(html: string): UIAdviceItem[] {
       category: "ux",
       severity: "medium",
       issue: "Potentially small touch targets detected",
-      recommendation: "Ensure buttons and links are at least 44x44px for comfortable mobile tapping",
+      recommendation:
+        "Ensure buttons and links are at least 44x44px for comfortable mobile tapping",
     });
   }
 

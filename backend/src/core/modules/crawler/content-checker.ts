@@ -1,6 +1,6 @@
 import * as cheerio from "cheerio";
 import { fetch } from "undici";
-import { env } from "../config/index.js";
+import { env } from "../../../config/index.js";
 
 export interface ContentIssue {
   type: "spelling" | "grammar" | "placeholder";
@@ -30,10 +30,7 @@ function extractTextContent(html: string): string {
   const text = $("body").text();
 
   // Clean up whitespace
-  return text
-    .replace(/\s+/g, " ")
-    .trim()
-    .substring(0, 8000); // Limit to 8000 chars to avoid token limits
+  return text.replace(/\s+/g, " ").trim().substring(0, 8000); // Limit to 8000 chars to avoid token limits
 }
 
 /**

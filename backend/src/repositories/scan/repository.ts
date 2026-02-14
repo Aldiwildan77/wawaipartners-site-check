@@ -1,6 +1,5 @@
 import { Kysely } from "kysely";
 
-import { uuidv4 } from "zod";
 import { CreateScanRequest } from "../../core/entities/scan.js";
 import { IScanRepository } from "../../core/repositories/scan.js";
 import { Database, ScanResult } from "../../infrastructure/database/types.js";
@@ -16,7 +15,8 @@ export class ScanRepository implements IScanRepository {
     await this.db
       .insertInto("scan_results")
       .values({
-        serial: String(uuidv4()),
+        serial: scan.id,
+        url: scan.url,
         email: "", // Will be updated later when user provides email
         status: scan.status as "pending" | "completed" | "failed",
         checks: scan.checks as string[],

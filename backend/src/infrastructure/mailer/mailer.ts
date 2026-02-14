@@ -2,32 +2,74 @@ import type { Transporter } from "nodemailer";
 import nodemailer from "nodemailer";
 
 import { env } from "../../config/index.js";
-import { SendEmailParams } from "./index.js";
+import { SendEmailParams } from "./type.js";
 
-let transporter: Transporter | null = null;
+class Mailer {
+  private transporter: Transporter | null = null;
 
-if (env.SMTP_HOST && env.SMTP_PORT && env.SMTP_USER && env.SMTP_PASSWORD) {
-  transporter = nodemailer.createTransport({
-    host: env.SMTP_HOST,
-    port: env.SMTP_PORT,
-    secure: env.SMTP_SECURE, // true for 465, false for other ports
-    auth: {
-      user: env.SMTP_USER,
-      pass: env.SMTP_PASSWORD,
-    },
-  });
+  constructor(smptConfig?: {
+    host: string;
+    port: number;
+    secure: boolean;
+    user: string;
+    pass: string;
+  }) {
+    this.transporter = nodemailer.createTransport({
+      host: smptConfig?.host,
+      port: smptConfig?.port,
+      secure: smptConfig?.secure ?? false,
+      auth: {
+        user: smptConfig?.user,
+        pass: smptConfig?.pass,
+      },
+    });
 
-  transporter.verify((error) => {
-    if (error) {
-      console.error("SMTP connection error:", error);
-    } else {
-      console.log("SMTP server is ready to send emails");
+    this.verifyConnection();
+  }
+
+  private verifyConnection(): void {
+    if (!this.transporter) return;
+
+    this.transporter.verify((error) => {
+      if (error) {
+        console.error("SMTP connection error:", error);
+      } else {
+        console.log("SMTP server is ready to send emails");
+      }
+    });
+  }
+
+  async sendEmail(params: SendEmailParams): Promise<void> {
+    if (!this.transporter) {
+      console.warn("SMTP not configured, skipping email send");
+      return;
     }
-  });
+
+    const { to, subject, html, text, from, replyTo } = params;
+
+    if (!html && !text) {
+      throw new Error("Either html or text content must be provided");
+    }
+
+    try {
+      const emailOptions = {
+        from: from || env.EMAIL_FROM,
+        to: Array.isArray(to) ? to.join(", ") : to,
+        subject,
+        html,
+        text,
+        replyTo,
+      };
+
+      await this.transporter.sendMail(emailOptions);
+
+      const recipients = Array.isArray(to) ? to.join(", ") : to;
+      console.log(`Email sent successfully to ${recipients}`);
+    } catch (error) {
+      console.error("Failed to send email:", error);
+      throw error;
+    }
+  }
 }
 
-interface MailerService {
-  sendEmail(params: SendEmailParams): Promise<void>;
-}
-
-export { MailerService, transporter };
+export { Mailer };

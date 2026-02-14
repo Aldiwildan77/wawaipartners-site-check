@@ -1,2 +1,1 @@
-export { MailerService, transporter } from "./mailer.js";
-export { sendEmail, type SendEmailParams } from "./send.js";
+export { Mailer as MailerService } from "./mailer.js";
