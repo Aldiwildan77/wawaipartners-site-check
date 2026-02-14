@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 interface Check {
   id: string;
   label: string;
@@ -20,36 +18,36 @@ interface ScanFormProps {
   onToggleChecksMenu: () => void;
 }
 
-const FEATURES = [
-  {
-    icon: '📊',
-    title: 'Page Counter',
-    description:
-      'Crawl your domain and discover every internal page, including subdomains.',
-    color: 'border-blue-500/30 bg-blue-500/5',
-  },
-  {
-    icon: '🔗',
-    title: 'Link Checker',
-    description:
-      'Find broken links, server errors, and buttons that lead nowhere.',
-    color: 'border-orange-500/30 bg-orange-500/5',
-  },
-  {
-    icon: '📝',
-    title: 'Content Checker',
-    description:
-      'Detect spelling issues, grammar problems, and leftover placeholder text.',
-    color: 'border-green-500/30 bg-green-500/5',
-  },
-  {
-    icon: '🎨',
-    title: 'UI/UX Advice',
-    description:
-      'Get AI-powered recommendations for desktop, mobile, and tablet experience.',
-    color: 'border-purple-500/30 bg-purple-500/5',
-  },
-];
+// const FEATURES = [
+//   {
+//     icon: '📊',
+//     title: 'Page Counter',
+//     description:
+//       'Crawl your domain and discover every internal page, including subdomains.',
+//     color: 'border-blue-500/30 bg-blue-500/5',
+//   },
+//   {
+//     icon: '🔗',
+//     title: 'Link Checker',
+//     description:
+//       'Find broken links, server errors, and buttons that lead nowhere.',
+//     color: 'border-orange-500/30 bg-orange-500/5',
+//   },
+//   {
+//     icon: '📝',
+//     title: 'Content Checker',
+//     description:
+//       'Detect spelling issues, grammar problems, and leftover placeholder text.',
+//     color: 'border-green-500/30 bg-green-500/5',
+//   },
+//   {
+//     icon: '🎨',
+//     title: 'UI/UX Advice',
+//     description:
+//       'Get AI-powered recommendations for desktop, mobile, and tablet experience.',
+//     color: 'border-purple-500/30 bg-purple-500/5',
+//   },
+// ];
 
 export function ScanForm({
   url,
@@ -61,7 +59,7 @@ export function ScanForm({
   showChecksMenu,
   onToggleChecksMenu,
 }: ScanFormProps) {
-  const [showFeatures, setShowFeatures] = useState(false);
+  // const [showFeatures, setShowFeatures] = useState(false);
 
   return (
     <div className='w-full max-w-full md:max-w-3xl min-h-screen md:min-h-0 py-12 md:py-10 pb-20 space-y-8 md:space-y-10 flex flex-col justify-center animate-fade-in'>
@@ -206,25 +204,28 @@ export function ScanForm({
       </div>
 
       {/* Selected Checks Display */}
-      {selectedChecks.length > 0 && (
-        <div className='flex flex-wrap gap-2 justify-center px-2'>
-          {selectedChecks.map((checkId) => {
-            const check = availableChecks.find((c) => c.id === checkId);
-            return (
-              <span
-                key={checkId}
-                className='inline-flex items-center gap-1 px-2.5 py-1 bg-surface rounded-full text-xs md:text-sm text-text-primary'
-              >
-                <span className='text-sm'>{check?.icon}</span>
-                <span>{check?.label}</span>
-              </span>
-            );
-          })}
-        </div>
-      )}
+      <div className='flex flex-wrap gap-2 justify-center px-2'>
+        {availableChecks.map((check) => {
+          const isActive = selectedChecks.includes(check.id);
+          return (
+            <button
+              key={check.id}
+              onClick={() => onCheckToggle(check.id)}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs md:text-sm border transition-all duration-200 hover:scale-105 cursor-pointer ${
+                isActive
+                  ? 'bg-surface hover:bg-border text-text-primary border-border border-opacity-90'
+                  : 'bg-surface hover:bg-surface text-text-secondary border-border/90 opacity-80'
+              }`}
+            >
+              <span className='text-sm'>{check.icon}</span>
+              <span>{check.label}</span>
+            </button>
+          );
+        })}
+      </div>
 
       {/* Feature Cards - Collapsible */}
-      <div className='space-y-4 animate-slide-up [animation-delay:200ms]'>
+      {/* <div className='space-y-4 animate-slide-up [animation-delay:200ms]'>
         <button
           onClick={() => setShowFeatures(!showFeatures)}
           className='w-full flex items-center justify-center gap-2 py-3 text-text-secondary hover:text-text-primary transition-all duration-300 hover:scale-105'
@@ -268,7 +269,7 @@ export function ScanForm({
             ))}
           </div>
         )}
-      </div>
+      </div> */}
 
       {/* Trust Indicators */}
       <div className='flex flex-wrap items-center justify-center gap-3 md:gap-6 text-[10px] md:text-xs text-text-secondary px-2'>
