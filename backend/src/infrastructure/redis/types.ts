@@ -10,6 +10,7 @@ import type { RedisOptions } from "ioredis";
 export interface RedisConfig {
   host?: string;
   port?: number;
+  username?: string;
   password?: string;
   db?: number;
   keyPrefix?: string;
@@ -38,6 +39,7 @@ export function toRedisOptions(config: RedisConfig): RedisOptions {
   return {
     host: config.host,
     port: config.port,
+    username: config.username,
     password: config.password,
     db: config.db,
     keyPrefix: config.keyPrefix,

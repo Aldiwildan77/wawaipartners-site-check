@@ -8,6 +8,7 @@ import { env } from "../../config/index.js";
 export const redisConnection: ConnectionOptions = {
   host: env.REDIS_HOST || "localhost",
   port: parseInt(env.REDIS_PORT || "6379", 10),
+  username: env.REDIS_USERNAME || undefined,
   password: env.REDIS_PASSWORD || undefined,
   maxRetriesPerRequest: null, // Required for BullMQ
   enableReadyCheck: false,

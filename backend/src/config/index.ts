@@ -23,6 +23,7 @@ const envSchema = z.object({
 
   REDIS_HOST: z.string().optional(),
   REDIS_PORT: z.string().optional(),
+  REDIS_USERNAME: z.string().optional(),
   REDIS_PASSWORD: z.string().optional(),
 
   SMTP_HOST: z.string().optional(),
