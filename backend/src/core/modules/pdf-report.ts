@@ -13,7 +13,7 @@ export async function generateScanReportPdf(
     completedAt: string;
     checks: string[];
     result: CrawlResult;
-  }
+  },
 ): Promise<Buffer> {
   const { url, scanId, completedAt, checks, result } = data;
 
@@ -58,7 +58,7 @@ function buildReportContent(
   scanId: string,
   completedAt: string,
   checks: string[],
-  result: CrawlResult
+  result: CrawlResult,
 ): string {
   const checksSections = buildChecksSections(result);
 
@@ -254,13 +254,13 @@ function buildReportContent(
     ${checksSections}
 
     <div class="footer">
-      <p><strong>Powered by Wawai Partners</strong></p>
+      <p><strong>Made with love by Wawai Partners</strong></p>
       <p>https://sitecheck.wawaipartners.com</p>
     </div>
   </div>
 </body>
 </html>
-    `
+    `,
     )
     .build();
 
@@ -283,13 +283,17 @@ function buildChecksSections(result: CrawlResult): string {
         <h3>📊 Page Counter</h3>
         <p><strong>Total Pages:</strong> ${totalPages}</p>
         <p><strong>Subdomain Pages:</strong> ${result.subdomainPageCount || 0}</p>
-        ${totalPages > 0 ? `
+        ${
+          totalPages > 0
+            ? `
           <p><strong>Sample Pages (${Math.min(15, totalPages)} of ${totalPages}):</strong></p>
           <ul>
             ${samplePages.map((page) => `<li>${page.url}</li>`).join("")}
             ${totalPages > 15 ? `<li><em>... and ${totalPages - 15} more pages</em></li>` : ""}
           </ul>
-        ` : ""}
+        `
+            : ""
+        }
       </div>
     `);
   }
@@ -307,15 +311,24 @@ function buildChecksSections(result: CrawlResult): string {
         <p><strong>Working:</strong> <span class="badge badge-success">${linkReport.ok}</span></p>
         <p><strong>Broken:</strong> <span class="badge ${totalBroken > 0 ? "badge-error" : "badge-success"}">${totalBroken}</span></p>
 
-        ${linkReport.broken.length > 0 ? `
+        ${
+          linkReport.broken.length > 0
+            ? `
           <p><strong>Broken Links (${linkReport.broken.length}):</strong></p>
           <ul>
-            ${linkReport.broken.slice(0, 15).map((link) => `
+            ${linkReport.broken
+              .slice(0, 15)
+              .map(
+                (link) => `
               <li>${link.url} - ${link.httpCode} ${link.httpCodeText || ""}</li>
-            `).join("")}
+            `,
+              )
+              .join("")}
             ${linkReport.broken.length > 15 ? `<li><em>... and ${linkReport.broken.length - 15} more</em></li>` : ""}
           </ul>
-        ` : `<p class="success-msg">✅ All links are working correctly!</p>`}
+        `
+            : `<p class="success-msg">✅ All links are working correctly!</p>`
+        }
       </div>
     `);
   }
@@ -331,18 +344,27 @@ function buildChecksSections(result: CrawlResult): string {
         <p><strong>Has Placeholder:</strong> ${contentReport.hasPlaceholder ? "Yes" : "No"}</p>
         <p><strong>Summary:</strong> ${contentReport.summary}</p>
 
-        ${contentReport.issues.length > 0 ? `
+        ${
+          contentReport.issues.length > 0
+            ? `
           <p><strong>Issues (${contentReport.issues.length}):</strong></p>
           <ul>
-            ${contentReport.issues.slice(0, 15).map((issue) => `
+            ${contentReport.issues
+              .slice(0, 15)
+              .map(
+                (issue) => `
               <li>
                 <span class="badge badge-${issue.severity === "high" ? "error" : issue.severity === "medium" ? "warning" : "info"}">${issue.severity}</span>
                 ${issue.type}: ${issue.message}
               </li>
-            `).join("")}
+            `,
+              )
+              .join("")}
             ${contentReport.issues.length > 15 ? `<li><em>... and ${contentReport.issues.length - 15} more</em></li>` : ""}
           </ul>
-        ` : `<p class="success-msg">✅ No content issues found!</p>`}
+        `
+            : `<p class="success-msg">✅ No content issues found!</p>`
+        }
       </div>
     `);
   }
@@ -358,19 +380,28 @@ function buildChecksSections(result: CrawlResult): string {
         <p><strong>Desktop:</strong> ${uiReport.desktopIssues} • <strong>Mobile:</strong> ${uiReport.mobileIssues} • <strong>Tablet:</strong> ${uiReport.tabletIssues}</p>
         <p><strong>Summary:</strong> ${uiReport.summary}</p>
 
-        ${uiReport.advice.length > 0 ? `
+        ${
+          uiReport.advice.length > 0
+            ? `
           <p><strong>Suggestions (${uiReport.advice.length}):</strong></p>
           <ul>
-            ${uiReport.advice.slice(0, 15).map((item) => `
+            ${uiReport.advice
+              .slice(0, 15)
+              .map(
+                (item) => `
               <li>
                 <span class="badge badge-${item.severity === "high" ? "error" : item.severity === "medium" ? "warning" : "info"}">${item.severity}</span>
                 <span class="badge badge-info">${item.device}</span>
                 ${item.issue} - ${item.recommendation}
               </li>
-            `).join("")}
+            `,
+              )
+              .join("")}
             ${uiReport.advice.length > 15 ? `<li><em>... and ${uiReport.advice.length - 15} more</em></li>` : ""}
           </ul>
-        ` : `<p class="success-msg">✅ No UI issues detected!</p>`}
+        `
+            : `<p class="success-msg">✅ No UI issues detected!</p>`
+        }
       </div>
     `);
   }

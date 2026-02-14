@@ -231,7 +231,7 @@ ${JSON.stringify(result, null, 2)}
 
 ---
 Need help improving your website? Contact us at https://wawaipartners.com
-Powered by Wawai Partners • https://sitecheck.wawaipartners.com
+Made with love by Wawai Partners • https://sitecheck.wawaipartners.com
   `.trim();
 
   // HTML version
@@ -530,7 +530,7 @@ Powered by Wawai Partners • https://sitecheck.wawaipartners.com
     </div>
 
     <div class="footer">
-      <p><strong>Powered by Wawai Partners</strong></p>
+      <p><strong>Made with love by Wawai Partners</strong></p>
       <p>
         <a href="https://sitecheck.wawaipartners.com">Run Another Scan</a> •
         <a href="https://wawaipartners.com">Visit Our Website</a>

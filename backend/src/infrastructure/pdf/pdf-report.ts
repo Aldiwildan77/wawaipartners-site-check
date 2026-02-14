@@ -18,7 +18,7 @@ export interface ScanReportData {
  */
 export async function generateScanReportPdf(
   pdfGenerator: PdfGenerator,
-  data: ScanReportData
+  data: ScanReportData,
 ): Promise<Buffer> {
   const html = generateScanReportHtml(data);
 
@@ -285,7 +285,7 @@ function generateScanReportHtml(data: ScanReportData): string {
   <div class="container">
     <div class="header">
       <h1>🔍 Site Check Report</h1>
-      <p>Comprehensive website quality analysis powered by Wawai Partners</p>
+      <p>Comprehensive website quality analysis made with love by Wawai Partners</p>
     </div>
 
     ${sections}
@@ -319,7 +319,7 @@ function generateOverviewSection(
   url: string,
   scanId: string,
   completedAt: string,
-  checks: string
+  checks: string,
 ): string {
   return `
     <div class="meta-info">
@@ -410,7 +410,7 @@ function generateLinkCheckerSection(result: CrawlResult): string {
               </div>
               <div class="url-text">${escapeHtml(link.url)}</div>
             </div>
-          `
+          `,
             )
             .join("")}
           ${serverError
@@ -423,7 +423,7 @@ function generateLinkCheckerSection(result: CrawlResult): string {
               </div>
               <div class="url-text">${escapeHtml(link.url)}</div>
             </div>
-          `
+          `,
             )
             .join("")}
           ${blocked
@@ -436,7 +436,7 @@ function generateLinkCheckerSection(result: CrawlResult): string {
               </div>
               <div class="url-text">${escapeHtml(link.url)}</div>
             </div>
-          `
+          `,
             )
             .join("")}
           ${failed
@@ -449,7 +449,7 @@ function generateLinkCheckerSection(result: CrawlResult): string {
               </div>
               <div class="url-text">${escapeHtml(link.url)}</div>
             </div>
-          `
+          `,
             )
             .join("")}
         </div>
@@ -509,7 +509,7 @@ function generateContentCheckerSection(result: CrawlResult): string {
               <div class="issue-text">${escapeHtml(issue.message)}</div>
               ${issue.context ? `<div class="url-text">${escapeHtml(issue.context)}</div>` : ""}
             </div>
-          `
+          `,
             )
             .join("")}
         </div>
@@ -570,7 +570,7 @@ function generateUIAdviceSection(result: CrawlResult): string {
               <div class="issue-text"><strong>Issue:</strong> ${escapeHtml(item.issue)}</div>
               <div class="issue-text"><strong>Recommendation:</strong> ${escapeHtml(item.recommendation)}</div>
             </div>
-          `
+          `,
             )
             .join("")}
         </div>

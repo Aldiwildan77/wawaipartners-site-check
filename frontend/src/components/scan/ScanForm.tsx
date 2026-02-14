@@ -317,21 +317,6 @@ export function ScanForm({
           Results in minutes
         </span>
       </div>
-
-      {/* Footer Credit - Fixed */}
-      <div className='fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-sm border-t border-border py-3 z-10'>
-        <p className='text-xs text-text-secondary text-center'>
-          Powered by{' '}
-          <a
-            href='https://wawaipartners.com'
-            target='_blank'
-            rel='noopener noreferrer'
-            className='text-primary hover:text-primary-hover transition-colors'
-          >
-            Wawai Partners
-          </a>
-        </p>
-      </div>
     </div>
   );
 }

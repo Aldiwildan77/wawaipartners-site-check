@@ -7,8 +7,9 @@ import {
   ScanForm,
   ScanningState,
 } from '../components/scan';
-import { ThemeToggle } from '../components/ThemeToggle';
 import { useTheme } from '../hooks/useTheme';
+import { Footer } from '../components/Footer';
+import { Header } from '../components/Header';
 import {
   cancelScan,
   EmailRequiredError,
@@ -242,7 +243,7 @@ export function HomePage() {
 
   return (
     <div className='min-h-screen bg-background text-text-primary flex flex-col items-center justify-center px-4 md:px-6 lg:px-8 py-8 md:py-0'>
-      <ThemeToggle theme={theme} onToggle={toggleTheme} />
+      <Header theme={theme} onToggleTheme={toggleTheme} />
 
       {state === 'idle' && (
         <ScanForm
@@ -288,6 +289,8 @@ export function HomePage() {
       )}
 
       {state === 'error' && <ErrorState error={error} onReset={handleReset} />}
+
+      <Footer />
     </div>
   );
 }

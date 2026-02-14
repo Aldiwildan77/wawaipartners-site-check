@@ -48,10 +48,10 @@ export function ResultsView({ url, result, checks, completedAt, onReset }: Resul
     <div className='w-full max-w-full md:max-w-6xl py-8 md:py-12 space-y-6 md:space-y-8 animate-fade-in px-4'>
       {/* Header */}
       <div className='text-center mb-6 md:mb-8 animate-slide-down'>
-        <h2 className='text-xl md:text-3xl font-semibold text-text-primary mb-2'>
+        <h2 className='text-lg md:text-2xl font-semibold text-text-primary mb-2'>
           Quality Check Results
         </h2>
-        <p className='text-xs md:text-base text-text-secondary break-all px-2'>{url}</p>
+        <p className='text-xs md:text-sm text-text-secondary break-all px-2'>{url}</p>
         {formattedDate && (
           <p className='text-[10px] md:text-xs text-text-secondary mt-1'>Scanned on {formattedDate}</p>
         )}
@@ -60,21 +60,21 @@ export function ResultsView({ url, result, checks, completedAt, onReset }: Resul
       {/* Summary stats */}
       <div className='grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-4 animate-slide-up [animation-delay:100ms]'>
         <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
-          <div className='text-xl md:text-2xl font-bold text-primary'>{result.pageCount}</div>
+          <div className='text-lg md:text-xl font-bold text-primary'>{result.pageCount}</div>
           <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>Pages</div>
         </div>
         <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
-          <div className='text-xl md:text-2xl font-bold text-green-500'>{result.linkReport?.ok || 0}</div>
+          <div className='text-lg md:text-xl font-bold text-green-500'>{result.linkReport?.ok || 0}</div>
           <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>Links OK</div>
         </div>
         <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
-          <div className={`text-xl md:text-2xl font-bold ${totalIssues > 0 ? 'text-red-400' : 'text-green-500'}`}>
+          <div className={`text-lg md:text-xl font-bold ${totalIssues > 0 ? 'text-red-400' : 'text-green-500'}`}>
             {totalIssues}
           </div>
           <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>Issues</div>
         </div>
         <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
-          <div className='text-xl md:text-2xl font-bold text-primary'>{result.uiAdviceReport?.totalAdvice || 0}</div>
+          <div className='text-lg md:text-xl font-bold text-primary'>{result.uiAdviceReport?.totalAdvice || 0}</div>
           <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>Tips</div>
         </div>
       </div>
@@ -87,7 +87,7 @@ export function ResultsView({ url, result, checks, completedAt, onReset }: Resul
               onClick={() => toggleSection('page_counter')}
               className='w-full flex items-center justify-between p-3 md:p-4 bg-surface rounded-xl border border-border hover:bg-border/50 transition-all duration-300'
             >
-              <h3 className='text-sm md:text-lg font-semibold text-text-primary flex items-center gap-2'>
+              <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>📊</span>
                 <span>Page Counter</span>
               </h3>
@@ -124,7 +124,7 @@ export function ResultsView({ url, result, checks, completedAt, onReset }: Resul
               onClick={() => toggleSection('emails')}
               className='w-full flex items-center justify-between p-3 md:p-4 bg-surface rounded-xl border border-border hover:bg-border/50 transition-all duration-300'
             >
-              <h3 className='text-sm md:text-lg font-semibold text-text-primary flex items-center gap-2'>
+              <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>📧</span>
                 <span>Emails Found</span>
               </h3>
@@ -156,7 +156,7 @@ export function ResultsView({ url, result, checks, completedAt, onReset }: Resul
               onClick={() => toggleSection('link_checker')}
               className='w-full flex items-center justify-between p-3 md:p-4 bg-surface rounded-xl border border-border hover:bg-border/50 transition-all duration-300'
             >
-              <h3 className='text-sm md:text-lg font-semibold text-text-primary flex items-center gap-2'>
+              <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>🔗</span>
                 <span>Link Checker</span>
               </h3>
@@ -188,7 +188,7 @@ export function ResultsView({ url, result, checks, completedAt, onReset }: Resul
               onClick={() => toggleSection('content_checker')}
               className='w-full flex items-center justify-between p-3 md:p-4 bg-surface rounded-xl border border-border hover:bg-border/50 transition-all duration-300'
             >
-              <h3 className='text-sm md:text-lg font-semibold text-text-primary flex items-center gap-2'>
+              <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>📝</span>
                 <span>Content Checker</span>
               </h3>
@@ -220,7 +220,7 @@ export function ResultsView({ url, result, checks, completedAt, onReset }: Resul
               onClick={() => toggleSection('ui_advice')}
               className='w-full flex items-center justify-between p-3 md:p-4 bg-surface rounded-xl border border-border hover:bg-border/50 transition-all duration-300'
             >
-              <h3 className='text-sm md:text-lg font-semibold text-text-primary flex items-center gap-2'>
+              <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>🎨</span>
                 <span>UI/UX Advice</span>
               </h3>
@@ -249,7 +249,7 @@ export function ResultsView({ url, result, checks, completedAt, onReset }: Resul
 
       <button
         onClick={onReset}
-        className='w-full bg-surface hover:bg-border text-text-primary font-medium py-2.5 md:py-3 px-4 md:px-6 rounded-xl border border-border transition-all duration-300 hover:scale-105 text-sm md:text-base animate-slide-up [animation-delay:300ms]'
+        className='w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 md:py-3.5 px-4 md:px-6 rounded-xl transition-all duration-300 hover:scale-105 text-sm md:text-base shadow-lg hover:shadow-xl animate-slide-up [animation-delay:300ms]'
       >
         Start New Scan
       </button>
