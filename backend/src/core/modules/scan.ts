@@ -1,7 +1,7 @@
-import { crawl } from "../../crawler/index.js";
-import { CrawlOptions, CrawlResult } from "../../crawler/types.js";
 import { MailerService } from "../../infrastructure/mailer/index.js";
 import { IScanRepository } from "../repositories/scan.js";
+import { crawl } from "./crawler/crawler.js";
+import { CrawlOptions, CrawlResult } from "./crawler/types.js";
 import { generateScanResultEmail } from "./scan.template.js";
 
 interface ScanServiceConfig {

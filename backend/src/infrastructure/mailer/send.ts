@@ -1,5 +1,5 @@
 import { env } from "../../config/index.js";
-import { resend } from "./mailer.js";
+import { transporter } from "./mailer.js";
 
 export interface SendEmailParams {
   to: string | string[];
@@ -11,8 +11,8 @@ export interface SendEmailParams {
 }
 
 export async function sendEmail(params: SendEmailParams): Promise<void> {
-  if (!resend) {
-    console.warn("Resend not configured, skipping email send");
+  if (!transporter) {
+    console.warn("SMTP not configured, skipping email send");
     return;
   }
 
@@ -23,26 +23,16 @@ export async function sendEmail(params: SendEmailParams): Promise<void> {
   }
 
   try {
-    const emailOptions: {
-      from: string;
-      to: string | string[];
-      subject: string;
-      html?: string;
-      text?: string;
-      replyTo?: string;
-    } = {
+    const emailOptions = {
       from: from || env.EMAIL_FROM,
-      to,
+      to: Array.isArray(to) ? to.join(", ") : to,
       subject,
       html,
       text,
+      replyTo,
     };
 
-    if (replyTo) {
-      emailOptions.replyTo = replyTo;
-    }
-
-    await resend.emails.send(emailOptions as never);
+    await transporter.sendMail(emailOptions);
     const recipients = Array.isArray(to) ? to.join(", ") : to;
     console.log(`Email sent successfully to ${recipients}`);
   } catch (error) {

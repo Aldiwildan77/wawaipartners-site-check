@@ -37,6 +37,7 @@
     "lru-cache": "^11.2.6",
     "mysql2": "^3.17.0",
     "nanoid": "^5.1.6",
+    "nodemailer": "^8.0.1",
     "p-limit": "^7.3.0",
     "piscina": "^5.1.4",
     "resend": "^6.9.2",
@@ -46,6 +47,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^25.2.3",
+    "@types/nodemailer": "^7.0.9",
     "eslint": "^10.0.0",
     "eslint-config-prettier": "^10.1.8",
     "prettier": "^3.8.1",

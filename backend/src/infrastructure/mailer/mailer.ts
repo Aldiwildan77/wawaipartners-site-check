@@ -1,16 +1,33 @@
-import { Resend } from "resend";
+import type { Transporter } from "nodemailer";
+import nodemailer from "nodemailer";
 
 import { env } from "../../config/index.js";
 import { SendEmailParams } from "./index.js";
 
-let resend: Resend | null = null;
+let transporter: Transporter | null = null;
 
-if (env.RESEND_API_KEY) {
-  resend = new Resend(env.RESEND_API_KEY);
+if (env.SMTP_HOST && env.SMTP_PORT && env.SMTP_USER && env.SMTP_PASSWORD) {
+  transporter = nodemailer.createTransport({
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    secure: env.SMTP_SECURE, // true for 465, false for other ports
+    auth: {
+      user: env.SMTP_USER,
+      pass: env.SMTP_PASSWORD,
+    },
+  });
+
+  transporter.verify((error) => {
+    if (error) {
+      console.error("SMTP connection error:", error);
+    } else {
+      console.log("SMTP server is ready to send emails");
+    }
+  });
 }
 
 interface MailerService {
   sendEmail(params: SendEmailParams): Promise<void>;
 }
 
-export { MailerService, resend };
+export { MailerService, transporter };
