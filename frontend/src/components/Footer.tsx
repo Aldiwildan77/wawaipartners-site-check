@@ -11,10 +11,6 @@ export function Footer() {
         >
           Wawai Partners
         </a>
-        {' • '}
-        <span className='text-text-secondary/60'>
-          Free Website Quality Check
-        </span>
       </p>
     </div>
   );
