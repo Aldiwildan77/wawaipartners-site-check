@@ -18,8 +18,8 @@ export class ScanRepository implements IScanRepository {
         serial: scan.id,
         url: scan.url,
         email: "", // Will be updated later when user provides email
-        status: scan.status as "pending" | "completed" | "failed",
-        checks: scan.checks as string[],
+        status: scan.status as "pending" | "running" | "completed" | "failed",
+        checks: JSON.stringify(scan.checks), // Serialize array to JSON string
         result: null,
       })
       .execute();
@@ -27,10 +27,10 @@ export class ScanRepository implements IScanRepository {
 
   async update(id: string, data: { status: string; result?: unknown }): Promise<void> {
     const updateData: {
-      status: "pending" | "completed" | "failed";
+      status: "pending" | "running" | "completed" | "failed";
       result?: unknown;
     } = {
-      status: data.status as "pending" | "completed" | "failed",
+      status: data.status as "pending" | "running" | "completed" | "failed",
     };
 
     if (data.result) {

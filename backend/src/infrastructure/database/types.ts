@@ -10,8 +10,8 @@ export interface ScanResultsTable {
   serial: Generated<string>;
   email: string;
   url: string;
-  status: "pending" | "completed" | "failed";
-  checks: string[];
+  status: "pending" | "running" | "completed" | "failed";
+  checks: string; // Stored as JSON string, parse to get string[]
   result: unknown | null;
   completed_at: ColumnType<Date, Date | undefined, never>;
   created_at: ColumnType<Date, Date | undefined, never>;

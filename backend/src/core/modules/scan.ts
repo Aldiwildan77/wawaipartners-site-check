@@ -38,7 +38,7 @@ export class ScanService {
           id: scanId,
           url,
           status: "running",
-          checks,
+          checks: JSON.parse(JSON.stringify(checks)),
         });
       }
 

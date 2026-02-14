@@ -1,6 +1,7 @@
 import { FastifyInstance } from "fastify";
-import { uuidv4, z } from "zod";
+import { z } from "zod";
 
+import { randomUUID } from "crypto";
 import { ZodTypeProvider } from "fastify-type-provider-zod";
 import { crawlResultSchema } from "../core/modules/crawler/schema.js";
 import { ScanService } from "../core/modules/scan.js";
@@ -43,7 +44,7 @@ class ScanHandler {
       },
       async (req) => {
         const { url, checks } = req.body;
-        const scanId = String(uuidv4());
+        const scanId = randomUUID();
 
         try {
           const result = await this.scanService.executeScan({

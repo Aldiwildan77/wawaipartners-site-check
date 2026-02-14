@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS scan_results (
   serial VARCHAR(255) NOT NULL UNIQUE,
   email VARCHAR(255) NOT NULL,
   url TEXT NOT NULL,
-  status ENUM('pending', 'completed', 'failed') NOT NULL DEFAULT 'pending',
+  status ENUM('pending', 'running', 'completed', 'failed') NOT NULL DEFAULT 'pending',
   checks JSON NOT NULL,
   result JSON NULL,
   completed_at DATETIME NULL,
