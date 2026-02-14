@@ -24,6 +24,9 @@ const envSchema = z.object({
   REDIS_HOST: z.string().optional(),
   REDIS_PORT: z.string().optional(),
   REDIS_PASSWORD: z.string().optional(),
+
+  RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().email().default("noreply@sitecheck.wawaipartners.com"),
 });
 
 export const env = envSchema.parse(process.env);

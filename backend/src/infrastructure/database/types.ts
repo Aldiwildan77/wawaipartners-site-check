@@ -2,7 +2,6 @@ import { ColumnType, Generated, Insertable, Selectable, Updateable } from "kysel
 
 export interface Database {
   scan_results: ScanResultsTable;
-  scan_result_urls: ScanResultUrlsTable;
   scan_result_emails: ScanResultEmailsTable;
 }
 
@@ -22,17 +21,6 @@ export interface ScanResultsTable {
 export type ScanResult = Selectable<ScanResultsTable>;
 export type NewScanResult = Insertable<ScanResultsTable>;
 export type ScanResultUpdate = Updateable<ScanResultsTable>;
-
-export interface ScanResultUrlsTable {
-  id: Generated<number>;
-  scan_results_id: number;
-  url: string;
-  created_at: Generated<Date>;
-  updated_at: Generated<Date>;
-}
-
-export type ScanResultUrl = Selectable<ScanResultUrlsTable>;
-export type NewScanResultUrl = Insertable<ScanResultUrlsTable>;
 
 export interface ScanResultEmailsTable {
   id: Generated<number>;
