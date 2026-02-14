@@ -22,7 +22,7 @@ export abstract class BaseWorker<T = unknown, R = unknown> {
         connection: redisConnection,
         ...defaultWorkerOptions,
         ...options,
-      }
+      },
     );
 
     this.setupEventHandlers();

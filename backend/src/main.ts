@@ -9,10 +9,19 @@ import { ScanHandler } from "./handlers/scan.js";
 import { db } from "./infrastructure/database/database.js";
 import { Mailer } from "./infrastructure/mailer/mailer.js";
 import { ScanRepository } from "./repositories/scan/repository.js";
+import { workerManager } from "./infrastructure/bullmq/index.js";
+import { CrawlWorker } from "./workers/crawl-worker.js";
+import { EmailWorker } from "./workers/email-worker.js";
+
+// Queue names (cannot contain colons)
+const QUEUE_NAMES = {
+  CRAWL: "sitecheck-crawl",
+  EMAIL: "sitecheck-email",
+} as const;
 
 async function start() {
+  // Swagger setup (development only)
   if (env.NODE_ENV === "development") {
-    // Swagger JSON
     await app.register(swagger, {
       openapi: {
         info: {
@@ -25,7 +34,6 @@ async function start() {
       transform: jsonSchemaTransform,
     });
 
-    // Swagger UI
     await app.register(swaggerUI, {
       routePrefix: "/docs",
       uiConfig: {
@@ -35,34 +43,85 @@ async function start() {
     });
   }
 
+  // Initialize dependencies
   const scanRepository = new ScanRepository(db);
 
-  const mailer = new Mailer({
-    host: env.SMTP_HOST!,
-    port: env.SMTP_PORT!,
-    secure: env.SMTP_SECURE,
-    user: env.SMTP_USER!,
-    pass: env.SMTP_PASSWORD!,
-  });
+  // Initialize mailer (SMTP is optional for development)
+  const mailer = new Mailer(
+    env.SMTP_HOST && env.SMTP_USER
+      ? {
+          host: env.SMTP_HOST,
+          port: env.SMTP_PORT!,
+          secure: env.SMTP_SECURE,
+          user: env.SMTP_USER,
+          pass: env.SMTP_PASSWORD!,
+        }
+      : undefined,
+  );
 
+  // Initialize workers
+  console.log("[Main] Initializing workers...");
+  const crawlWorker = new CrawlWorker(QUEUE_NAMES.CRAWL, scanRepository, 3);
+  const emailWorker = new EmailWorker(QUEUE_NAMES.EMAIL, mailer, 10);
+
+  workerManager.registerWorker("crawl-worker", crawlWorker);
+  workerManager.registerWorker("email-worker", emailWorker);
+  console.log("[Main] Workers initialized");
+
+  // Initialize services
   const scanService = new ScanService({
     mailer,
     repository: scanRepository,
     maxPages: env.MAX_PAGES,
     timeoutMs: env.SCAN_TIMEOUT_MS,
+    crawlQueueName: QUEUE_NAMES.CRAWL,
+    emailQueueName: QUEUE_NAMES.EMAIL,
   });
 
+  // Decorate app with services
   app.decorate("scanRepository", scanRepository);
   app.decorate("mailer", mailer);
   app.decorate("scanService", scanService);
 
+  // Register handlers
   const scan = new ScanHandler(scanService, app);
 
   await app.register(scan.handleScan.bind(scan));
+  await app.register(scan.handleGetScanStatus.bind(scan));
   await app.register(scan.handleGetScanResult.bind(scan));
   await app.register(scan.handleSubmitEmailScan.bind(scan));
 
+  // Graceful shutdown handlers
+  const gracefulShutdown = async (signal: string) => {
+    console.log(`\n[Main] ${signal} received, starting graceful shutdown...`);
+
+    try {
+      // Close Fastify server
+      await app.close();
+      console.log("[Main] Fastify server closed");
+
+      // Close workers
+      await workerManager.closeAll();
+      console.log("[Main] Workers closed");
+
+      // Close database connection
+      await db.destroy();
+      console.log("[Main] Database connection closed");
+
+      console.log("[Main] Graceful shutdown completed");
+      process.exit(0);
+    } catch (err) {
+      console.error("[Main] Error during graceful shutdown:", err);
+      process.exit(1);
+    }
+  };
+
+  process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+  process.on("SIGINT", () => gracefulShutdown("SIGINT"));
+
+  // Start server
   await app.listen({ port: env.PORT, host: env.HOST });
+  console.log(`[Main] Server listening on ${env.HOST}:${env.PORT}`);
 }
 
 start().catch((err) => {

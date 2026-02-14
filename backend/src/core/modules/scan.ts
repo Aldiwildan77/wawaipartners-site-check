@@ -1,15 +1,18 @@
+import { queueManager } from "../../infrastructure/bullmq/index.js";
 import { MailerService } from "../../infrastructure/mailer/index.js";
+import { CrawlJobPayload } from "../../workers/crawl-worker.js";
+import { EmailJobPayload } from "../../workers/email-worker.js";
 import { ScanResult } from "../entities/scan.js";
 import { IScanRepository } from "../repositories/scan.js";
-import { crawl } from "./crawler/crawler.js";
-import { CrawlOptions, CrawlResult } from "./crawler/types.js";
-import { generateScanResultEmail } from "./scan.template.js";
+import { CrawlResult } from "./crawler/types.js";
 
 interface ScanServiceConfig {
   mailer: MailerService;
   repository: IScanRepository;
   maxPages: number;
   timeoutMs: number;
+  crawlQueueName: string;
+  emailQueueName: string;
 }
 
 export class ScanService {
@@ -17,66 +20,68 @@ export class ScanService {
   private repository: IScanRepository;
   private maxPages: number;
   private timeoutMs: number;
+  private crawlQueueName: string;
+  private emailQueueName: string;
 
   constructor(config: ScanServiceConfig) {
     this.mailer = config.mailer;
     this.repository = config.repository;
     this.maxPages = config.maxPages;
     this.timeoutMs = config.timeoutMs;
+    this.crawlQueueName = config.crawlQueueName;
+    this.emailQueueName = config.emailQueueName;
   }
 
   async executeScan(params: {
     scanId: string;
     url: string;
     checks: string[];
-  }): Promise<{ status: string; result: CrawlResult | null }> {
+  }): Promise<{ scanId: string; status: string }> {
     const { scanId, url, checks } = params;
 
     try {
-      // Save initial scan state if repository exists
-      if (this.repository) {
-        await this.repository.create({
-          id: scanId,
-          url,
-          status: "running",
-          checks: JSON.parse(JSON.stringify(checks)),
-        });
-      }
+      // Create initial scan record
+      await this.repository.create({
+        id: scanId,
+        url,
+        status: "pending",
+        checks: JSON.parse(JSON.stringify(checks)),
+      });
 
-      const options: CrawlOptions = {
-        maxDepth: 3,
+      // Add job to crawl queue
+      const jobPayload: CrawlJobPayload = {
+        scanId,
+        url,
+        checks,
         maxPages: this.maxPages,
         timeoutMs: this.timeoutMs,
-        checks: checks as never,
       };
 
-      const result = await crawl(url, options);
+      await queueManager.addJob<CrawlJobPayload>(this.crawlQueueName, "crawl", jobPayload, {
+        attempts: 3,
+        backoff: {
+          type: "exponential",
+          delay: 2000,
+        },
+      });
 
-      // Update scan state if repository exists
-      if (this.repository) {
-        await this.repository.update(scanId, {
-          status: "completed",
-          result: JSON.parse(JSON.stringify(result)),
-        });
-      }
+      console.log(`[ScanService] Crawl job queued for scan ${scanId}`);
 
       return {
-        status: "completed",
-        result,
+        scanId,
+        status: "pending",
       };
     } catch (err) {
-      console.error("Scan failed:", err);
+      console.error("Failed to queue scan:", err);
 
-      // Update scan state if repository exists
-      if (this.repository) {
-        await this.repository.update(scanId, {
-          status: "failed",
-        });
-      }
+      // Update scan state to failed
+      await this.repository.update(scanId, {
+        status: "failed",
+      });
 
       return {
+        scanId,
         status: "failed",
-        result: null,
       };
     }
   }
@@ -101,7 +106,7 @@ export class ScanService {
         ? scanResult.completed_at.toISOString()
         : new Date().toISOString(),
       checks: JSON.parse(scanResult.checks) as string[],
-      result: scanResult.result as CrawlResult | null,
+      result: scanResult.result ? (JSON.parse(scanResult.result) as CrawlResult) : null,
     };
 
     return result;
@@ -114,35 +119,70 @@ export class ScanService {
       throw new Error("Scan not found");
     }
 
-    if (scanResult.email) {
+    if (scanResult.status !== "completed") {
+      throw new Error("Scan is not completed yet");
+    }
+
+    if (scanResult.email && scanResult.email !== email) {
       throw new Error("Email already submitted for this scan");
     }
 
+    // Add email to database
     await this.repository.addEmail(scanId, email);
+
+    // Queue email job
+    const emailPayload: EmailJobPayload = {
+      scanId,
+      to: email,
+      url: scanResult.url,
+      checks: JSON.parse(scanResult.checks) as string[],
+      result: JSON.parse(scanResult.result!) as CrawlResult,
+      completedAt: scanResult.completed_at?.toISOString() || new Date().toISOString(),
+    };
+
+    await queueManager.addJob<EmailJobPayload>(this.emailQueueName, "send-email", emailPayload, {
+      attempts: 3,
+      backoff: {
+        type: "exponential",
+        delay: 1000,
+      },
+    });
+
+    console.log(`[ScanService] Email job queued for scan ${scanId}`);
   }
 
-  async sendScanResults(params: {
-    to: string;
-    url: string;
-    checks: string[];
-    results: CrawlResult;
-    scanId: string;
-    completedAt: string;
-  }): Promise<void> {
-    const { to, url, checks, results, scanId, completedAt } = params;
-    const { subject, html, text } = generateScanResultEmail({
-      url,
-      checks,
-      result: results,
-      serial: scanId,
-      completedAt,
-    });
+  async getJobStatus(scanId: string): Promise<{
+    status: string;
+    progress?: number;
+  }> {
+    // Get scan from database
+    const scan = await this.repository.findById(scanId);
 
-    await this.mailer.sendEmail({
-      to,
-      subject,
-      html,
-      text,
-    });
+    if (!scan) {
+      throw new Error("Scan not found");
+    }
+
+    // If scan is still pending or running, try to get job progress
+    if (scan.status === "pending" || scan.status === "running") {
+      try {
+        const jobs = await queueManager.getJobs(this.crawlQueueName, ["active", "waiting"]);
+        const job = jobs.find((j) => (j.data as CrawlJobPayload).scanId === scanId);
+
+        if (job) {
+          const progress = await job.progress;
+          return {
+            status: scan.status,
+            progress: typeof progress === "number" ? progress : 0,
+          };
+        }
+      } catch (err) {
+        console.error("Error getting job status:", err);
+      }
+    }
+
+    return {
+      status: scan.status,
+      progress: scan.status === "completed" ? 100 : undefined,
+    };
   }
 }

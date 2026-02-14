@@ -33,8 +33,8 @@ class ScanHandler {
           }),
           response: {
             201: z.object({
+              scanId: z.string(),
               status: z.string(),
-              result: crawlResultSchema.nullable(),
             }),
             500: z.object({
               message: z.string(),
@@ -53,17 +53,61 @@ class ScanHandler {
             checks: checks,
           });
 
-          if (!result) {
-            console.error(`Scan failed for ${url}`);
-            throw new Error("Scan failed");
-          }
-
           return reply.status(201).send(result);
         } catch (err) {
           console.error(err);
 
           return reply.status(500).send({
             message: "Error executing scan",
+          });
+        }
+      },
+    );
+  }
+
+  async handleGetScanStatus() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.get(
+      "/api/scan/:id/status",
+      {
+        schema: {
+          tags: ["Scan"],
+          summary: "Get scan status and progress",
+          params: z.object({
+            id: z.string().uuid(),
+          }),
+          response: {
+            200: z.object({
+              status: z.string(),
+              progress: z.number().optional(),
+            }),
+            404: z.object({
+              message: z.string(),
+            }),
+            500: z.object({
+              message: z.string(),
+            }),
+          },
+        },
+      },
+      async (req, reply) => {
+        const { id } = req.params;
+
+        try {
+          const status = await this.scanService.getJobStatus(id);
+          return reply.status(200).send(status);
+        } catch (err) {
+          if (err instanceof Error && err.message === "Scan not found") {
+            return reply.status(404).send({
+              message: "Scan not found",
+            });
+          }
+
+          console.error(err);
+
+          return reply.status(500).send({
+            message: "Error retrieving scan status",
           });
         }
       },
@@ -137,7 +181,7 @@ class ScanHandler {
   async handleSubmitEmailScan() {
     const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
 
-    appRouter.put(
+    appRouter.post(
       "/api/scan/:id/email",
       {
         schema: {
@@ -179,6 +223,12 @@ class ScanHandler {
           if (err instanceof Error && err.message === "Scan not found") {
             return reply.status(404).send({
               message: "Scan not found",
+            });
+          }
+
+          if (err instanceof Error && err.message === "Scan is not completed yet") {
+            return reply.status(400).send({
+              message: "Scan is not completed yet",
             });
           }
 

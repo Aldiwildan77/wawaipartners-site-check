@@ -28,13 +28,14 @@ export class ScanRepository implements IScanRepository {
   async update(id: string, data: { status: string; result?: unknown }): Promise<void> {
     const updateData: {
       status: "pending" | "running" | "completed" | "failed";
-      result?: unknown;
+      result?: string | null;
     } = {
       status: data.status as "pending" | "running" | "completed" | "failed",
     };
 
-    if (data.result) {
-      updateData.result = data.result;
+    if (data.result !== undefined) {
+      // Serialize result to JSON string
+      updateData.result = data.result ? JSON.stringify(data.result) : null;
     }
 
     await this.db.updateTable("scan_results").set(updateData).where("serial", "=", id).execute();

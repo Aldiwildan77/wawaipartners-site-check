@@ -14,17 +14,22 @@ class Mailer {
     user: string;
     pass: string;
   }) {
-    this.transporter = nodemailer.createTransport({
-      host: smptConfig?.host,
-      port: smptConfig?.port,
-      secure: smptConfig?.secure ?? false,
-      auth: {
-        user: smptConfig?.user,
-        pass: smptConfig?.pass,
-      },
-    });
+    // Only create transporter if SMTP config is provided
+    if (smptConfig?.host && smptConfig?.user) {
+      this.transporter = nodemailer.createTransport({
+        host: smptConfig.host,
+        port: smptConfig.port,
+        secure: smptConfig.secure ?? false,
+        auth: {
+          user: smptConfig.user,
+          pass: smptConfig.pass,
+        },
+      });
 
-    this.verifyConnection();
+      this.verifyConnection();
+    } else {
+      console.warn("[Mailer] SMTP not configured - emails will not be sent");
+    }
   }
 
   private verifyConnection(): void {
@@ -32,16 +37,17 @@ class Mailer {
 
     this.transporter.verify((error) => {
       if (error) {
-        console.error("SMTP connection error:", error);
+        console.error("[Mailer] SMTP connection error:", error.message);
+        console.warn("[Mailer] Emails will not be sent until SMTP is properly configured");
       } else {
-        console.log("SMTP server is ready to send emails");
+        console.log("[Mailer] SMTP server is ready to send emails");
       }
     });
   }
 
   async sendEmail(params: SendEmailParams): Promise<void> {
     if (!this.transporter) {
-      console.warn("SMTP not configured, skipping email send");
+      console.warn("[Mailer] SMTP not configured, skipping email send");
       return;
     }
 
@@ -64,9 +70,9 @@ class Mailer {
       await this.transporter.sendMail(emailOptions);
 
       const recipients = Array.isArray(to) ? to.join(", ") : to;
-      console.log(`Email sent successfully to ${recipients}`);
+      console.log(`[Mailer] Email sent successfully to ${recipients}`);
     } catch (error) {
-      console.error("Failed to send email:", error);
+      console.error("[Mailer] Failed to send email:", error);
       throw error;
     }
   }
