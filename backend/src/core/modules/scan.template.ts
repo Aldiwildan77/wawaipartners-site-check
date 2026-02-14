@@ -526,7 +526,7 @@ Made with love by Wawai Partners • https://sitecheck.wawaipartners.com
     </div>
 
     <div class="cta">
-      <a href="https://wawaipartners.com/contact">Need help improving your website? Contact us →</a>
+      <a href="https://wawaipartners.com">Need help improving your website? Contact us →</a>
     </div>
 
     <div class="footer">
