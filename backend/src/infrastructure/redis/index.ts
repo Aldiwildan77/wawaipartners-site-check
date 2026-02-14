@@ -48,6 +48,7 @@ export const redis = new RedisClient({
   port: parseInt(env.REDIS_PORT || "6379", 10),
   ...(env.REDIS_USERNAME && { username: env.REDIS_USERNAME }),
   ...(env.REDIS_PASSWORD && { password: env.REDIS_PASSWORD }),
+  keyPrefix: env.REDIS_KEY_PREFIX || undefined,
   maxRetriesPerRequest: null,
   enableReadyCheck: false,
 });

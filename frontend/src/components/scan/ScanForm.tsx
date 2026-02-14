@@ -70,23 +70,69 @@ export function ScanForm({
 
       {/* Input Container */}
       <div className='relative'>
-        <div className='bg-surface rounded-xl md:rounded-2xl border border-border p-2 md:p-3 shadow-lg'>
-          <div className='flex items-center gap-2 md:gap-3'>
+        <div className='bg-surface rounded-xl md:rounded-2xl border border-border p-3 md:p-3 shadow-lg'>
+          {/* Mobile: Stacked layout */}
+          <div className='flex md:hidden flex-col gap-3'>
+            <div className='flex items-stretch gap-2'>
+              <button
+                onClick={onToggleChecksMenu}
+                className='shrink-0 w-12 rounded-lg bg-background hover:bg-border border border-border flex items-center justify-center transition-colors'
+                aria-label='Select checks'
+              >
+                <svg
+                  width='20'
+                  height='20'
+                  viewBox='0 0 24 24'
+                  fill='none'
+                  stroke='currentColor'
+                  strokeWidth='2'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                >
+                  <line x1='12' y1='5' x2='12' y2='19'></line>
+                  <line x1='5' y1='12' x2='19' y2='12'></line>
+                </svg>
+              </button>
+
+              <input
+                type='url'
+                placeholder='Enter website URL...'
+                value={url}
+                onChange={(e) => onUrlChange(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && url && selectedChecks.length > 0) {
+                    onSubmit();
+                  }
+                }}
+                className='flex-1 bg-background border border-border rounded-lg text-text-primary placeholder-text-secondary outline-none focus:ring-2 focus:ring-primary text-base px-4 py-3'
+              />
+            </div>
+
+            <button
+              onClick={onSubmit}
+              disabled={!url || selectedChecks.length === 0}
+              className='w-full px-6 py-3.5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-base transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-md'
+            >
+              Check Now
+            </button>
+          </div>
+
+          {/* Desktop: Horizontal layout */}
+          <div className='hidden md:flex items-center gap-3'>
             <button
               onClick={onToggleChecksMenu}
-              className='shrink-0 w-9 h-9 md:w-10 md:h-10 rounded-full bg-background hover:bg-border border border-border flex items-center justify-center transition-colors'
+              className='shrink-0 w-10 h-10 rounded-full bg-background hover:bg-border border border-border flex items-center justify-center transition-colors'
               aria-label='Select checks'
             >
               <svg
-                width='18'
-                height='18'
+                width='20'
+                height='20'
                 viewBox='0 0 24 24'
                 fill='none'
                 stroke='currentColor'
                 strokeWidth='2'
                 strokeLinecap='round'
                 strokeLinejoin='round'
-                className='md:w-5 md:h-5'
               >
                 <line x1='12' y1='5' x2='12' y2='19'></line>
                 <line x1='5' y1='12' x2='19' y2='12'></line>
@@ -103,13 +149,13 @@ export function ScanForm({
                   onSubmit();
                 }
               }}
-              className='flex-1 bg-transparent text-text-primary placeholder-text-secondary outline-none text-sm md:text-base'
+              className='flex-1 bg-transparent text-text-primary placeholder-text-secondary outline-none text-base'
             />
 
             <button
               onClick={onSubmit}
               disabled={!url || selectedChecks.length === 0}
-              className='shrink-0 px-4 md:px-6 py-2 md:py-2.5 bg-gradient-to-r from-primary to-accent hover:opacity-90 text-white rounded-full font-semibold text-sm md:text-base transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-md'
+              className='shrink-0 px-6 py-2.5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-full font-semibold text-base transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-md'
             >
               Check Now
             </button>
