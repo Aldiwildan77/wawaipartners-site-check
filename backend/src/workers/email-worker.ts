@@ -15,7 +15,7 @@ export interface EmailJobPayload {
   checks: string[];
   result: CrawlResult;
   completedAt: string;
-  pdfBuffer: Buffer;
+  pdfBuffer?: Buffer;
 }
 
 /**
@@ -68,25 +68,27 @@ export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
 
       await job.updateProgress(60);
 
-      // Convert pdfBuffer back to Buffer (it becomes a plain object after Redis serialization)
-      const pdfBufferData = Buffer.isBuffer(pdfBuffer)
-        ? pdfBuffer
-        : Buffer.from(pdfBuffer as any);
+      // Prepare attachments (PDF if enabled)
+      const attachments = pdfBuffer
+        ? [
+            {
+              filename: `sitecheck-report-${scanId}.pdf`,
+              content: Buffer.isBuffer(pdfBuffer)
+                ? pdfBuffer
+                : Buffer.from(pdfBuffer as any),
+              contentType: "application/pdf",
+            },
+          ]
+        : undefined;
 
-      // Send email with PDF attachment (will skip if SMTP not configured)
+      // Send email (will skip if SMTP not configured)
       try {
         await this.mailer.sendEmail({
           to,
           subject,
           html,
           text,
-          attachments: [
-            {
-              filename: `sitecheck-report-${scanId}.pdf`,
-              content: pdfBufferData,
-              contentType: "application/pdf",
-            },
-          ],
+          attachments,
         });
       } catch (emailError) {
         console.error(`[EmailWorker] SMTP error for scan ${scanId}:`, emailError);
@@ -96,7 +98,8 @@ export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
 
       await job.updateProgress(100);
 
-      console.log(`[EmailWorker] Email with PDF attachment sent for scan ${scanId}`);
+      const attachmentMsg = pdfBuffer ? " with PDF attachment" : "";
+      console.log(`[EmailWorker] Email${attachmentMsg} sent for scan ${scanId}`);
 
       return {
         scanId,
@@ -116,8 +119,9 @@ export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
   }
 
   protected onCompleted(job: Job<EmailJobPayload>): void {
-    const { scanId, to } = job.data;
-    console.log(`[EmailWorker] Email with PDF sent to ${to} for scan ${scanId}`);
+    const { scanId, to, pdfBuffer } = job.data;
+    const attachmentMsg = pdfBuffer ? " with PDF" : "";
+    console.log(`[EmailWorker] Email${attachmentMsg} sent to ${to} for scan ${scanId}`);
   }
 
   protected onFailed(job: Job<EmailJobPayload> | undefined, error: Error): void {

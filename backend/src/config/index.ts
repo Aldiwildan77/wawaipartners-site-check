@@ -34,6 +34,12 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASSWORD: z.string().optional(),
   EMAIL_FROM: z.string().email().default("noreply@sitecheck.wawaipartners.com"),
+
+  // PDF Generation
+  ENABLE_PDF_GENERATION: z
+    .string()
+    .default("false")
+    .transform((val) => val === "true"),
 });
 
 export const env = envSchema.parse(process.env);

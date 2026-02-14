@@ -1,3 +1,4 @@
+import { env } from "../../config/index.js";
 import { queueManager } from "../../infrastructure/bullmq/index.js";
 import { MailerService } from "../../infrastructure/mailer/index.js";
 import { pdfGenerator } from "../../infrastructure/pdf/index.js";
@@ -132,21 +133,27 @@ export class ScanService {
     // Add email to database
     await this.repository.addEmail(scanId, email);
 
-    // Generate PDF report in module layer
-    console.log(`[ScanService] Generating PDF report for scan ${scanId}`);
     const checks = JSON.parse(scanResult.checks) as string[];
     const result = JSON.parse(scanResult.result!) as CrawlResult;
     const completedAt = scanResult.completed_at?.toISOString() || new Date().toISOString();
 
-    const pdfBuffer = await generateScanReportPdf(pdfGenerator, {
-      url: scanResult.url,
-      scanId,
-      completedAt,
-      checks,
-      result,
-    });
+    // Conditionally generate PDF report in module layer
+    let pdfBuffer: Buffer | undefined;
+    if (env.ENABLE_PDF_GENERATION) {
+      console.log(`[ScanService] Generating PDF report for scan ${scanId}`);
+      pdfBuffer = await generateScanReportPdf(pdfGenerator, {
+        url: scanResult.url,
+        scanId,
+        completedAt,
+        checks,
+        result,
+      });
+      console.log(`[ScanService] PDF generated (${pdfBuffer.length} bytes)`);
+    } else {
+      console.log(`[ScanService] PDF generation disabled, skipping PDF for scan ${scanId}`);
+    }
 
-    // Queue email job with PDF buffer
+    // Queue email job with optional PDF buffer
     const emailPayload: EmailJobPayload = {
       scanId,
       to: email,

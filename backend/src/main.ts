@@ -60,9 +60,14 @@ async function start() {
       : undefined,
   );
 
-  // Initialize PDF generator
-  console.log("[Main] Initializing PDF generator...");
-  await pdfGenerator.initialize();
+  // Initialize PDF generator (if enabled)
+  if (env.ENABLE_PDF_GENERATION) {
+    console.log("[Main] Initializing PDF generator...");
+    await pdfGenerator.initialize();
+    console.log("[Main] PDF generator initialized");
+  } else {
+    console.log("[Main] PDF generation disabled (ENABLE_PDF_GENERATION=false)");
+  }
 
   // Initialize workers
   console.log("[Main] Initializing workers...");
@@ -109,9 +114,11 @@ async function start() {
       await workerManager.closeAll();
       console.log("[Main] Workers closed");
 
-      // Close PDF generator
-      await pdfGenerator.close();
-      console.log("[Main] PDF generator closed");
+      // Close PDF generator (if it was initialized)
+      if (env.ENABLE_PDF_GENERATION) {
+        await pdfGenerator.close();
+        console.log("[Main] PDF generator closed");
+      }
 
       // Close database connection
       await db.destroy();
