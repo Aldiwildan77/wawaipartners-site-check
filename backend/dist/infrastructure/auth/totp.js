@@ -81,6 +81,33 @@ export class TOTPManager {
         this.sessions.delete(token);
     }
     /**
+     * Refresh a session token by extending its expiry
+     * Returns a new token if successful, null otherwise
+     */
+    refreshSession(token) {
+        const session = this.sessions.get(token);
+        if (!session) {
+            return null;
+        }
+        // Check if session has expired
+        if (Date.now() > session.expiresAt) {
+            this.sessions.delete(token);
+            return null;
+        }
+        // Generate new session token
+        const newToken = this.generateSessionToken();
+        const expiresAt = Date.now() + this.SESSION_EXPIRY_MS;
+        // Delete old session
+        this.sessions.delete(token);
+        // Create new session with extended expiry
+        this.sessions.set(newToken, {
+            email: session.email,
+            token: newToken,
+            expiresAt,
+        });
+        return newToken;
+    }
+    /**
      * Generate a random session token
      */
     generateSessionToken() {

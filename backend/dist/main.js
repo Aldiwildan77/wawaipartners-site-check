@@ -4,8 +4,8 @@ import { jsonSchemaTransform } from "fastify-type-provider-zod";
 import { app } from "./app.js";
 import { env } from "./config/index.js";
 import { ScanService } from "./core/modules/scan.js";
-import { ScanHandler } from "./handlers/scan.js";
 import { AdminHandler } from "./handlers/admin.js";
+import { ScanHandler } from "./handlers/scan.js";
 import { workerManager } from "./infrastructure/bullmq/index.js";
 import { db } from "./infrastructure/database/database.js";
 import { Mailer } from "./infrastructure/mailer/mailer.js";
@@ -89,36 +89,31 @@ async function start() {
     await app.register(scan.handleGetScanResult.bind(scan));
     await app.register(scan.handleSubmitEmailScan.bind(scan));
     await app.register(scan.handleCancelScan.bind(scan));
-    // Register admin handlers (if admin emails are configured)
     if (env.ADMIN_EMAILS.length > 0) {
         console.log(`[Main] Registering admin routes for ${env.ADMIN_EMAILS.length} admin(s)`);
         const admin = new AdminHandler(scanRepository, mailer, app, env.ADMIN_EMAILS);
         await app.register(admin.handleLogin.bind(admin));
         await app.register(admin.handleVerify.bind(admin));
         await app.register(admin.handleLogout.bind(admin));
+        await app.register(admin.handleRefresh.bind(admin));
         await app.register(admin.handleGetSubmissions.bind(admin));
         await app.register(admin.handleGetSubmissionById.bind(admin));
         await app.register(admin.handleGetUniqueEmails.bind(admin));
-    }
-    else {
-        console.log("[Main] No admin emails configured, skipping admin routes");
+        await app.register(admin.handleExportSubmissions.bind(admin));
+        await app.register(admin.handleExportEmails.bind(admin));
     }
     // Graceful shutdown handlers
     const gracefulShutdown = async (signal) => {
         console.log(`\n[Main] ${signal} received, starting graceful shutdown...`);
         try {
-            // Close Fastify server
             await app.close();
-            console.log("[Main] Fastify server closed");
-            // Close workers
             await workerManager.closeAll();
+            console.log("[Main] Fastify server closed");
             console.log("[Main] Workers closed");
-            // Close PDF generator (if it was initialized)
             if (env.ENABLE_PDF_GENERATION) {
                 await pdfGenerator.close();
                 console.log("[Main] PDF generator closed");
             }
-            // Close database connection
             await db.destroy();
             console.log("[Main] Database connection closed");
             console.log("[Main] Graceful shutdown completed");

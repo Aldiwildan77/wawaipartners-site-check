@@ -174,6 +174,42 @@ class AdminHandler {
         });
     }
     /**
+     * POST /api/admin/refresh
+     * Refresh session token to extend expiry
+     */
+    async handleRefresh() {
+        const appRouter = this.app.withTypeProvider();
+        appRouter.post("/api/admin/refresh", {
+            schema: {
+                tags: ["Admin"],
+                summary: "Refresh session token",
+                response: {
+                    200: z.object({
+                        token: z.string(),
+                        message: z.string(),
+                    }),
+                    401: z.object({
+                        message: z.string(),
+                    }),
+                },
+            },
+            preHandler: verifyAdminAuth,
+        }, async (req, reply) => {
+            const authHeader = req.headers.authorization;
+            const token = authHeader.substring(7);
+            const newToken = totpManager.refreshSession(token);
+            if (!newToken) {
+                return reply.status(401).send({
+                    message: "Failed to refresh session",
+                });
+            }
+            return reply.status(200).send({
+                token: newToken,
+                message: "Session refreshed successfully",
+            });
+        });
+    }
+    /**
      * GET /api/admin/submissions
      * Get scan submissions with cursor-based pagination
      */
@@ -355,6 +391,122 @@ class AdminHandler {
                 console.error("Error fetching unique emails:", err);
                 return reply.status(500).send({
                     message: "Error fetching unique emails",
+                });
+            }
+        });
+    }
+    /**
+     * GET /api/admin/submissions/export
+     * Export submissions by date range
+     */
+    async handleExportSubmissions() {
+        const appRouter = this.app.withTypeProvider();
+        appRouter.get("/api/admin/submissions/export", {
+            schema: {
+                tags: ["Admin"],
+                summary: "Export submissions by date range (admin only)",
+                querystring: z.object({
+                    startDate: z.string(),
+                    endDate: z.string(),
+                }),
+                response: {
+                    200: z.object({
+                        submissions: z.array(z.object({
+                            id: z.string(),
+                            url: z.string(),
+                            email: z.string(),
+                            checks: z.array(z.string()),
+                            status: z.string(),
+                            createdAt: z.string(),
+                        })),
+                    }),
+                    401: z.object({
+                        message: z.string(),
+                    }),
+                    500: z.object({
+                        message: z.string(),
+                    }),
+                },
+            },
+            preHandler: verifyAdminAuth,
+        }, async (req, reply) => {
+            const { startDate, endDate } = req.query;
+            try {
+                const results = await this.scanRepository.findByDateRange(startDate, endDate);
+                // Transform database records to API response format
+                const submissions = results.map((scan) => ({
+                    id: scan.serial,
+                    url: scan.url,
+                    email: scan.email || "",
+                    checks: JSON.parse(scan.checks),
+                    status: scan.status,
+                    createdAt: scan.created_at instanceof Date
+                        ? scan.created_at.toISOString()
+                        : String(scan.created_at),
+                }));
+                return reply.status(200).type('application/json').send({
+                    submissions,
+                });
+            }
+            catch (err) {
+                console.error("Error exporting submissions:", err);
+                return reply.status(500).send({
+                    message: "Error exporting submissions",
+                });
+            }
+        });
+    }
+    /**
+     * GET /api/admin/emails/export
+     * Export unique emails by date range
+     */
+    async handleExportEmails() {
+        const appRouter = this.app.withTypeProvider();
+        appRouter.get("/api/admin/emails/export", {
+            schema: {
+                tags: ["Admin"],
+                summary: "Export unique emails by date range (admin only)",
+                querystring: z.object({
+                    startDate: z.string(),
+                    endDate: z.string(),
+                }),
+                response: {
+                    200: z.object({
+                        emails: z.array(z.object({
+                            email: z.string(),
+                            count: z.number(),
+                            lastSubmitted: z.string(),
+                        })),
+                    }),
+                    401: z.object({
+                        message: z.string(),
+                    }),
+                    500: z.object({
+                        message: z.string(),
+                    }),
+                },
+            },
+            preHandler: verifyAdminAuth,
+        }, async (req, reply) => {
+            const { startDate, endDate } = req.query;
+            try {
+                const results = await this.scanRepository.findUniqueEmailsByDateRange(startDate, endDate);
+                // Transform to ensure consistent date format
+                const formattedEmails = results.map((item) => ({
+                    email: item.email,
+                    count: item.count,
+                    lastSubmitted: item.lastSubmitted instanceof Date
+                        ? item.lastSubmitted.toISOString()
+                        : String(item.lastSubmitted),
+                }));
+                return reply.status(200).type('application/json').send({
+                    emails: formattedEmails,
+                });
+            }
+            catch (err) {
+                console.error("Error exporting emails:", err);
+                return reply.status(500).send({
+                    message: "Error exporting emails",
                 });
             }
         });
