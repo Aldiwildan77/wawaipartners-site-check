@@ -1,5 +1,3 @@
-import swagger from "@fastify/swagger";
-import swaggerUI from "@fastify/swagger-ui";
 import console from "console";
 import { jsonSchemaTransform } from "fastify-type-provider-zod";
 import { Kysely, MysqlDialect } from "kysely";
@@ -26,6 +24,8 @@ const QUEUE_NAMES = {
 async function start() {
     // Swagger setup (development only)
     if (env.NODE_ENV === "development") {
+        const swagger = (await import("@fastify/swagger")).default;
+        const swaggerUI = (await import("@fastify/swagger-ui")).default;
         await app.register(swagger, {
             openapi: {
                 info: {
