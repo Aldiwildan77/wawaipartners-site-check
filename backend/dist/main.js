@@ -3,6 +3,7 @@ import swaggerUI from "@fastify/swagger-ui";
 import { jsonSchemaTransform } from "fastify-type-provider-zod";
 import { app } from "./app.js";
 import { env } from "./config/index.js";
+import { AdminService } from "./core/modules/admin.js";
 import { ScanService } from "./core/modules/scan.js";
 import { AdminHandler } from "./handlers/admin.js";
 import { ScanHandler } from "./handlers/scan.js";
@@ -10,6 +11,8 @@ import { workerManager } from "./infrastructure/bullmq/index.js";
 import { db } from "./infrastructure/database/database.js";
 import { Mailer } from "./infrastructure/mailer/mailer.js";
 import { pdfGenerator } from "./infrastructure/pdf/index.js";
+import { RateLimiter } from "./infrastructure/rate-limiter/rate-limiter.js";
+import { RedisClient } from "./infrastructure/redis/redis-client.js";
 import { ScanRepository } from "./repositories/scan/repository.js";
 import { CrawlWorker } from "./workers/crawl-worker.js";
 import { EmailWorker } from "./workers/email-worker.js";
@@ -40,6 +43,25 @@ async function start() {
             },
         });
     }
+    const redis = new RedisClient({
+        host: env.REDIS_HOST || "localhost",
+        port: parseInt(env.REDIS_PORT || "6379", 10),
+        ...(env.REDIS_USERNAME && { username: env.REDIS_USERNAME }),
+        ...(env.REDIS_PASSWORD && { password: env.REDIS_PASSWORD }),
+        ...(env.REDIS_KEY_PREFIX && { keyPrefix: env.REDIS_KEY_PREFIX }),
+        maxRetriesPerRequest: null,
+        enableReadyCheck: false,
+    });
+    const scanRateLimiter = new RateLimiter(redis, {
+        windowSeconds: 60, // 1 minute window
+        maxRequests: 5, // 5 requests per minute
+        keyPrefix: "rate-limit:scan:",
+    });
+    const emailRateLimiter = new RateLimiter(redis, {
+        windowSeconds: 60, // 1 minute window
+        maxRequests: 10, // 10 requests per minute
+        keyPrefix: "rate-limit:email:",
+    });
     // Initialize dependencies
     const scanRepository = new ScanRepository(db);
     // Initialize mailer
@@ -69,7 +91,6 @@ async function start() {
     workerManager.registerWorker("crawl-worker", crawlWorker);
     workerManager.registerWorker("email-worker", emailWorker);
     console.log("[Main] Workers initialized");
-    // Initialize services
     const scanService = new ScanService({
         mailer,
         repository: scanRepository,
@@ -78,12 +99,22 @@ async function start() {
         crawlQueueName: QUEUE_NAMES.CRAWL,
         emailQueueName: QUEUE_NAMES.EMAIL,
     });
+    const adminService = new AdminService({
+        repository: scanRepository,
+        cache: redis,
+    });
     // Decorate app with services
     app.decorate("scanRepository", scanRepository);
     app.decorate("mailer", mailer);
+    app.decorate("pdfGenerator", pdfGenerator);
+    app.decorate("redis", redis);
     app.decorate("scanService", scanService);
+    app.decorate("adminService", adminService);
+    app.decorate("scanRateLimiter", scanRateLimiter);
+    app.decorate("emailRateLimiter", emailRateLimiter);
     // Register handlers
-    const scan = new ScanHandler(scanService, app);
+    const scan = new ScanHandler(scanService, app, scanRateLimiter, emailRateLimiter);
+    const admin = new AdminHandler(adminService, mailer, app, env.ADMIN_EMAILS);
     await app.register(scan.handleScan.bind(scan));
     await app.register(scan.handleGetScanStatus.bind(scan));
     await app.register(scan.handleGetScanResult.bind(scan));
@@ -91,7 +122,6 @@ async function start() {
     await app.register(scan.handleCancelScan.bind(scan));
     if (env.ADMIN_EMAILS.length > 0) {
         console.log(`[Main] Registering admin routes for ${env.ADMIN_EMAILS.length} admin(s)`);
-        const admin = new AdminHandler(scanRepository, mailer, app, env.ADMIN_EMAILS);
         await app.register(admin.handleLogin.bind(admin));
         await app.register(admin.handleVerify.bind(admin));
         await app.register(admin.handleLogout.bind(admin));

@@ -1,14 +1,17 @@
 import { z } from "zod";
 import { randomUUID } from "crypto";
 import { crawlResultSchema } from "../core/modules/crawler/schema.js";
-import { scanRateLimiter, emailRateLimiter } from "../infrastructure/rate-limiter/index.js";
 import { createRateLimitHook } from "../infrastructure/rate-limiter/fastify-hook.js";
 class ScanHandler {
     scanService;
     app;
-    constructor(scanService, app) {
+    scanRateLimiter;
+    emailRateLimiter;
+    constructor(scanService, app, scanRateLimiter, emailRateLimiter) {
         this.scanService = scanService;
         this.app = app;
+        this.scanRateLimiter = scanRateLimiter;
+        this.emailRateLimiter = emailRateLimiter;
     }
     async handleScan() {
         const appRouter = this.app.withTypeProvider();
@@ -39,7 +42,7 @@ class ScanHandler {
                     }),
                 },
             },
-            preHandler: createRateLimitHook(scanRateLimiter, (request) => {
+            preHandler: createRateLimitHook(this.scanRateLimiter, (request) => {
                 // Use email as identifier if provided, otherwise use IP
                 const body = request.body;
                 return body.email || request.ip || request.socket.remoteAddress || "unknown";
@@ -193,7 +196,7 @@ class ScanHandler {
                     }),
                 },
             },
-            preHandler: createRateLimitHook(emailRateLimiter, (request) => {
+            preHandler: createRateLimitHook(this.emailRateLimiter, (request) => {
                 // Use email from body as identifier
                 const body = request.body;
                 return body.email;
