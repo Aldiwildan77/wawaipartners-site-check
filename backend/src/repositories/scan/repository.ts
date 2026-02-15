@@ -64,4 +64,67 @@ export class ScanRepository implements IScanRepository {
 
     await this.db.updateTable("scan_results").set({ email }).where("serial", "=", scanId).execute();
   }
+
+  async findAll(limit: number = 100, offset: number = 0): Promise<ScanResult[]> {
+    const results = await this.db
+      .selectFrom("scan_results")
+      .selectAll()
+      .orderBy("created_at", "desc")
+      .limit(limit)
+      .offset(offset)
+      .execute();
+
+    return results;
+  }
+
+  async findWithCursor(limit: number = 10, cursor?: string): Promise<{ results: ScanResult[]; nextCursor: string | null }> {
+    let query = this.db
+      .selectFrom("scan_results")
+      .selectAll()
+      .orderBy("created_at", "desc");
+
+    // If cursor is provided, fetch records created before the cursor
+    if (cursor) {
+      query = query.where("created_at", "<", cursor);
+    }
+
+    // Fetch limit + 1 to determine if there are more results
+    const results = await query.limit(limit + 1).execute();
+
+    // Check if there are more results
+    const hasMore = results.length > limit;
+    const items = hasMore ? results.slice(0, limit) : results;
+
+    // Get the cursor for the next page (last item's created_at)
+    const nextCursor = hasMore && items.length > 0
+      ? items[items.length - 1].created_at instanceof Date
+        ? items[items.length - 1].created_at.toISOString()
+        : String(items[items.length - 1].created_at)
+      : null;
+
+    return {
+      results: items,
+      nextCursor,
+    };
+  }
+
+  async findUniqueEmails(): Promise<Array<{ email: string; count: number; lastSubmitted: Date | string }>> {
+    const results = await this.db
+      .selectFrom("scan_results")
+      .select((eb) => [
+        "email",
+        eb.fn.count<number>("id").as("count"),
+        eb.fn.max("created_at").as("lastSubmitted"),
+      ])
+      .where("email", "!=", "")
+      .groupBy("email")
+      .orderBy("lastSubmitted", "desc")
+      .execute();
+
+    return results.map((r) => ({
+      email: r.email,
+      count: Number(r.count),
+      lastSubmitted: r.lastSubmitted,
+    }));
+  }
 }

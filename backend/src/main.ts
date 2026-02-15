@@ -6,6 +6,7 @@ import { app } from "./app.js";
 import { env } from "./config/index.js";
 import { ScanService } from "./core/modules/scan.js";
 import { ScanHandler } from "./handlers/scan.js";
+import { AdminHandler } from "./handlers/admin.js";
 import { workerManager } from "./infrastructure/bullmq/index.js";
 import { db } from "./infrastructure/database/database.js";
 import { Mailer } from "./infrastructure/mailer/mailer.js";
@@ -102,6 +103,21 @@ async function start() {
   await app.register(scan.handleGetScanResult.bind(scan));
   await app.register(scan.handleSubmitEmailScan.bind(scan));
   await app.register(scan.handleCancelScan.bind(scan));
+
+  // Register admin handlers (if admin emails are configured)
+  if (env.ADMIN_EMAILS.length > 0) {
+    console.log(`[Main] Registering admin routes for ${env.ADMIN_EMAILS.length} admin(s)`);
+    const admin = new AdminHandler(scanRepository, mailer, app, env.ADMIN_EMAILS);
+
+    await app.register(admin.handleLogin.bind(admin));
+    await app.register(admin.handleVerify.bind(admin));
+    await app.register(admin.handleLogout.bind(admin));
+    await app.register(admin.handleGetSubmissions.bind(admin));
+    await app.register(admin.handleGetSubmissionById.bind(admin));
+    await app.register(admin.handleGetUniqueEmails.bind(admin));
+  } else {
+    console.log("[Main] No admin emails configured, skipping admin routes");
+  }
 
   // Graceful shutdown handlers
   const gracefulShutdown = async (signal: string) => {
