@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { IoRefreshCircleOutline, IoDownloadOutline } from 'react-icons/io5';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 interface EmailItem {
   email: string;
@@ -10,6 +10,7 @@ interface EmailItem {
 
 export function EmailsPage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [emails, setEmails] = useState<EmailItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -29,8 +30,20 @@ export function EmailsPage() {
       return;
     }
 
-    fetchEmails();
-  }, [navigate]);
+    // Read cursor from URL query params
+    const cursorFromUrl = searchParams.get('cursor');
+    const pageFromUrl = searchParams.get('page');
+
+    if (cursorFromUrl || pageFromUrl) {
+      // If URL has cursor/page, fetch with that cursor
+      const page = pageFromUrl ? parseInt(pageFromUrl, 10) : 1;
+      setCurrentPage(page);
+      fetchEmails(cursorFromUrl || undefined, true);
+    } else {
+      // Otherwise fetch first page
+      fetchEmails();
+    }
+  }, [navigate, searchParams]);
 
   const fetchEmails = async (cursor?: string, isNext: boolean = true) => {
     const token = localStorage.getItem('adminToken');
@@ -86,6 +99,8 @@ export function EmailsPage() {
 
   const handleNextPage = () => {
     if (nextCursor) {
+      const newPage = currentPage + 1;
+      setSearchParams({ cursor: nextCursor, page: newPage.toString() });
       fetchEmails(nextCursor, true);
     }
   };
@@ -97,10 +112,19 @@ export function EmailsPage() {
       const previousCursor = newCursors[newCursors.length - 1];
 
       setCursors(newCursors);
-      setCurrentPage(currentPage - 1);
+      const newPage = currentPage - 1;
+      setCurrentPage(newPage);
+
+      if (previousCursor) {
+        setSearchParams({ cursor: previousCursor, page: newPage.toString() });
+      } else {
+        setSearchParams({ page: newPage.toString() });
+      }
+
       fetchEmails(previousCursor, false);
     } else {
       // Go back to first page
+      setSearchParams({});
       fetchEmails(undefined, false);
     }
   };

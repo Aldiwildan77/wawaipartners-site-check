@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { IoRefreshCircleOutline, IoDownloadOutline } from 'react-icons/io5';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 interface Submission {
   id: string;
@@ -13,6 +13,7 @@ interface Submission {
 
 export function SubmissionsPage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -33,8 +34,20 @@ export function SubmissionsPage() {
       return;
     }
 
-    fetchSubmissions();
-  }, [navigate]);
+    // Read cursor from URL query params
+    const cursorFromUrl = searchParams.get('cursor');
+    const pageFromUrl = searchParams.get('page');
+
+    if (cursorFromUrl || pageFromUrl) {
+      // If URL has cursor/page, fetch with that cursor
+      const page = pageFromUrl ? parseInt(pageFromUrl, 10) : 1;
+      setCurrentPage(page);
+      fetchSubmissions(cursorFromUrl || undefined, true);
+    } else {
+      // Otherwise fetch first page
+      fetchSubmissions();
+    }
+  }, [navigate, searchParams]);
 
   const fetchSubmissions = async (cursor?: string, isNext: boolean = true) => {
     const token = localStorage.getItem('adminToken');
@@ -91,6 +104,8 @@ export function SubmissionsPage() {
 
   const handleNextPage = () => {
     if (nextCursor) {
+      const newPage = currentPage + 1;
+      setSearchParams({ cursor: nextCursor, page: newPage.toString() });
       fetchSubmissions(nextCursor, true);
     }
   };
@@ -102,10 +117,19 @@ export function SubmissionsPage() {
       const previousCursor = newCursors[newCursors.length - 1];
 
       setCursors(newCursors);
-      setCurrentPage(currentPage - 1);
+      const newPage = currentPage - 1;
+      setCurrentPage(newPage);
+
+      if (previousCursor) {
+        setSearchParams({ cursor: previousCursor, page: newPage.toString() });
+      } else {
+        setSearchParams({ page: newPage.toString() });
+      }
+
       fetchSubmissions(previousCursor, false);
     } else {
       // Go back to first page
+      setSearchParams({});
       fetchSubmissions(undefined, false);
     }
   };
