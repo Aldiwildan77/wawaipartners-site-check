@@ -1,7 +1,17 @@
+import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from '../../components/admin/Sidebar';
+import { startTokenRefresh } from '../../utils/auth';
 
 export function AdminLayout() {
+  useEffect(() => {
+    // Start automatic token refresh when admin layout mounts
+    const cleanup = startTokenRefresh();
+
+    // Cleanup interval when component unmounts
+    return cleanup;
+  }, []);
+
   return (
     <div className="flex min-h-screen bg-background">
       <Sidebar />

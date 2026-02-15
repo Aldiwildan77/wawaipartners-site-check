@@ -10,4 +10,5 @@ export interface IScanRepository {
   findWithCursor(limit: number, cursor?: string): Promise<{ results: ScanResult[]; nextCursor: string | null }>;
   findUniqueEmails(): Promise<Array<{ email: string; count: number; lastSubmitted: Date | string }>>;
   findUniqueEmailsWithCursor(limit: number, cursor?: string): Promise<{ results: Array<{ email: string; count: number; lastSubmitted: Date | string }>; nextCursor: string | null }>;
+  findByDateRange(startDate: string, endDate: string): Promise<ScanResult[]>;
 }

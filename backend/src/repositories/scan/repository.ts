@@ -178,4 +178,23 @@ export class ScanRepository implements IScanRepository {
       nextCursor,
     };
   }
+
+  async findByDateRange(startDate: string, endDate: string): Promise<ScanResult[]> {
+    // Parse dates and set time boundaries
+    const start = new Date(startDate);
+    start.setHours(0, 0, 0, 0);
+
+    const end = new Date(endDate);
+    end.setHours(23, 59, 59, 999);
+
+    const results = await this.db
+      .selectFrom("scan_results")
+      .selectAll()
+      .where("created_at", ">=", start)
+      .where("created_at", "<=", end)
+      .orderBy("created_at", "desc")
+      .execute();
+
+    return results;
+  }
 }

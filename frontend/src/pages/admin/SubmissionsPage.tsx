@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { IoRefreshCircleOutline } from 'react-icons/io5';
+import { useEffect, useRef, useState } from 'react';
+import { IoRefreshCircleOutline, IoDownloadOutline } from 'react-icons/io5';
 import { useNavigate } from 'react-router-dom';
 
 interface Submission {
@@ -19,6 +19,11 @@ export function SubmissionsPage() {
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [cursors, setCursors] = useState<string[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
+  const [showExportModal, setShowExportModal] = useState(false);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const exportButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     // Check if user is authenticated
@@ -105,6 +110,87 @@ export function SubmissionsPage() {
     }
   };
 
+  const handleExport = async () => {
+    if (!startDate || !endDate) {
+      alert('Please select both start and end dates');
+      return;
+    }
+
+    const token = localStorage.getItem('adminToken');
+    if (!token) {
+      navigate('/admin/login');
+      return;
+    }
+
+    try {
+      setExporting(true);
+      const url = new URL('/api/admin/submissions/export', window.location.origin);
+      url.searchParams.set('startDate', startDate);
+      url.searchParams.set('endDate', endDate);
+
+      const response = await fetch(url.toString(), {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (response.status === 401) {
+        localStorage.removeItem('adminToken');
+        navigate('/admin/login');
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error('Failed to export submissions');
+      }
+
+      const data = await response.json();
+
+      // Convert to CSV
+      const csvContent = convertToCSV(data.submissions);
+
+      // Download file
+      const blob = new Blob([csvContent], { type: 'text/csv' });
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = `submissions_${startDate}_to_${endDate}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(downloadUrl);
+
+      setShowExportModal(false);
+      setStartDate('');
+      setEndDate('');
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Failed to export submissions');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const convertToCSV = (data: Submission[]) => {
+    const headers = ['ID', 'URL', 'Email', 'Checks', 'Status', 'Created At'];
+    const rows = data.map((submission) => [
+      submission.id,
+      submission.url,
+      submission.email,
+      submission.checks.join('; '),
+      submission.status,
+      submission.createdAt,
+    ]);
+
+    const csvRows = [
+      headers.join(','),
+      ...rows.map((row) =>
+        row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+      ),
+    ];
+
+    return csvRows.join('\n');
+  };
+
   const getStatusBadge = (status: Submission['status']) => {
     const statusStyles = {
       running: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
@@ -157,12 +243,79 @@ export function SubmissionsPage() {
             View and manage website submissions
           </p>
         </div>
-        <button
-          onClick={() => fetchSubmissions()}
-          className='px-4 py-2 text-black rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer '
-        >
-          <IoRefreshCircleOutline className='w-4 h-4' />
-        </button>
+        <div className='flex items-center gap-2 relative'>
+          <button
+            ref={exportButtonRef}
+            onClick={() => setShowExportModal(!showExportModal)}
+            className='px-4 py-2 text-black rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-background'
+          >
+            <IoDownloadOutline className='w-4 h-4' />
+          </button>
+          <button
+            onClick={() => fetchSubmissions()}
+            className='px-4 py-2 text-black rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-background'
+          >
+            <IoRefreshCircleOutline className='w-4 h-4' />
+          </button>
+
+          {/* Export Modal */}
+          {showExportModal && (
+            <>
+              <div
+                className='fixed inset-0 z-10'
+                onClick={() => setShowExportModal(false)}
+              />
+              <div className='absolute top-12 right-0 z-20 bg-surface border border-border rounded-lg shadow-lg p-4 w-80'>
+                <h3 className='text-sm font-semibold text-text-primary mb-3'>
+                  Export Submissions
+                </h3>
+                <div className='space-y-3'>
+                  <div>
+                    <label className='block text-xs text-text-secondary mb-1'>
+                      Start Date
+                    </label>
+                    <input
+                      type='date'
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                      className='w-full px-3 py-2 bg-background border border-border rounded text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary'
+                    />
+                  </div>
+                  <div>
+                    <label className='block text-xs text-text-secondary mb-1'>
+                      End Date
+                    </label>
+                    <input
+                      type='date'
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                      className='w-full px-3 py-2 bg-background border border-border rounded text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary'
+                    />
+                  </div>
+                  <div className='flex gap-2 pt-2'>
+                    <button
+                      onClick={() => {
+                        setShowExportModal(false);
+                        setStartDate('');
+                        setEndDate('');
+                      }}
+                      className='flex-1 px-3 py-2 text-sm text-text-secondary border border-border rounded hover:bg-background transition-colors'
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleExport}
+                      disabled={exporting || !startDate || !endDate}
+                      className='flex-1 px-3 py-2 text-sm bg-primary text-white rounded hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+                    >
+                      {exporting ? 'Exporting...' : 'Export CSV'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
       </div>
       <div className='bg-surface rounded-lg border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
