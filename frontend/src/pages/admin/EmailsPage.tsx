@@ -13,6 +13,9 @@ export function EmailsPage() {
   const [emails, setEmails] = useState<EmailItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [cursors, setCursors] = useState<string[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
@@ -24,7 +27,7 @@ export function EmailsPage() {
     fetchEmails();
   }, [navigate]);
 
-  const fetchEmails = async () => {
+  const fetchEmails = async (cursor?: string, isNext: boolean = true) => {
     const token = localStorage.getItem('adminToken');
     if (!token) {
       navigate('/admin/login');
@@ -33,7 +36,13 @@ export function EmailsPage() {
 
     try {
       setLoading(true);
-      const response = await fetch('/api/admin/emails', {
+      const url = new URL('/api/admin/emails', window.location.origin);
+      url.searchParams.set('limit', '10');
+      if (cursor) {
+        url.searchParams.set('cursor', cursor);
+      }
+
+      const response = await fetch(url.toString(), {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -50,12 +59,44 @@ export function EmailsPage() {
       }
 
       const data = await response.json();
-      setEmails(data);
+      setEmails(data.emails);
+      setNextCursor(data.nextCursor);
       setError(null);
+
+      // Update page tracking
+      if (isNext && cursor) {
+        setCursors([...cursors, cursor]);
+        setCurrentPage(currentPage + 1);
+      } else if (!cursor) {
+        // Reset to first page
+        setCursors([]);
+        setCurrentPage(1);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleNextPage = () => {
+    if (nextCursor) {
+      fetchEmails(nextCursor, true);
+    }
+  };
+
+  const handlePreviousPage = () => {
+    if (cursors.length > 0) {
+      const newCursors = [...cursors];
+      newCursors.pop(); // Remove last cursor
+      const previousCursor = newCursors[newCursors.length - 1];
+
+      setCursors(newCursors);
+      setCurrentPage(currentPage - 1);
+      fetchEmails(previousCursor, false);
+    } else {
+      // Go back to first page
+      fetchEmails(undefined, false);
     }
   };
 
@@ -95,7 +136,7 @@ export function EmailsPage() {
           </p>
         </div>
         <button
-          onClick={() => fetchEmails()}
+          onClick={() => fetchEmails(undefined, false)}
           className='px-4 py-2 text-black rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer '
         >
           <IoRefreshCircleOutline className='w-4 h-4' />
@@ -154,10 +195,7 @@ export function EmailsPage() {
                     className='hover:bg-background transition-colors'
                   >
                     <td className='px-6 py-4 text-sm text-text-primary'>
-                      <div className='flex items-center gap-2'>
-                        <span className='text-base'>✉️</span>
-                        <span className='font-medium'>{item.email}</span>
-                      </div>
+                      <span className='font-medium'>{item.email}</span>
                     </td>
                     <td className='px-6 py-4 text-sm'>
                       <span className='inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-subtle text-primary'>
@@ -176,11 +214,28 @@ export function EmailsPage() {
         </div>
       </div>
 
-      {emails.length > 0 && (
+      {/* Pagination */}
+      <div className='flex items-center justify-between'>
         <div className='text-sm text-text-secondary'>
-          Total: {emails.length} email{emails.length === 1 ? '' : 's'}
+          Page {currentPage} • Showing {emails.length} email{emails.length === 1 ? '' : 's'}
         </div>
-      )}
+        <div className='flex gap-2'>
+          <button
+            onClick={handlePreviousPage}
+            disabled={currentPage === 1}
+            className='px-4 py-2 bg-surface text-text-primary border border-border rounded-lg hover:bg-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+          >
+            ← Previous
+          </button>
+          <button
+            onClick={handleNextPage}
+            disabled={!nextCursor}
+            className='px-4 py-2 bg-surface text-text-primary border border-border rounded-lg hover:bg-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+          >
+            Next →
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

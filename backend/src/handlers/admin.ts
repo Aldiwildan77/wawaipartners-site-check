@@ -365,7 +365,7 @@ class AdminHandler {
 
   /**
    * GET /api/admin/emails
-   * Get list of unique submitted emails with count
+   * Get list of unique submitted emails with count and cursor-based pagination
    */
   async handleGetUniqueEmails() {
     const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
@@ -375,15 +375,22 @@ class AdminHandler {
       {
         schema: {
           tags: ["Admin"],
-          summary: "Get unique submitted emails (admin only)",
+          summary: "Get unique submitted emails with cursor pagination (admin only)",
+          querystring: z.object({
+            limit: z.coerce.number().min(1).max(50).optional().default(10),
+            cursor: z.string().optional(),
+          }),
           response: {
-            200: z.array(
-              z.object({
-                email: z.string(),
-                count: z.number(),
-                lastSubmitted: z.string(),
-              }),
-            ),
+            200: z.object({
+              emails: z.array(
+                z.object({
+                  email: z.string(),
+                  count: z.number(),
+                  lastSubmitted: z.string(),
+                }),
+              ),
+              nextCursor: z.string().nullable(),
+            }),
             401: z.object({
               message: z.string(),
             }),
@@ -395,11 +402,13 @@ class AdminHandler {
         preHandler: verifyAdminAuth,
       },
       async (req, reply) => {
+        const { limit, cursor } = req.query;
+
         try {
-          const emails = await this.scanRepository.findUniqueEmails();
+          const { results, nextCursor } = await this.scanRepository.findUniqueEmailsWithCursor(limit, cursor);
 
           // Transform to ensure consistent date format
-          const formattedEmails = emails.map((item) => ({
+          const formattedEmails = results.map((item) => ({
             email: item.email,
             count: item.count,
             lastSubmitted:
@@ -408,7 +417,10 @@ class AdminHandler {
                 : String(item.lastSubmitted),
           }));
 
-          return reply.status(200).type('application/json').send(formattedEmails);
+          return reply.status(200).type('application/json').send({
+            emails: formattedEmails,
+            nextCursor,
+          });
         } catch (err) {
           console.error("Error fetching unique emails:", err);
           return reply.status(500).send({

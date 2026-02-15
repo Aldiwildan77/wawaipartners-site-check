@@ -127,4 +127,45 @@ export class ScanRepository implements IScanRepository {
       lastSubmitted: r.lastSubmitted,
     }));
   }
+
+  async findUniqueEmailsWithCursor(limit: number = 10, cursor?: string): Promise<{ results: Array<{ email: string; count: number; lastSubmitted: Date | string }>; nextCursor: string | null }> {
+    let query = this.db
+      .selectFrom("scan_results")
+      .select((eb) => [
+        "email",
+        eb.fn.count<number>("id").as("count"),
+        eb.fn.max("created_at").as("lastSubmitted"),
+      ])
+      .where("email", "!=", "")
+      .groupBy("email")
+      .orderBy("lastSubmitted", "desc");
+
+    // If cursor is provided, fetch records with lastSubmitted before the cursor
+    if (cursor) {
+      query = query.having((eb) => eb.fn.max("created_at"), "<", cursor);
+    }
+
+    // Fetch limit + 1 to determine if there are more results
+    const results = await query.limit(limit + 1).execute();
+
+    // Check if there are more results
+    const hasMore = results.length > limit;
+    const items = hasMore ? results.slice(0, limit) : results;
+
+    // Get the cursor for the next page (last item's lastSubmitted)
+    const nextCursor = hasMore && items.length > 0
+      ? items[items.length - 1].lastSubmitted instanceof Date
+        ? items[items.length - 1].lastSubmitted.toISOString()
+        : String(items[items.length - 1].lastSubmitted)
+      : null;
+
+    return {
+      results: items.map((r) => ({
+        email: r.email,
+        count: Number(r.count),
+        lastSubmitted: r.lastSubmitted,
+      })),
+      nextCursor,
+    };
+  }
 }

@@ -151,7 +151,12 @@ export function SubmissionsPage() {
   return (
     <div className='space-y-6'>
       <div className='flex items-center justify-between'>
-        <h1 className='text-3xl font-bold text-text-primary'>Submissions</h1>
+        <div>
+          <h1 className='text-3xl font-bold text-text-primary'>Submissions</h1>
+          <p className='text-sm text-text-secondary mt-1'>
+            View and manage website submissions
+          </p>
+        </div>
         <button
           onClick={() => fetchSubmissions()}
           className='px-4 py-2 text-black rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer '

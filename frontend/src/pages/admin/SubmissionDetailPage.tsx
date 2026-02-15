@@ -263,7 +263,7 @@ export function SubmissionDetailPage() {
             submission.result.brokenLinks.length > 0 && (
               <div className='bg-surface rounded-lg border border-border p-6'>
                 <h2 className='text-xl font-bold text-text-primary mb-4'>
-                  🔗 Broken Links: {submission.result.brokenLinks.length}
+                  Broken Links: {submission.result.brokenLinks.length}
                 </h2>
                 <div className='space-y-3'>
                   {submission.result.brokenLinks.map((link, idx) => (
@@ -300,7 +300,7 @@ export function SubmissionDetailPage() {
             submission.result.contentIssues.length > 0 && (
               <div className='bg-surface rounded-lg border border-border p-6'>
                 <h2 className='text-xl font-bold text-text-primary mb-4'>
-                  ✏️ Content Issues: {submission.result.contentIssues.length}
+                  Content Issues: {submission.result.contentIssues.length}
                 </h2>
                 <div className='space-y-3'>
                   {submission.result.contentIssues.map((issue, idx) => (
@@ -327,7 +327,7 @@ export function SubmissionDetailPage() {
           {submission.result.uiAdvice && (
             <div className='bg-surface rounded-lg border border-border p-6'>
               <h2 className='text-xl font-bold text-text-primary mb-4'>
-                💡 UI/UX Advice
+                UI/UX Advice
               </h2>
               {submission.result.uiAdvice.homepage && (
                 <div className='mb-4'>

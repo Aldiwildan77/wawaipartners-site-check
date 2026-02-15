@@ -9,4 +9,5 @@ export interface IScanRepository {
   findAll(limit?: number, offset?: number): Promise<ScanResult[]>;
   findWithCursor(limit: number, cursor?: string): Promise<{ results: ScanResult[]; nextCursor: string | null }>;
   findUniqueEmails(): Promise<Array<{ email: string; count: number; lastSubmitted: Date | string }>>;
+  findUniqueEmailsWithCursor(limit: number, cursor?: string): Promise<{ results: Array<{ email: string; count: number; lastSubmitted: Date | string }>; nextCursor: string | null }>;
 }
