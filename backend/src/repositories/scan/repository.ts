@@ -17,7 +17,7 @@ export class ScanRepository implements IScanRepository {
       .values({
         serial: scan.id,
         url: scan.url,
-        email: "", // Will be updated later when user provides email
+        email: scan.email || "", // Use provided email or empty string
         status: scan.status as "pending" | "running" | "completed" | "failed",
         checks: JSON.stringify(scan.checks), // Serialize array to JSON string
         result: null,

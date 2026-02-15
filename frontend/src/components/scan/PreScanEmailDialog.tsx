@@ -1,0 +1,146 @@
+interface PreScanEmailDialogProps {
+  email: string;
+  onEmailChange: (email: string) => void;
+  onSubmit: () => void;
+  onCancel: () => void;
+  url: string;
+  error?: string | null;
+  submitting?: boolean;
+}
+
+export function PreScanEmailDialog({
+  email,
+  onEmailChange,
+  onSubmit,
+  onCancel,
+  url,
+  error,
+  submitting,
+}: PreScanEmailDialogProps) {
+  return (
+    <div className='fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in'>
+      <div className='bg-surface rounded-2xl border border-border shadow-2xl max-w-md w-full overflow-hidden animate-scale-in'>
+        {/* Header */}
+        <div className='bg-gradient-to-br from-primary/10 to-orange-500/10 border-b border-border px-6 py-6 text-center animate-slide-down'>
+          <div className='w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4'>
+            <svg
+              width='32'
+              height='32'
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              strokeWidth='2'
+              className='text-primary'
+            >
+              <path d='M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z'></path>
+              <polyline points='22,6 12,13 2,6'></polyline>
+            </svg>
+          </div>
+          <h2 className='text-2xl font-bold text-text-primary mb-2'>
+            Almost There! 🎉
+          </h2>
+          <p className='text-sm text-text-secondary'>
+            One last step before we scan your website
+          </p>
+        </div>
+
+        {/* Content */}
+        <div className='px-6 py-6 space-y-5 animate-slide-up [animation-delay:100ms]'>
+          {/* URL being scanned */}
+          <div className='bg-background rounded-lg p-4 border border-border'>
+            <p className='text-xs text-text-secondary mb-1 uppercase tracking-wide'>
+              Scanning:
+            </p>
+            <p className='text-sm text-text-primary font-medium break-all'>
+              {url}
+            </p>
+          </div>
+          {/* Message */}
+          <div className='text-center space-y-2'>
+            <p className='text-base text-text-primary font-medium'>
+              Drop your email to get started
+            </p>
+            <p className='text-sm text-text-secondary'>
+              We'll run the scan and send you a detailed report with all the
+              insights. No spam, just results!
+            </p>
+          </div>
+          {/* Email input */}
+          <div>
+            <input
+              type='email'
+              placeholder='your@email.com'
+              value={email}
+              onChange={(e) => onEmailChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && email && !submitting) {
+                  onSubmit();
+                }
+              }}
+              className={`w-full px-4 py-3 bg-background border rounded-xl text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary text-sm transition-all ${
+                error ? 'border-red-500' : 'border-border'
+              }`}
+              autoFocus
+              disabled={submitting}
+            />
+            {error && <p className='text-xs text-red-400 mt-2'>{error}</p>}
+          </div>
+          {/* Buttons */}
+          <div className='flex gap-3'>
+            <button
+              onClick={onCancel}
+              disabled={submitting}
+              className='flex-1 bg-surface hover:bg-background text-text-secondary font-medium py-3 px-6 rounded-xl border border-border disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm cursor-pointer'
+            >
+              Cancel
+            </button>
+            <button
+              onClick={onSubmit}
+              disabled={!email || submitting}
+              className='flex-1 bg-primary hover:bg-primary-hover text-white font-medium py-3 px-6 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm shadow-lg shadow-primary/20'
+            >
+              {submitting ? (
+                <span className='flex items-center justify-center gap-2'>
+                  <svg
+                    className='animate-spin h-4 w-4'
+                    viewBox='0 0 24 24'
+                    fill='none'
+                  >
+                    <circle
+                      className='opacity-25'
+                      cx='12'
+                      cy='12'
+                      r='10'
+                      stroke='currentColor'
+                      strokeWidth='4'
+                    ></circle>
+                    <path
+                      className='opacity-75'
+                      fill='currentColor'
+                      d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z'
+                    ></path>
+                  </svg>
+                  Starting...
+                </span>
+              ) : (
+                'Start Scan 🚀'
+              )}
+            </button>
+          </div>
+          {/* Privacy note */}
+          <div
+            className='text-center mt-4 space-y-1'
+            style={{ fontSize: '12px' }}
+          >
+            <p className='text-text-secondary leading-relaxed'>
+              🔒 Your email is secure.
+            </p>
+            <p className='text-text-secondary leading-relaxed'>
+              We only use it to send your report and occasional helpful updates.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

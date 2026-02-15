@@ -320,7 +320,10 @@ function buildChecksSections(result: CrawlResult): string {
               .slice(0, 15)
               .map(
                 (link) => `
-              <li>${link.url} - ${link.httpCode} ${link.httpCodeText || ""}</li>
+              <li>
+                <strong>${link.url}</strong> - ${link.httpCode} ${link.httpCodeText || ""}
+                ${link.foundOn ? `<br><em style="color: #6b7280; font-size: 9pt;">Found on: ${link.foundOn}</em>` : ""}
+              </li>
             `,
               )
               .join("")}

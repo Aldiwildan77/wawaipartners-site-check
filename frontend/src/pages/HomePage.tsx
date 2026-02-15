@@ -6,9 +6,11 @@ import { ResultsView } from '../components/results';
 import {
   EmailDialog,
   ErrorState,
+  PreScanEmailDialog,
   ScanForm,
   ScanningState,
 } from '../components/scan';
+import { Toast } from '../components/Toast';
 import { useTheme } from '../hooks/useTheme';
 import {
   cancelScan,
@@ -21,7 +23,7 @@ import {
   type StatusResponse,
 } from '../lib/api';
 
-type AppState = 'idle' | 'scanning' | 'email-gate' | 'complete' | 'error';
+type AppState = 'idle' | 'pre-scan-email' | 'scanning' | 'email-gate' | 'complete' | 'error';
 
 const AVAILABLE_CHECKS = [
   {
@@ -71,6 +73,8 @@ export function HomePage() {
   const [progress, setProgress] = useState(0);
   const [scanStatus, setScanStatus] =
     useState<StatusResponse['status']>('pending');
+  const [showToast, setShowToast] = useState(false);
+  const [toastScanId, setToastScanId] = useState<string | null>(null);
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const scanIdRef = useRef<string | null>(null);
@@ -135,45 +139,37 @@ export function HomePage() {
 
     setUrl(processedUrl);
 
+    // Show pre-scan email dialog instead of starting scan immediately
+    setState('pre-scan-email');
+    setEmailError(null);
+  };
+
+  const handleEmailSubmitAndStartScan = async () => {
+    if (!email || !url) return;
+
+    setEmailError(null);
+    setEmailSubmitting(true);
+
     try {
-      setState('scanning');
-      setError(null);
-      setShowChecksMenu(false);
-      setProgress(0);
-      setScanStatus('pending');
-
+      // Start the scan with email
       const response = await startScan({
-        url: processedUrl,
+        url,
         checks: selectedChecks,
+        email, // Include email in the initial request
       });
-      setScanId(response.scanId);
 
-      pollRef.current = setInterval(async () => {
-        try {
-          const status = await getScanStatus(response.scanId);
-          setScanStatus(status.status);
-          setProgress(status.progress ?? 0);
+      // Reset state and show toast
+      setEmailSubmitting(false);
+      setState('idle');
+      setToastScanId(response.scanId);
+      setShowToast(true);
 
-          if (status.status === 'completed') {
-            stopPolling();
-            // Handle scan completion with email submission
-            await handleScanComplete(response.scanId);
-          } else if (status.status === 'failed') {
-            stopPolling();
-            setState('error');
-            setError(
-              'Scan failed. The website may be unreachable or took too long to respond.',
-            );
-          }
-        } catch (err) {
-          stopPolling();
-          setState('error');
-          setError(err instanceof Error ? err.message : 'Connection error');
-        }
-      }, 2000);
+      // Clear form
+      setUrl('');
+      setEmail('');
     } catch (err) {
-      setState('error');
-      setError(err instanceof Error ? err.message : 'Failed to start scan');
+      setEmailSubmitting(false);
+      setEmailError(err instanceof Error ? err.message : 'Failed to start scan');
     }
   };
 
@@ -263,6 +259,18 @@ export function HomePage() {
           />
         )}
 
+        {state === 'pre-scan-email' && (
+          <PreScanEmailDialog
+            email={email}
+            onEmailChange={setEmail}
+            onSubmit={handleEmailSubmitAndStartScan}
+            onCancel={() => setState('idle')}
+            url={url}
+            error={emailError}
+            submitting={emailSubmitting}
+          />
+        )}
+
         {state === 'scanning' && (
           <ScanningState
             url={url}
@@ -298,6 +306,21 @@ export function HomePage() {
 
       {/* Show footer only in idle, complete, and error states */}
       {(state === 'idle' || state === 'complete' || state === 'error') && <Footer />}
+
+      {/* Toast notification */}
+      {showToast && toastScanId && (
+        <Toast
+          message="🚀 Scan started! We'll email you the results when it's done."
+          type='success'
+          onClose={() => setShowToast(false)}
+          action={{
+            label: 'View Live Progress',
+            onClick: () => {
+              navigate(`/result/${toastScanId}`);
+            },
+          }}
+        />
+      )}
     </div>
   );
 }

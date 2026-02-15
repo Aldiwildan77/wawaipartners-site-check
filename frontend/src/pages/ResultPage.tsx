@@ -1,19 +1,32 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { ResultsView } from '../components/results';
+import { ScanningState } from '../components/scan';
+import { Toast } from '../components/Toast';
 import { useTheme } from '../hooks/useTheme';
-import { getScanResult, type ScanResultResponse } from '../lib/api';
+import {
+  getScanResult,
+  getScanStatus,
+  type ScanResultResponse,
+  type StatusResponse,
+} from '../lib/api';
 
 export function ResultPage() {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const [loading, setLoading] = useState(true);
+  const [scanning, setScanning] = useState(true);
+  const [progress, setProgress] = useState(0);
+  const [scanStatus, setScanStatus] = useState<StatusResponse['status']>('pending');
   const [error, setError] = useState<string | null>(null);
   const [resultData, setResultData] = useState<ScanResultResponse | null>(null);
+  const [showToast, setShowToast] = useState(false);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     if (!id) {
@@ -26,32 +39,77 @@ export function ResultPage() {
       return;
     }
 
-    const fetchResult = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const data = await getScanResult(id);
+    const email = searchParams.get('email');
 
-        if (!data.result) {
-          throw new Error('No result data available');
+    // Show toast if coming from email submission
+    if (email) {
+      setShowToast(true);
+    }
+
+    const startPolling = () => {
+      pollRef.current = setInterval(async () => {
+        try {
+          const status = await getScanStatus(id);
+          setScanStatus(status.status);
+          setProgress(status.progress ?? 0);
+
+          if (status.status === 'completed') {
+            // Stop polling and fetch results
+            if (pollRef.current) {
+              clearInterval(pollRef.current);
+              pollRef.current = null;
+            }
+
+            setScanning(false);
+            const data = await getScanResult(id);
+
+            if (!data.result) {
+              throw new Error('No result data available');
+            }
+
+            setResultData(data);
+            setLoading(false);
+          } else if (status.status === 'failed') {
+            if (pollRef.current) {
+              clearInterval(pollRef.current);
+              pollRef.current = null;
+            }
+
+            setScanning(false);
+            setLoading(false);
+            setError('Scan failed. The website may be unreachable or took too long to respond.');
+          }
+        } catch (err) {
+          if (pollRef.current) {
+            clearInterval(pollRef.current);
+            pollRef.current = null;
+          }
+
+          setScanning(false);
+          setLoading(false);
+          setError(err instanceof Error ? err.message : 'Connection error');
         }
-
-        setResultData(data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load results');
-      } finally {
-        setLoading(false);
-      }
+      }, 2000);
     };
 
-    fetchResult();
-  }, [id, navigate]);
+    // Start polling immediately
+    startPolling();
+    setLoading(false);
+
+    return () => {
+      if (pollRef.current) {
+        clearInterval(pollRef.current);
+        pollRef.current = null;
+      }
+    };
+  }, [id, navigate, searchParams]);
 
   const handleReset = () => {
     navigate('/');
   };
 
-  if (loading) {
+  // Show scanning state with progress bar
+  if (scanning) {
     return (
       <div className='min-h-screen bg-background text-text-primary flex items-center justify-center relative overflow-hidden'>
         <Header theme={theme} onToggleTheme={toggleTheme} />
@@ -60,19 +118,24 @@ export function ResultPage() {
         <div className='fixed top-0 left-0 w-full h-64 bg-linear-to-b from-primary/5 via-accent/3 to-transparent pointer-events-none' />
         <div className='fixed bottom-0 right-0 w-96 h-96 bg-linear-to-tl from-orange-500/10 via-transparent to-transparent rounded-full blur-3xl pointer-events-none' />
 
-        <div className='text-center animate-fade-in relative z-10'>
-          <div className='relative w-20 h-20 mx-auto mb-6'>
-            <div className='absolute inset-0 border-4 border-border rounded-full'></div>
-            <div className='absolute inset-0 border-4 border-orange-400 border-t-transparent rounded-full animate-spin'></div>
-            <div className='absolute inset-0 flex items-center justify-center'>
-              <div className='w-3 h-3 bg-orange-400 rounded-full animate-pulse'></div>
-            </div>
-          </div>
-          <p className='text-lg font-medium bg-linear-to-r from-primary via-orange-400 to-primary bg-clip-text text-transparent animate-pulse'>
-            Loading results...
-          </p>
-          <p className='text-sm text-text-secondary mt-2'>Please wait</p>
+        <div className='relative z-10'>
+          <ScanningState
+            url={searchParams.get('url') || resultData?.url || 'Scanning...'}
+            progress={progress}
+            status={scanStatus}
+            checks={searchParams.get('checks')?.split(',') || []}
+          />
         </div>
+
+        {/* Toast notification */}
+        {showToast && (
+          <Toast
+            message="We're scanning your website! Results will be sent to your email shortly. ✨"
+            type='info'
+            duration={6000}
+            onClose={() => setShowToast(false)}
+          />
+        )}
       </div>
     );
   }

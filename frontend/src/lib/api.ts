@@ -63,6 +63,7 @@ export interface CrawlResult {
 export interface ScanRequest {
   url: string;
   checks: string[];
+  email?: string;
 }
 
 export interface ScanResponse {
@@ -100,7 +101,11 @@ export async function startScan(request: ScanRequest): Promise<ScanResponse> {
   const response = await fetch(`${API_BASE}/api/scan`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url: request.url, checks: request.checks }),
+    body: JSON.stringify({
+      url: request.url,
+      checks: request.checks,
+      ...(request.email && { email: request.email }),
+    }),
   });
 
   if (!response.ok) {

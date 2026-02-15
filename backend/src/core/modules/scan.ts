@@ -39,8 +39,9 @@ export class ScanService {
     scanId: string;
     url: string;
     checks: string[];
+    email?: string;
   }): Promise<{ scanId: string; status: string }> {
-    const { scanId, url, checks } = params;
+    const { scanId, url, checks, email } = params;
 
     try {
       // Create initial scan record
@@ -49,6 +50,7 @@ export class ScanService {
         url,
         status: "pending",
         checks: JSON.parse(JSON.stringify(checks)),
+        email,
       });
 
       // Add job to crawl queue

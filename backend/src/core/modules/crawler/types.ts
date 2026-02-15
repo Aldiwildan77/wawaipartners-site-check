@@ -70,8 +70,8 @@ export interface CrawlResult {
 export interface LinkReport {
   total: number;
   ok: number;
-  broken: Array<{ url: string; httpCode: number; httpCodeText?: string }>;
-  serverError: Array<{ url: string; httpCode: number; httpCodeText?: string }>;
-  blocked: Array<{ url: string; httpCode: number; httpCodeText?: string }>;
-  failed: Array<{ url: string; httpCode: number; httpCodeText?: string }>;
+  broken: Array<{ url: string; httpCode: number; httpCodeText?: string; foundOn?: string }>;
+  serverError: Array<{ url: string; httpCode: number; httpCodeText?: string; foundOn?: string }>;
+  blocked: Array<{ url: string; httpCode: number; httpCodeText?: string; foundOn?: string }>;
+  failed: Array<{ url: string; httpCode: number; httpCodeText?: string; foundOn?: string }>;
 }

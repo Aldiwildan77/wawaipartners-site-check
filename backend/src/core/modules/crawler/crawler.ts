@@ -11,7 +11,7 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
   const base = new URL(startUrl);
   const visited = new Set<string>();
   const pages = [];
-  const allLinks = [];
+  const allLinks: Array<{ url: string; foundOn: string }> = [];
   const allEmails = new Set<string>();
 
   // Determine which checks to run
@@ -84,8 +84,8 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
       const extracted = extractLinks(html, current.url);
       const { links, emails } = extracted;
 
-      // Collect all links for link checking
-      allLinks.push(...links);
+      // Collect all links for link checking with source page info
+      allLinks.push(...links.map((link) => ({ url: link, foundOn: current.url })));
 
       // Collect all emails
       emails.forEach((email) => allEmails.add(email));

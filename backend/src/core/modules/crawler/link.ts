@@ -40,11 +40,19 @@ export async function checkLinkStatus(url: string, timeoutMs: number) {
   }
 }
 
-export async function checkLinks(links: string[], timeoutMs: number): Promise<LinkReport> {
+export async function checkLinks(
+  links: Array<{ url: string; foundOn: string }>,
+  timeoutMs: number,
+): Promise<LinkReport> {
   const limit = pLimit(5);
 
   const results = await Promise.all(
-    links.map((link) => limit(() => checkLinkStatus(link, timeoutMs))),
+    links.map((link) =>
+      limit(async () => {
+        const status = await checkLinkStatus(link.url, timeoutMs);
+        return { ...status, foundOn: link.foundOn };
+      }),
+    ),
   );
 
   const report: LinkReport = {
@@ -57,7 +65,7 @@ export async function checkLinks(links: string[], timeoutMs: number): Promise<Li
   };
 
   for (const r of results) {
-    const { url, status } = r;
+    const { url, status, foundOn } = r;
 
     if (status >= 200 && status < 400) {
       report.ok++;
@@ -66,7 +74,12 @@ export async function checkLinks(links: string[], timeoutMs: number): Promise<Li
 
     // 404 / 410 → truly broken
     if (status === 404 || status === 410) {
-      report.broken.push({ url, httpCode: status, httpCodeText: STATUS_CODES[status] });
+      report.broken.push({
+        url,
+        httpCode: status,
+        httpCodeText: STATUS_CODES[status],
+        foundOn,
+      });
       continue;
     }
 
@@ -76,6 +89,7 @@ export async function checkLinks(links: string[], timeoutMs: number): Promise<Li
         url,
         httpCode: status,
         httpCodeText: STATUS_CODES[status] || "Server Error",
+        foundOn,
       });
       continue;
     }
@@ -86,12 +100,18 @@ export async function checkLinks(links: string[], timeoutMs: number): Promise<Li
         url,
         httpCode: status,
         httpCodeText: STATUS_CODES[status] || "Blocked",
+        foundOn,
       });
       continue;
     }
 
     // Network failure or unknown
-    report.failed.push({ url, httpCode: status, httpCodeText: STATUS_CODES[status] || "Failed" });
+    report.failed.push({
+      url,
+      httpCode: status,
+      httpCodeText: STATUS_CODES[status] || "Failed",
+      foundOn,
+    });
   }
 
   return report;

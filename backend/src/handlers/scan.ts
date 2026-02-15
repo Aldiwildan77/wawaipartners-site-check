@@ -30,6 +30,7 @@ class ScanHandler {
               .array(z.enum(["page_counter", "link_checker", "content_checker", "ui_advice"]))
               .optional()
               .default(["page_counter", "link_checker", "content_checker", "ui_advice"]),
+            email: z.string().email().optional(),
           }),
           response: {
             201: z.object({
@@ -43,7 +44,7 @@ class ScanHandler {
         },
       },
       async (req, reply) => {
-        const { url, checks } = req.body;
+        const { url, checks, email } = req.body;
         const scanId = randomUUID();
 
         try {
@@ -51,6 +52,7 @@ class ScanHandler {
             scanId,
             url,
             checks: checks,
+            email,
           });
 
           return reply.status(201).send(result);

@@ -5,6 +5,7 @@ type CreateScanRequest = {
   url: string;
   status: string;
   checks: string[];
+  email?: string;
 };
 
 type ScanResult = {
