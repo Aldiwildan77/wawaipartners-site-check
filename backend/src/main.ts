@@ -1,5 +1,4 @@
 import console from "console";
-import { jsonSchemaTransform } from "fastify-type-provider-zod";
 import { Kysely, MysqlDialect } from "kysely";
 import { createPool } from "mysql2";
 import { app } from "./app.js";
@@ -29,6 +28,7 @@ async function start() {
   if (env.NODE_ENV === "development") {
     const swagger = (await import("@fastify/swagger")).default;
     const swaggerUI = (await import("@fastify/swagger-ui")).default;
+    const { jsonSchemaTransform } = await import("fastify-type-provider-zod");
 
     await app.register(swagger, {
       openapi: {
@@ -37,7 +37,7 @@ async function start() {
           description: "API for website scanning and QA checks for WawaiPartners",
           version: "1.0.0",
         },
-        servers: [{ url: `${env.HOST}:${env.PORT}` }],
+        servers: [{ url: `http://${env.HOST}:${env.PORT}` }],
       },
       transform: jsonSchemaTransform,
     });
