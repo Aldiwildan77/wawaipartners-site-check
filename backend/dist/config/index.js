@@ -41,5 +41,10 @@ const envSchema = z.object({
         .string()
         .default("false")
         .transform((val) => val === "true"),
+    // Admin emails (comma-separated list of allowed admin emails)
+    ADMIN_EMAILS: z
+        .string()
+        .default("")
+        .transform((val) => val.split(",").map((email) => email.trim()).filter(Boolean)),
 });
 export const env = envSchema.parse(process.env);
