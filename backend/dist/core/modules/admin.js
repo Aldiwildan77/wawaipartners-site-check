@@ -27,11 +27,16 @@ export class AdminService {
      * Get single submission by ID
      */
     async getSubmissionById(id) {
+        const cachedResult = await this.cache?.get(`submission:${id}`);
+        if (cachedResult) {
+            console.log("Cache hit for submission:", id);
+            return JSON.parse(cachedResult);
+        }
         const scan = await this.repository.findById(id);
         if (!scan) {
             throw new Error("Submission not found");
         }
-        return {
+        const result = {
             serial: scan.serial,
             url: scan.url,
             email: scan.email || "",
@@ -40,11 +45,19 @@ export class AdminService {
             checks: JSON.parse(scan.checks),
             result: scan.result ? JSON.parse(scan.result) : null,
         };
+        this.cache?.set(`submission:${id}`, JSON.stringify(result), 60 * 5).catch(() => { });
+        return result;
     }
     /**
      * Get unique emails with cursor-based pagination
      */
     async getUniqueEmails(limit, cursor) {
+        const cacheKey = `unique-emails:${limit}:${cursor || "start"}`;
+        const cachedResult = await this.cache?.get(cacheKey);
+        if (cachedResult) {
+            console.log("Cache hit for unique emails");
+            return JSON.parse(cachedResult);
+        }
         const { results, nextCursor } = await this.repository.findUniqueEmailsWithCursor(limit, cursor);
         const emails = results.map((item) => ({
             email: item.email,
@@ -53,6 +66,7 @@ export class AdminService {
                 ? item.lastSubmitted.toISOString()
                 : String(item.lastSubmitted),
         }));
+        this.cache?.set(cacheKey, JSON.stringify({ emails, nextCursor }), 60 * 5).catch(() => { });
         return {
             emails,
             nextCursor,
