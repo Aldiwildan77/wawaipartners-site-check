@@ -77,15 +77,15 @@ export class ScanRepository implements IScanRepository {
     return results;
   }
 
-  async findWithCursor(limit: number = 10, cursor?: string): Promise<{ results: ScanResult[]; nextCursor: string | null }> {
-    let query = this.db
-      .selectFrom("scan_results")
-      .selectAll()
-      .orderBy("created_at", "desc");
+  async findWithCursor(
+    limit: number = 10,
+    cursor?: string,
+  ): Promise<{ results: ScanResult[]; nextCursor: string | null }> {
+    let query = this.db.selectFrom("scan_results").selectAll().orderBy("created_at", "desc");
 
     // If cursor is provided, fetch records created before the cursor
     if (cursor) {
-      query = query.where("created_at", "<", cursor);
+      query = query.where("created_at", "<", new Date(cursor));
     }
 
     // Fetch limit + 1 to determine if there are more results
@@ -96,11 +96,12 @@ export class ScanRepository implements IScanRepository {
     const items = hasMore ? results.slice(0, limit) : results;
 
     // Get the cursor for the next page (last item's created_at)
-    const nextCursor = hasMore && items.length > 0
-      ? items[items.length - 1].created_at instanceof Date
-        ? items[items.length - 1].created_at.toISOString()
-        : String(items[items.length - 1].created_at)
-      : null;
+    const nextCursor =
+      hasMore && items.length > 0
+        ? items[items.length - 1].created_at instanceof Date
+          ? items[items.length - 1].created_at.toISOString()
+          : String(items[items.length - 1].created_at)
+        : null;
 
     return {
       results: items,
@@ -108,7 +109,9 @@ export class ScanRepository implements IScanRepository {
     };
   }
 
-  async findUniqueEmails(): Promise<Array<{ email: string; count: number; lastSubmitted: Date | string }>> {
+  async findUniqueEmails(): Promise<
+    Array<{ email: string; count: number; lastSubmitted: Date | string }>
+  > {
     const results = await this.db
       .selectFrom("scan_results")
       .select((eb) => [
@@ -128,7 +131,13 @@ export class ScanRepository implements IScanRepository {
     }));
   }
 
-  async findUniqueEmailsWithCursor(limit: number = 10, cursor?: string): Promise<{ results: Array<{ email: string; count: number; lastSubmitted: Date | string }>; nextCursor: string | null }> {
+  async findUniqueEmailsWithCursor(
+    limit: number = 10,
+    cursor?: string,
+  ): Promise<{
+    results: Array<{ email: string; count: number; lastSubmitted: Date | string }>;
+    nextCursor: string | null;
+  }> {
     let query = this.db
       .selectFrom("scan_results")
       .select((eb) => [
@@ -153,11 +162,12 @@ export class ScanRepository implements IScanRepository {
     const items = hasMore ? results.slice(0, limit) : results;
 
     // Get the cursor for the next page (last item's lastSubmitted)
-    const nextCursor = hasMore && items.length > 0
-      ? items[items.length - 1].lastSubmitted instanceof Date
-        ? items[items.length - 1].lastSubmitted.toISOString()
-        : String(items[items.length - 1].lastSubmitted)
-      : null;
+    const nextCursor =
+      hasMore && items.length > 0
+        ? items[items.length - 1].lastSubmitted instanceof Date
+          ? items[items.length - 1].lastSubmitted.toISOString()
+          : String(items[items.length - 1].lastSubmitted)
+        : null;
 
     return {
       results: items.map((r) => ({
