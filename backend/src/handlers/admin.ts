@@ -546,6 +546,72 @@ class AdminHandler {
       },
     );
   }
+
+  /**
+   * GET /api/admin/emails/export
+   * Export unique emails by date range
+   */
+  async handleExportEmails() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.get(
+      "/api/admin/emails/export",
+      {
+        schema: {
+          tags: ["Admin"],
+          summary: "Export unique emails by date range (admin only)",
+          querystring: z.object({
+            startDate: z.string(),
+            endDate: z.string(),
+          }),
+          response: {
+            200: z.object({
+              emails: z.array(
+                z.object({
+                  email: z.string(),
+                  count: z.number(),
+                  lastSubmitted: z.string(),
+                }),
+              ),
+            }),
+            401: z.object({
+              message: z.string(),
+            }),
+            500: z.object({
+              message: z.string(),
+            }),
+          },
+        },
+        preHandler: verifyAdminAuth,
+      },
+      async (req, reply) => {
+        const { startDate, endDate } = req.query;
+
+        try {
+          const results = await this.scanRepository.findUniqueEmailsByDateRange(startDate, endDate);
+
+          // Transform to ensure consistent date format
+          const formattedEmails = results.map((item) => ({
+            email: item.email,
+            count: item.count,
+            lastSubmitted:
+              item.lastSubmitted instanceof Date
+                ? item.lastSubmitted.toISOString()
+                : String(item.lastSubmitted),
+          }));
+
+          return reply.status(200).type('application/json').send({
+            emails: formattedEmails,
+          });
+        } catch (err) {
+          console.error("Error exporting emails:", err);
+          return reply.status(500).send({
+            message: "Error exporting emails",
+          });
+        }
+      },
+    );
+  }
 }
 
 // Extend FastifyRequest to include adminEmail

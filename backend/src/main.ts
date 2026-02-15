@@ -116,6 +116,7 @@ async function start() {
     await app.register(admin.handleGetSubmissionById.bind(admin));
     await app.register(admin.handleGetUniqueEmails.bind(admin));
     await app.register(admin.handleExportSubmissions.bind(admin));
+    await app.register(admin.handleExportEmails.bind(admin));
   }
 
   // Graceful shutdown handlers

@@ -197,4 +197,36 @@ export class ScanRepository implements IScanRepository {
 
     return results;
   }
+
+  async findUniqueEmailsByDateRange(
+    startDate: string,
+    endDate: string,
+  ): Promise<Array<{ email: string; count: number; lastSubmitted: Date | string }>> {
+    // Parse dates and set time boundaries
+    const start = new Date(startDate);
+    start.setHours(0, 0, 0, 0);
+
+    const end = new Date(endDate);
+    end.setHours(23, 59, 59, 999);
+
+    const results = await this.db
+      .selectFrom("scan_results")
+      .select((eb) => [
+        "email",
+        eb.fn.count<number>("id").as("count"),
+        eb.fn.max("created_at").as("lastSubmitted"),
+      ])
+      .where("email", "!=", "")
+      .where("created_at", ">=", start)
+      .where("created_at", "<=", end)
+      .groupBy("email")
+      .orderBy("lastSubmitted", "desc")
+      .execute();
+
+    return results.map((r) => ({
+      email: r.email,
+      count: Number(r.count),
+      lastSubmitted: r.lastSubmitted,
+    }));
+  }
 }
