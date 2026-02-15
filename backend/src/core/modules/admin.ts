@@ -1,0 +1,142 @@
+import { ScanResult } from "../../infrastructure/database/types.js";
+import { RedisClient } from "../../infrastructure/redis/redis-client.js";
+import {
+  EmailsExportResponse,
+  PaginatedEmailsResponse,
+  PaginatedSubmissionsResponse,
+  SubmissionDetailResponse,
+  SubmissionResponse,
+  SubmissionsExportResponse,
+} from "../entities/admin.js";
+import { IScanRepository } from "../repositories/scan.js";
+
+type AdminServiceConfig = {
+  repository: IScanRepository;
+  cache?: RedisClient;
+};
+
+export class AdminService {
+  private cache?: RedisClient;
+  private repository: IScanRepository;
+
+  constructor(config: AdminServiceConfig) {
+    this.cache = config.cache;
+    this.repository = config.repository;
+  }
+
+  /**
+   * Get submissions with cursor-based pagination
+   */
+  async getSubmissions(limit: number, cursor?: string): Promise<PaginatedSubmissionsResponse> {
+    const cacheKey = `submissions:${limit}:${cursor || "start"}`;
+
+    const cachedResult = await this.cache?.get(cacheKey);
+
+    if (cachedResult) {
+      console.log("Cache hit for submissions");
+      return JSON.parse(cachedResult) as PaginatedSubmissionsResponse;
+    }
+
+    const { results, nextCursor } = await this.repository.findWithCursor(limit, cursor);
+
+    const submissions = results.map((scan) => this.transformScanToSubmission(scan));
+
+    this.cache?.set(cacheKey, JSON.stringify({ submissions, nextCursor }), 60 * 5).catch(() => {});
+
+    return {
+      submissions,
+      nextCursor,
+    };
+  }
+
+  /**
+   * Get single submission by ID
+   */
+  async getSubmissionById(id: string): Promise<SubmissionDetailResponse> {
+    const scan = await this.repository.findById(id);
+
+    if (!scan) {
+      throw new Error("Submission not found");
+    }
+
+    return {
+      serial: scan.serial,
+      url: scan.url,
+      email: scan.email || "",
+      status: scan.status,
+      completedAt:
+        scan.created_at instanceof Date ? scan.created_at.toISOString() : String(scan.created_at),
+      checks: JSON.parse(scan.checks) as string[],
+      result: scan.result ? JSON.parse(scan.result as string) : null,
+    };
+  }
+
+  /**
+   * Get unique emails with cursor-based pagination
+   */
+  async getUniqueEmails(limit: number, cursor?: string): Promise<PaginatedEmailsResponse> {
+    const { results, nextCursor } = await this.repository.findUniqueEmailsWithCursor(limit, cursor);
+
+    const emails = results.map((item) => ({
+      email: item.email,
+      count: item.count,
+      lastSubmitted:
+        item.lastSubmitted instanceof Date
+          ? item.lastSubmitted.toISOString()
+          : String(item.lastSubmitted),
+    }));
+
+    return {
+      emails,
+      nextCursor,
+    };
+  }
+
+  /**
+   * Export submissions by date range
+   */
+  async exportSubmissions(startDate: string, endDate: string): Promise<SubmissionsExportResponse> {
+    const results = await this.repository.findByDateRange(startDate, endDate);
+
+    const submissions = results.map((scan) => this.transformScanToSubmission(scan));
+
+    return {
+      submissions,
+    };
+  }
+
+  /**
+   * Export unique emails by date range
+   */
+  async exportEmails(startDate: string, endDate: string): Promise<EmailsExportResponse> {
+    const results = await this.repository.findUniqueEmailsByDateRange(startDate, endDate);
+
+    const emails = results.map((item) => ({
+      email: item.email,
+      count: item.count,
+      lastSubmitted:
+        item.lastSubmitted instanceof Date
+          ? item.lastSubmitted.toISOString()
+          : String(item.lastSubmitted),
+    }));
+
+    return {
+      emails,
+    };
+  }
+
+  /**
+   * Transform database ScanResult to SubmissionResponse
+   */
+  private transformScanToSubmission(scan: ScanResult): SubmissionResponse {
+    return {
+      id: scan.serial,
+      url: scan.url,
+      email: scan.email || "",
+      checks: JSON.parse(scan.checks) as string[],
+      status: scan.status,
+      createdAt:
+        scan.created_at instanceof Date ? scan.created_at.toISOString() : String(scan.created_at),
+    };
+  }
+}

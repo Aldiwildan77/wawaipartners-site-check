@@ -2,7 +2,7 @@ import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { ZodTypeProvider } from "fastify-type-provider-zod";
 import { totpManager } from "../infrastructure/auth/totp.js";
-import { IScanRepository } from "../core/repositories/scan.js";
+import { AdminService } from "../core/modules/admin.js";
 import { Mailer } from "../infrastructure/mailer/mailer.js";
 
 /**
@@ -31,18 +31,18 @@ async function verifyAdminAuth(request: FastifyRequest, reply: FastifyReply) {
 }
 
 class AdminHandler {
-  private scanRepository: IScanRepository;
+  private adminService: AdminService;
   private mailer: Mailer;
   private app: FastifyInstance;
   private allowedAdminEmails: Set<string>;
 
   constructor(
-    scanRepository: IScanRepository,
+    adminService: AdminService,
     mailer: Mailer,
     app: FastifyInstance,
     allowedAdminEmails: string[],
   ) {
-    this.scanRepository = scanRepository;
+    this.adminService = adminService;
     this.mailer = mailer;
     this.app = app;
     this.allowedAdminEmails = new Set(allowedAdminEmails);
@@ -305,24 +305,9 @@ class AdminHandler {
         const { limit, cursor } = req.query;
 
         try {
-          const { results, nextCursor } = await this.scanRepository.findWithCursor(limit, cursor);
+          const result = await this.adminService.getSubmissions(limit, cursor);
 
-          // Transform database records to API response format
-          const submissions = results.map((scan) => ({
-            id: scan.serial,
-            url: scan.url,
-            email: scan.email || "",
-            checks: JSON.parse(scan.checks) as string[],
-            status: scan.status,
-            createdAt: scan.created_at instanceof Date
-              ? scan.created_at.toISOString()
-              : String(scan.created_at),
-          }));
-
-          return reply.status(200).type('application/json').send({
-            submissions,
-            nextCursor,
-          });
+          return reply.status(200).type('application/json').send(result);
         } catch (err) {
           console.error("Error fetching submissions:", err);
           return reply.status(500).send({
@@ -376,29 +361,16 @@ class AdminHandler {
         const { id } = req.params;
 
         try {
-          const scan = await this.scanRepository.findById(id);
+          const submission = await this.adminService.getSubmissionById(id);
 
-          if (!scan) {
+          return reply.status(200).type('application/json').send(submission);
+        } catch (err) {
+          if (err instanceof Error && err.message === "Submission not found") {
             return reply.status(404).send({
               message: "Submission not found",
             });
           }
 
-          // Transform database record to API response format
-          const submission = {
-            serial: scan.serial,
-            url: scan.url,
-            email: scan.email || "",
-            status: scan.status,
-            completedAt: scan.created_at instanceof Date
-              ? scan.created_at.toISOString()
-              : String(scan.created_at),
-            checks: JSON.parse(scan.checks) as string[],
-            result: scan.result ? JSON.parse(scan.result as string) : null,
-          };
-
-          return reply.status(200).type('application/json').send(submission);
-        } catch (err) {
           console.error("Error fetching submission:", err);
           return reply.status(500).send({
             message: "Error fetching submission",
@@ -450,22 +422,9 @@ class AdminHandler {
         const { limit, cursor } = req.query;
 
         try {
-          const { results, nextCursor } = await this.scanRepository.findUniqueEmailsWithCursor(limit, cursor);
+          const result = await this.adminService.getUniqueEmails(limit, cursor);
 
-          // Transform to ensure consistent date format
-          const formattedEmails = results.map((item) => ({
-            email: item.email,
-            count: item.count,
-            lastSubmitted:
-              item.lastSubmitted instanceof Date
-                ? item.lastSubmitted.toISOString()
-                : String(item.lastSubmitted),
-          }));
-
-          return reply.status(200).type('application/json').send({
-            emails: formattedEmails,
-            nextCursor,
-          });
+          return reply.status(200).type('application/json').send(result);
         } catch (err) {
           console.error("Error fetching unique emails:", err);
           return reply.status(500).send({
@@ -520,23 +479,9 @@ class AdminHandler {
         const { startDate, endDate } = req.query;
 
         try {
-          const results = await this.scanRepository.findByDateRange(startDate, endDate);
+          const result = await this.adminService.exportSubmissions(startDate, endDate);
 
-          // Transform database records to API response format
-          const submissions = results.map((scan) => ({
-            id: scan.serial,
-            url: scan.url,
-            email: scan.email || "",
-            checks: JSON.parse(scan.checks) as string[],
-            status: scan.status,
-            createdAt: scan.created_at instanceof Date
-              ? scan.created_at.toISOString()
-              : String(scan.created_at),
-          }));
-
-          return reply.status(200).type('application/json').send({
-            submissions,
-          });
+          return reply.status(200).type('application/json').send(result);
         } catch (err) {
           console.error("Error exporting submissions:", err);
           return reply.status(500).send({
@@ -588,21 +533,9 @@ class AdminHandler {
         const { startDate, endDate } = req.query;
 
         try {
-          const results = await this.scanRepository.findUniqueEmailsByDateRange(startDate, endDate);
+          const result = await this.adminService.exportEmails(startDate, endDate);
 
-          // Transform to ensure consistent date format
-          const formattedEmails = results.map((item) => ({
-            email: item.email,
-            count: item.count,
-            lastSubmitted:
-              item.lastSubmitted instanceof Date
-                ? item.lastSubmitted.toISOString()
-                : String(item.lastSubmitted),
-          }));
-
-          return reply.status(200).type('application/json').send({
-            emails: formattedEmails,
-          });
+          return reply.status(200).type('application/json').send(result);
         } catch (err) {
           console.error("Error exporting emails:", err);
           return reply.status(500).send({

@@ -35,20 +35,3 @@
 
 export * from "./redis-client.js";
 export * from "./types.js";
-
-import { env } from "../../config/index.js";
-import { RedisClient } from "./redis-client.js";
-
-/**
- * Default Redis client instance
- * This is a singleton for convenience, but you can create your own instances
- */
-export const redis = new RedisClient({
-  host: env.REDIS_HOST || "localhost",
-  port: parseInt(env.REDIS_PORT || "6379", 10),
-  ...(env.REDIS_USERNAME && { username: env.REDIS_USERNAME }),
-  ...(env.REDIS_PASSWORD && { password: env.REDIS_PASSWORD }),
-  ...(env.REDIS_KEY_PREFIX && { keyPrefix: env.REDIS_KEY_PREFIX }),
-  maxRetriesPerRequest: null,
-  enableReadyCheck: false,
-});
