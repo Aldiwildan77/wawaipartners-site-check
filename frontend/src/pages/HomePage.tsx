@@ -15,15 +15,19 @@ import { useTheme } from '../hooks/useTheme';
 import {
   cancelScan,
   EmailRequiredError,
-  getScanResult,
-  getScanStatus,
   startScan,
   submitEmail,
   type CrawlResult,
   type StatusResponse,
 } from '../lib/api';
 
-type AppState = 'idle' | 'pre-scan-email' | 'scanning' | 'email-gate' | 'complete' | 'error';
+type AppState =
+  | 'idle'
+  | 'pre-scan-email'
+  | 'scanning'
+  | 'email-gate'
+  | 'complete'
+  | 'error';
 
 const AVAILABLE_CHECKS = [
   {
@@ -144,8 +148,19 @@ export function HomePage() {
     setEmailError(null);
   };
 
+  const isValidEmail = (email: string): boolean => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
   const handleEmailSubmitAndStartScan = async () => {
     if (!email || !url) return;
+
+    // Validate email format
+    if (!isValidEmail(email)) {
+      setEmailError('Please enter a valid email address');
+      return;
+    }
 
     setEmailError(null);
     setEmailSubmitting(true);
@@ -169,37 +184,23 @@ export function HomePage() {
       setEmail('');
     } catch (err) {
       setEmailSubmitting(false);
-      setEmailError(err instanceof Error ? err.message : 'Failed to start scan');
+      setEmailError(
+        err instanceof Error ? err.message : 'Failed to start scan',
+      );
     }
   };
 
   const [emailError, setEmailError] = useState<string | null>(null);
   const [emailSubmitting, setEmailSubmitting] = useState(false);
 
-  const handleScanComplete = async (completedScanId: string) => {
-    // Try to get results, if email not provided, we'll handle it
-    try {
-      await getScanResult(completedScanId);
-      // If we got results without error, redirect to result page
-      navigate(`/result/${completedScanId}`);
-    } catch (resultErr) {
-      if (resultErr instanceof EmailRequiredError) {
-        // Email required - show email modal dialog
-        setState('email-gate');
-      } else {
-        // Some other error occurred
-        setState('error');
-        setError(
-          resultErr instanceof Error
-            ? resultErr.message
-            : 'Failed to fetch results',
-        );
-      }
-    }
-  };
-
   const handleEmailSubmit = async () => {
     if (!scanId || !email) return;
+
+    // Validate email format
+    if (!isValidEmail(email)) {
+      setEmailError('Please enter a valid email address');
+      return;
+    }
 
     setEmailError(null);
     setEmailSubmitting(true);
@@ -301,16 +302,20 @@ export function HomePage() {
           />
         )}
 
-        {state === 'error' && <ErrorState error={error} onReset={handleReset} />}
+        {state === 'error' && (
+          <ErrorState error={error} onReset={handleReset} />
+        )}
       </div>
 
       {/* Show footer only in idle, complete, and error states */}
-      {(state === 'idle' || state === 'complete' || state === 'error') && <Footer />}
+      {(state === 'idle' || state === 'complete' || state === 'error') && (
+        <Footer />
+      )}
 
       {/* Toast notification */}
       {showToast && toastScanId && (
         <Toast
-          message="🚀 Scan started! We'll email you the results when it's done."
+          message="Scan started! We'll email you the results when it's done."
           type='success'
           onClose={() => setShowToast(false)}
           action={{

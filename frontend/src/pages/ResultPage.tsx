@@ -19,7 +19,6 @@ export function ResultPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
-  const [loading, setLoading] = useState(true);
   const [scanning, setScanning] = useState(true);
   const [progress, setProgress] = useState(0);
   const [scanStatus, setScanStatus] = useState<StatusResponse['status']>('pending');
@@ -68,7 +67,6 @@ export function ResultPage() {
             }
 
             setResultData(data);
-            setLoading(false);
           } else if (status.status === 'failed') {
             if (pollRef.current) {
               clearInterval(pollRef.current);
@@ -76,7 +74,6 @@ export function ResultPage() {
             }
 
             setScanning(false);
-            setLoading(false);
             setError('Scan failed. The website may be unreachable or took too long to respond.');
           }
         } catch (err) {
@@ -86,7 +83,6 @@ export function ResultPage() {
           }
 
           setScanning(false);
-          setLoading(false);
           setError(err instanceof Error ? err.message : 'Connection error');
         }
       }, 2000);
@@ -94,7 +90,6 @@ export function ResultPage() {
 
     // Start polling immediately
     startPolling();
-    setLoading(false);
 
     return () => {
       if (pollRef.current) {

@@ -1,9 +1,14 @@
 import { Job } from "bullmq";
 
+import { env } from "../config/index.js";
 import { crawl } from "../core/modules/crawler/crawler.js";
 import { CrawlOptions, CrawlResult } from "../core/modules/crawler/types.js";
+import { generateScanReportPdf } from "../core/modules/pdf-report.js";
 import { IScanRepository } from "../core/repositories/scan.js";
+import { queueManager } from "../infrastructure/bullmq/index.js";
 import { BaseWorker } from "../infrastructure/bullmq/index.js";
+import { pdfGenerator } from "../infrastructure/pdf/index.js";
+import { EmailJobPayload } from "./email-worker.js";
 
 /**
  * Crawl job payload
@@ -14,6 +19,7 @@ export interface CrawlJobPayload {
   checks: string[];
   maxPages: number;
   timeoutMs: number;
+  emailQueueName?: string;
 }
 
 /**
@@ -33,8 +39,14 @@ export interface CrawlJobResult {
 export class CrawlWorker extends BaseWorker<CrawlJobPayload, CrawlJobResult> {
   private repository: IScanRepository;
   private queueName: string;
+  private emailQueueName: string;
 
-  constructor(queueName: string, repository: IScanRepository, concurrency = 3) {
+  constructor(
+    queueName: string,
+    repository: IScanRepository,
+    emailQueueName: string,
+    concurrency = 3,
+  ) {
     super(queueName, {
       concurrency,
       limiter: {
@@ -45,6 +57,7 @@ export class CrawlWorker extends BaseWorker<CrawlJobPayload, CrawlJobResult> {
 
     this.queueName = queueName;
     this.repository = repository;
+    this.emailQueueName = emailQueueName;
   }
 
   protected async process(job: Job<CrawlJobPayload>): Promise<CrawlJobResult> {
@@ -106,9 +119,70 @@ export class CrawlWorker extends BaseWorker<CrawlJobPayload, CrawlJobResult> {
     }
   }
 
-  protected onCompleted(job: Job<CrawlJobPayload>): void {
-    const { scanId, url } = job.data;
+  protected async onCompleted(job: Job<CrawlJobPayload>): Promise<void> {
+    const { scanId, url, checks } = job.data;
+    const result = job.returnvalue as CrawlJobResult;
     console.log(`[CrawlWorker] Crawl completed for ${url} (scan: ${scanId})`);
+
+    // Queue email job if scan completed successfully and email exists
+    if (result && result.status === "completed" && result.result) {
+      try {
+        // Get scan data to retrieve email
+        const scanData = await this.repository.findById(scanId);
+
+        if (scanData && scanData.email && scanData.email.trim() !== "") {
+          console.log(`[CrawlWorker] Queueing email for ${scanData.email}`);
+
+          // Generate PDF if enabled
+          let pdfBuffer: Buffer | undefined;
+          if (env.ENABLE_PDF_GENERATION) {
+            try {
+              pdfBuffer = await generateScanReportPdf(pdfGenerator, {
+                url,
+                scanId,
+                completedAt: scanData.completed_at?.toISOString() || new Date().toISOString(),
+                checks,
+                result: result.result,
+              });
+              console.log(`[CrawlWorker] PDF generated for scan ${scanId}`);
+            } catch (pdfError) {
+              console.error(`[CrawlWorker] Failed to generate PDF for scan ${scanId}:`, pdfError);
+              // Continue without PDF
+            }
+          }
+
+          // Queue email job
+          const emailPayload: EmailJobPayload = {
+            scanId,
+            to: scanData.email,
+            url,
+            checks,
+            result: result.result,
+            completedAt: scanData.completed_at?.toISOString() || new Date().toISOString(),
+            pdfBuffer,
+          };
+
+          await queueManager.addJob<EmailJobPayload>(
+            this.emailQueueName,
+            "send-result-email",
+            emailPayload,
+            {
+              attempts: 3,
+              backoff: {
+                type: "exponential",
+                delay: 2000,
+              },
+            },
+          );
+
+          console.log(`[CrawlWorker] Email job queued for scan ${scanId}`);
+        } else {
+          console.log(`[CrawlWorker] No email provided for scan ${scanId}, skipping email`);
+        }
+      } catch (error) {
+        console.error(`[CrawlWorker] Failed to queue email for scan ${scanId}:`, error);
+      }
+    }
   }
 
   protected onFailed(job: Job<CrawlJobPayload> | undefined, error: Error): void {

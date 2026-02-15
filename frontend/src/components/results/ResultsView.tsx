@@ -16,18 +16,27 @@ interface ResultsViewProps {
   onReset: () => void;
 }
 
-export function ResultsView({ url, result, checks, completedAt, onReset }: ResultsViewProps) {
-  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
-    page_counter: true,
-    emails: true,
-    link_checker: true,
-    content_checker: true,
-    ui_advice: true,
+export function ResultsView({
+  url,
+  result,
+  checks,
+  completedAt,
+  onReset,
+}: ResultsViewProps) {
+  const [expandedSections, setExpandedSections] = useState<
+    Record<string, boolean>
+  >({
+    page_counter: false,
+    emails: false,
+    link_checker: false,
+    content_checker: false,
+    ui_advice: false,
   });
 
   const toggleSection = (section: string) => {
-    setExpandedSections(prev => ({ ...prev, [section]: !prev[section] }));
+    setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
+
   const totalIssues =
     (result.linkReport?.broken?.length || 0) +
     (result.linkReport?.serverError?.length || 0) +
@@ -51,31 +60,51 @@ export function ResultsView({ url, result, checks, completedAt, onReset }: Resul
         <h2 className='text-lg md:text-2xl font-semibold text-text-primary mb-2'>
           Quality Check Results
         </h2>
-        <p className='text-xs md:text-sm text-text-secondary break-all px-2'>{url}</p>
+        <p className='text-xs md:text-sm text-text-secondary break-all px-2'>
+          {url}
+        </p>
         {formattedDate && (
-          <p className='text-[10px] md:text-xs text-text-secondary mt-1'>Scanned on {formattedDate}</p>
+          <p className='text-[10px] md:text-xs text-text-secondary mt-1'>
+            Scanned on {formattedDate}
+          </p>
         )}
       </div>
 
       {/* Summary stats */}
       <div className='grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-4 animate-slide-up [animation-delay:100ms]'>
         <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
-          <div className='text-lg md:text-xl font-bold text-primary'>{result.pageCount}</div>
-          <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>Pages</div>
+          <div className='text-lg md:text-xl font-bold text-primary'>
+            {result.pageCount}
+          </div>
+          <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
+            Pages
+          </div>
         </div>
         <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
-          <div className='text-lg md:text-xl font-bold text-green-500'>{result.linkReport?.ok || 0}</div>
-          <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>Links OK</div>
+          <div className='text-lg md:text-xl font-bold text-green-500'>
+            {result.linkReport?.ok || 0}
+          </div>
+          <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
+            Links OK
+          </div>
         </div>
         <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
-          <div className={`text-lg md:text-xl font-bold ${totalIssues > 0 ? 'text-red-400' : 'text-green-500'}`}>
+          <div
+            className={`text-lg md:text-xl font-bold ${totalIssues > 0 ? 'text-red-400' : 'text-green-500'}`}
+          >
             {totalIssues}
           </div>
-          <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>Issues</div>
+          <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
+            Issues
+          </div>
         </div>
         <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
-          <div className='text-lg md:text-xl font-bold text-primary'>{result.uiAdviceReport?.totalAdvice || 0}</div>
-          <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>Tips</div>
+          <div className='text-lg md:text-xl font-bold text-primary'>
+            {result.uiAdviceReport?.totalAdvice || 0}
+          </div>
+          <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
+            Tips
+          </div>
         </div>
       </div>
 
@@ -109,7 +138,9 @@ export function ResultsView({ url, result, checks, completedAt, onReset }: Resul
               <div className='animate-scale-in'>
                 <PageCounter
                   pageCount={result.pageCount}
-                  pages={result.pageUrls || result.pages?.map((p) => p.url) || []}
+                  pages={
+                    result.pageUrls || result.pages?.map((p) => p.url) || []
+                  }
                   subdomainPageCount={result.subdomainPageCount}
                   subdomainPages={result.subdomainPageUrls || []}
                 />

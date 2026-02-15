@@ -72,7 +72,7 @@ async function start() {
 
   // Initialize workers
   console.log("[Main] Initializing workers...");
-  const crawlWorker = new CrawlWorker(QUEUE_NAMES.CRAWL, scanRepository, 10);
+  const crawlWorker = new CrawlWorker(QUEUE_NAMES.CRAWL, scanRepository, QUEUE_NAMES.EMAIL, 10);
   const emailWorker = new EmailWorker(QUEUE_NAMES.EMAIL, mailer, 10);
 
   workerManager.registerWorker("crawl-worker", crawlWorker);

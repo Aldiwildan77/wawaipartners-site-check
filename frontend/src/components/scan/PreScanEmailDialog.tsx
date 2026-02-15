@@ -8,6 +8,11 @@ interface PreScanEmailDialogProps {
   submitting?: boolean;
 }
 
+const isValidEmail = (email: string): boolean => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+};
+
 export function PreScanEmailDialog({
   email,
   onEmailChange,
@@ -17,6 +22,7 @@ export function PreScanEmailDialog({
   error,
   submitting,
 }: PreScanEmailDialogProps) {
+  const isEmailValid = email.length > 0 && isValidEmail(email);
   return (
     <div className='fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in'>
       <div className='bg-surface rounded-2xl border border-border shadow-2xl max-w-md w-full overflow-hidden animate-scale-in'>
@@ -67,22 +73,41 @@ export function PreScanEmailDialog({
           </div>
           {/* Email input */}
           <div>
-            <input
-              type='email'
-              placeholder='your@email.com'
-              value={email}
-              onChange={(e) => onEmailChange(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && email && !submitting) {
-                  onSubmit();
-                }
-              }}
-              className={`w-full px-4 py-3 bg-background border rounded-xl text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary text-sm transition-all ${
-                error ? 'border-red-500' : 'border-border'
-              }`}
-              autoFocus
-              disabled={submitting}
-            />
+            <div className='relative'>
+              <input
+                type='email'
+                placeholder='your@email.com'
+                value={email}
+                onChange={(e) => onEmailChange(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && isEmailValid && !submitting) {
+                    onSubmit();
+                  }
+                }}
+                className={`w-full px-4 py-3 bg-background border rounded-xl text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary text-sm transition-all ${
+                  error ? 'border-red-500' : isEmailValid ? 'border-green-500' : 'border-border'
+                } ${isEmailValid || error ? 'pr-12' : ''}`}
+                autoFocus
+                disabled={submitting}
+              />
+              {isEmailValid && !error && (
+                <div className='absolute right-4 top-1/2 -translate-y-1/2 text-green-500'>
+                  <svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2'>
+                    <path d='M22 11.08V12a10 10 0 1 1-5.93-9.14'></path>
+                    <polyline points='22 4 12 14.01 9 11.01'></polyline>
+                  </svg>
+                </div>
+              )}
+              {error && (
+                <div className='absolute right-4 top-1/2 -translate-y-1/2 text-red-500'>
+                  <svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2'>
+                    <circle cx='12' cy='12' r='10'></circle>
+                    <line x1='15' y1='9' x2='9' y2='15'></line>
+                    <line x1='9' y1='9' x2='15' y2='15'></line>
+                  </svg>
+                </div>
+              )}
+            </div>
             {error && <p className='text-xs text-red-400 mt-2'>{error}</p>}
           </div>
           {/* Buttons */}
@@ -96,7 +121,7 @@ export function PreScanEmailDialog({
             </button>
             <button
               onClick={onSubmit}
-              disabled={!email || submitting}
+              disabled={!isEmailValid || submitting}
               className='flex-1 bg-primary hover:bg-primary-hover text-white font-medium py-3 px-6 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm shadow-lg shadow-primary/20'
             >
               {submitting ? (

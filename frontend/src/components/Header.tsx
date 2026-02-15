@@ -10,7 +10,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
 
   return (
     <div className='fixed top-0 left-0 right-0 bg-background/80 backdrop-blur-sm border-b border-border py-3 z-20 animate-slide-down'>
-      <div className='max-w-7xl mx-auto px-4 flex items-center justify-between'>
+      <div className='max-w-6xl mx-auto px-4 flex items-center justify-between'>
         <button
           onClick={() => navigate('/')}
           className='text-text-primary hover:text-orange-400 transition-colors font-medium cursor-pointer'
