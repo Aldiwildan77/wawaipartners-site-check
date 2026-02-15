@@ -1,0 +1,262 @@
+import { z } from "zod";
+import { randomUUID } from "crypto";
+import { crawlResultSchema } from "../core/modules/crawler/schema.js";
+class ScanHandler {
+    scanService;
+    app;
+    constructor(scanService, app) {
+        this.scanService = scanService;
+        this.app = app;
+    }
+    async handleScan() {
+        const appRouter = this.app.withTypeProvider();
+        appRouter.post("/api/scan", {
+            schema: {
+                tags: ["Scan"],
+                summary: "Start website scan",
+                body: z.object({
+                    url: z.url(),
+                    checks: z
+                        .array(z.enum(["page_counter", "link_checker", "content_checker", "ui_advice"]))
+                        .optional()
+                        .default(["page_counter", "link_checker", "content_checker", "ui_advice"]),
+                    email: z.string().email().optional(),
+                }),
+                response: {
+                    201: z.object({
+                        scanId: z.string(),
+                        status: z.string(),
+                    }),
+                    500: z.object({
+                        message: z.string(),
+                    }),
+                },
+            },
+        }, async (req, reply) => {
+            const { url, checks, email } = req.body;
+            const scanId = randomUUID();
+            try {
+                const result = await this.scanService.executeScan({
+                    scanId,
+                    url,
+                    checks: checks,
+                    email,
+                });
+                return reply.status(201).send(result);
+            }
+            catch (err) {
+                console.error(err);
+                return reply.status(500).send({
+                    message: "Error executing scan",
+                });
+            }
+        });
+    }
+    async handleGetScanStatus() {
+        const appRouter = this.app.withTypeProvider();
+        appRouter.get("/api/scan/:id/status", {
+            schema: {
+                tags: ["Scan"],
+                summary: "Get scan status and progress",
+                params: z.object({
+                    id: z.string().uuid(),
+                }),
+                response: {
+                    200: z.object({
+                        status: z.string(),
+                        progress: z.number().optional(),
+                    }),
+                    404: z.object({
+                        message: z.string(),
+                    }),
+                    500: z.object({
+                        message: z.string(),
+                    }),
+                },
+            },
+        }, async (req, reply) => {
+            const { id } = req.params;
+            try {
+                const status = await this.scanService.getJobStatus(id);
+                return reply.status(200).send(status);
+            }
+            catch (err) {
+                if (err instanceof Error && err.message === "Scan not found") {
+                    return reply.status(404).send({
+                        message: "Scan not found",
+                    });
+                }
+                console.error(err);
+                return reply.status(500).send({
+                    message: "Error retrieving scan status",
+                });
+            }
+        });
+    }
+    async handleGetScanResult() {
+        const appRouter = this.app.withTypeProvider();
+        appRouter.get("/api/scan/:id", {
+            schema: {
+                tags: ["Scan"],
+                summary: "Get scan result by ID",
+                params: z.object({
+                    id: z.string().uuid(),
+                }),
+                response: {
+                    200: z.object({
+                        serial: z.string(),
+                        url: z.string(),
+                        email: z.string().optional(),
+                        status: z.string(),
+                        completedAt: z.string(),
+                        checks: z.array(z.string()),
+                        result: crawlResultSchema.nullable(),
+                    }),
+                    400: z.object({
+                        message: z.string(),
+                        err_code: z.string().optional(),
+                    }),
+                    404: z.object({
+                        message: z.string(),
+                    }),
+                    500: z.object({
+                        message: z.string(),
+                    }),
+                },
+            },
+        }, async (req, reply) => {
+            const { id } = req.params;
+            try {
+                const scanResult = await this.scanService.getScanResult(id);
+                if (!scanResult) {
+                    return reply.status(404).send({
+                        message: "Scan not found",
+                    });
+                }
+                if (!scanResult.email) {
+                    return reply.status(400).send({
+                        message: "Email not provided for this scan result",
+                        err_code: "EMAIL_NOT_PROVIDED",
+                    });
+                }
+                return reply.status(200).send(scanResult);
+            }
+            catch (err) {
+                console.error(err);
+                return reply.status(500).send({
+                    message: "Error retrieving scan result",
+                });
+            }
+        });
+    }
+    async handleSubmitEmailScan() {
+        const appRouter = this.app.withTypeProvider();
+        appRouter.post("/api/scan/:id/email", {
+            schema: {
+                tags: ["Scan"],
+                summary: "Submit email for scan result",
+                params: z.object({
+                    id: z.string().uuid(),
+                }),
+                body: z.object({
+                    email: z.string().email(),
+                }),
+                response: {
+                    200: z.object({
+                        message: z.string(),
+                    }),
+                    400: z.object({
+                        message: z.string(),
+                    }),
+                    404: z.object({
+                        message: z.string(),
+                    }),
+                    500: z.object({
+                        message: z.string(),
+                    }),
+                },
+            },
+        }, async (req, reply) => {
+            const { id } = req.params;
+            const { email } = req.body;
+            try {
+                await this.scanService.submitEmail(id, email);
+                return reply.status(200).send({
+                    message: "Email added successfully",
+                });
+            }
+            catch (err) {
+                if (err instanceof Error && err.message === "Scan not found") {
+                    return reply.status(404).send({
+                        message: "Scan not found",
+                    });
+                }
+                if (err instanceof Error && err.message === "Scan is not completed yet") {
+                    return reply.status(400).send({
+                        message: "Scan is not completed yet",
+                    });
+                }
+                if (err instanceof Error && err.message === "Email already submitted for this scan") {
+                    return reply.status(400).send({
+                        message: "Email already submitted for this scan",
+                    });
+                }
+                console.error(err);
+                return reply.status(500).send({
+                    message: "Error adding email to scan result",
+                });
+            }
+        });
+    }
+    async handleCancelScan() {
+        const appRouter = this.app.withTypeProvider();
+        appRouter.post("/api/scan/:id/cancel", {
+            schema: {
+                tags: ["Scan"],
+                summary: "Cancel a running or pending scan",
+                params: z.object({
+                    id: z.string().uuid(),
+                }),
+                response: {
+                    200: z.object({
+                        message: z.string(),
+                    }),
+                    400: z.object({
+                        message: z.string(),
+                    }),
+                    404: z.object({
+                        message: z.string(),
+                    }),
+                    500: z.object({
+                        message: z.string(),
+                    }),
+                },
+            },
+        }, async (req, reply) => {
+            const { id } = req.params;
+            try {
+                await this.scanService.cancelScan(id);
+                return reply.status(200).send({
+                    message: "Scan cancelled",
+                });
+            }
+            catch (err) {
+                if (err instanceof Error && err.message === "Scan not found") {
+                    return reply.status(404).send({
+                        message: "Scan not found",
+                    });
+                }
+                if (err instanceof Error && err.message === "Scan cannot be cancelled") {
+                    return reply.status(400).send({
+                        message: "Scan cannot be cancelled (already completed or failed)",
+                    });
+                }
+                console.error(err);
+                return reply.status(500).send({
+                    message: "Error cancelling scan",
+                });
+            }
+        });
+    }
+}
+export { ScanHandler };

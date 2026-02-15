@@ -1,0 +1,45 @@
+import "dotenv/config";
+import { z } from "zod";
+const envSchema = z.object({
+    NODE_ENV: z.enum(["development", "production", "staging"]).default("development"),
+    HOST: z.string().default("0.0.0.0"),
+    PORT: z.string().transform(Number).default(3000),
+    TIMEZONE: z.string().default("UTC"),
+    OPENROUTER_API_KEY: z.string().min(1),
+    MAX_PAGES: z.string().transform(Number).default(50),
+    SCAN_TIMEOUT_MS: z.string().transform(Number).default(15000),
+    DATABASE_HOST: z.string().default("localhost"),
+    DATABASE_PORT: z.string().transform(Number).default(3306),
+    DATABASE_USER: z.string().default("admin"),
+    DATABASE_PASSWORD: z.string().default("123"),
+    DATABASE_NAME: z.string().default("test"),
+    DATABASE_CONNECTION_LIMIT: z.string().transform(Number).default(10),
+    DATABASE_DEBUG: z.boolean().default(false),
+    REDIS_HOST: z.string().optional(),
+    REDIS_PORT: z.string().optional(),
+    REDIS_USERNAME: z.string().optional(),
+    REDIS_PASSWORD: z.string().optional(),
+    REDIS_KEY_PREFIX: z.string().optional(),
+    // Email provider type: 'smtp' or 'gmail'
+    EMAIL_PROVIDER: z.enum(["smtp", "gmail"]).default("smtp"),
+    // SMTP/Gmail Configuration (reused for both providers)
+    // For Gmail: SMTP_USER = your Gmail address, SMTP_PASSWORD = App Password
+    SMTP_HOST: z.string().optional(),
+    SMTP_PORT: z.string().transform(Number).optional(),
+    SMTP_SECURE: z
+        .string()
+        .default("false")
+        .transform((val) => val === "true"),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASSWORD: z.string().optional(),
+    EMAIL_FROM: z.string().email().default("noreply@sitecheck.wawaipartners.com"),
+    // Optional CC/BCC emails (comma-separated for multiple)
+    CC_EMAIL: z.string().optional(),
+    BCC_EMAIL: z.string().optional(),
+    // PDF Generation
+    ENABLE_PDF_GENERATION: z
+        .string()
+        .default("false")
+        .transform((val) => val === "true"),
+});
+export const env = envSchema.parse(process.env);

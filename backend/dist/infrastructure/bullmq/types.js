@@ -1,0 +1,4 @@
+/**
+ * Generic BullMQ Types
+ */
+export {};
