@@ -5,6 +5,8 @@ import { randomUUID } from "crypto";
 import { ZodTypeProvider } from "fastify-type-provider-zod";
 import { crawlResultSchema } from "../core/modules/crawler/schema.js";
 import { ScanService } from "../core/modules/scan.js";
+import { scanRateLimiter, emailRateLimiter } from "../infrastructure/rate-limiter/index.js";
+import { createRateLimitHook } from "../infrastructure/rate-limiter/fastify-hook.js";
 
 class ScanHandler {
   private scanService: ScanService;
@@ -37,11 +39,21 @@ class ScanHandler {
               scanId: z.string(),
               status: z.string(),
             }),
+            429: z.object({
+              error: z.string(),
+              message: z.string(),
+              retryAfter: z.number(),
+            }),
             500: z.object({
               message: z.string(),
             }),
           },
         },
+        preHandler: createRateLimitHook(scanRateLimiter, (request) => {
+          // Use email as identifier if provided, otherwise use IP
+          const body = request.body as { email?: string };
+          return body.email || request.ip || request.socket.remoteAddress || "unknown";
+        }),
       },
       async (req, reply) => {
         const { url, checks, email } = req.body;
@@ -207,11 +219,21 @@ class ScanHandler {
             404: z.object({
               message: z.string(),
             }),
+            429: z.object({
+              error: z.string(),
+              message: z.string(),
+              retryAfter: z.number(),
+            }),
             500: z.object({
               message: z.string(),
             }),
           },
         },
+        preHandler: createRateLimitHook(emailRateLimiter, (request) => {
+          // Use email from body as identifier
+          const body = request.body as { email: string };
+          return body.email;
+        }),
       },
       async (req, reply) => {
         const { id } = req.params;
