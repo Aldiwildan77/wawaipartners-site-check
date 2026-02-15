@@ -1,27 +1,66 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
+interface ContentIssue {
+  type: 'spelling' | 'grammar' | 'placeholder' | 'quality';
+  severity: 'low' | 'medium' | 'high';
+  message: string;
+  context?: string;
+}
+
+interface ContentCheckReport {
+  url: string;
+  issues: ContentIssue[];
+  totalIssues: number;
+  hasPlaceholder: boolean;
+  summary: string;
+}
+
+interface UIAdviceItem {
+  device: 'desktop' | 'mobile' | 'tablet' | 'general';
+  category: 'layout' | 'navigation' | 'typography' | 'accessibility' | 'performance' | 'responsive' | 'ux';
+  severity: 'low' | 'medium' | 'high';
+  issue: string;
+  recommendation: string;
+}
+
+interface UIAdviceReport {
+  url: string;
+  advice: UIAdviceItem[];
+  totalAdvice: number;
+  desktopIssues: number;
+  mobileIssues: number;
+  tabletIssues: number;
+  summary: string;
+}
+
+interface LinkReport {
+  total: number;
+  ok: number;
+  broken: Array<{ url: string; httpCode: number; httpCodeText?: string; foundOn?: string }>;
+  serverError: Array<{ url: string; httpCode: number; httpCodeText?: string; foundOn?: string }>;
+  blocked: Array<{ url: string; httpCode: number; httpCodeText?: string; foundOn?: string }>;
+  failed: Array<{ url: string; httpCode: number; httpCodeText?: string; foundOn?: string }>;
+}
+
+interface CrawledPage {
+  url: string;
+  html: string;
+  links: string[];
+}
+
 interface CrawlResult {
-  totalPages: number;
-  pages: Array<{
-    url: string;
-    status: number;
-    title?: string;
-  }>;
-  brokenLinks?: Array<{
-    url: string;
-    status: number;
-    foundOn: string[];
-  }>;
-  contentIssues?: Array<{
-    type: string;
-    description: string;
-    location: string;
-  }>;
-  uiAdvice?: {
-    homepage?: string;
-    general?: string;
-  };
+  pages: CrawledPage[];
+  visited: number;
+  pageCount: number;
+  pageUrls: string[];
+  subdomainPageCount: number;
+  subdomainPageUrls: string[];
+  emails: string[];
+  sitemapUrlsFound?: number;
+  contentReport: ContentCheckReport | null;
+  uiAdviceReport: UIAdviceReport | null;
+  linkReport: LinkReport;
 }
 
 interface SubmissionDetail {
@@ -204,153 +243,284 @@ export function SubmissionDetailPage() {
       {/* Results */}
       {submission.result && (
         <div className='space-y-6'>
-          {/* Page Counter */}
-          <div className='bg-surface rounded-lg border border-border p-6'>
-            <h2 className='text-xl font-bold text-text-primary mb-4'>
-              Pages Found: {submission.result.totalPages}
-            </h2>
-            <div className='max-h-96 overflow-y-auto'>
-              <table className='w-full'>
-                <thead className='sticky top-0 bg-background border-b border-border'>
-                  <tr>
-                    <th className='px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase'>
-                      URL
-                    </th>
-                    <th className='px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase'>
-                      Status
-                    </th>
-                    <th className='px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase'>
-                      Title
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className='divide-y divide-border'>
-                  {submission.result.pages.map((page, idx) => (
-                    <tr key={idx} className='hover:bg-background'>
-                      <td className='px-4 py-3 text-sm text-text-primary truncate max-w-md'>
-                        <a
-                          href={page.url}
-                          target='_blank'
-                          rel='noopener noreferrer'
-                          className='text-primary hover:underline'
-                        >
-                          {page.url}
-                        </a>
-                      </td>
-                      <td className='px-4 py-3 text-sm'>
-                        <span
-                          className={`px-2 py-1 rounded text-xs font-medium ${
-                            page.status === 200
-                              ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                              : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                          }`}
-                        >
-                          {page.status}
-                        </span>
-                      </td>
-                      <td className='px-4 py-3 text-sm text-text-secondary truncate max-w-xs'>
-                        {page.title || 'N/A'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          {/* Overview Stats */}
+          <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
+            <div className='bg-surface rounded-lg border border-border p-4'>
+              <p className='text-sm text-text-secondary mb-1'>Pages Found</p>
+              <p className='text-2xl font-bold text-text-primary'>
+                {submission.result.pageCount || 0}
+              </p>
+              <p className='text-xs text-text-secondary mt-1'>
+                {submission.result.visited || 0} visited
+              </p>
+            </div>
+            <div className='bg-surface rounded-lg border border-border p-4'>
+              <p className='text-sm text-text-secondary mb-1'>Links Checked</p>
+              <p className='text-2xl font-bold text-text-primary'>
+                {submission.result.linkReport?.total || 0}
+              </p>
+              <p className='text-xs text-text-secondary mt-1'>
+                {submission.result.linkReport?.ok || 0} OK
+              </p>
+            </div>
+            <div className='bg-surface rounded-lg border border-border p-4'>
+              <p className='text-sm text-text-secondary mb-1'>Emails Found</p>
+              <p className='text-2xl font-bold text-text-primary'>
+                {submission.result.emails?.length || 0}
+              </p>
             </div>
           </div>
 
-          {/* Broken Links */}
-          {submission.result.brokenLinks &&
-            submission.result.brokenLinks.length > 0 && (
-              <div className='bg-surface rounded-lg border border-border p-6'>
-                <h2 className='text-xl font-bold text-text-primary mb-4'>
-                  Broken Links: {submission.result.brokenLinks.length}
-                </h2>
-                <div className='space-y-3'>
-                  {submission.result.brokenLinks.map((link, idx) => (
-                    <div
-                      key={idx}
-                      className='p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg'
+          {/* Page URLs */}
+          <div className='bg-surface rounded-lg border border-border p-6'>
+            <h2 className='text-xl font-bold text-text-primary mb-4'>
+              Discovered Pages
+            </h2>
+            {submission.result.pageUrls && submission.result.pageUrls.length > 0 ? (
+              <div className='max-h-96 overflow-y-auto space-y-2'>
+                {submission.result.pageUrls.map((url, idx) => (
+                  <div key={idx} className='p-3 bg-background rounded border border-border'>
+                    <a
+                      href={url}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-sm text-primary hover:underline break-all'
                     >
-                      <div className='flex items-start justify-between mb-2'>
-                        <a
-                          href={link.url}
-                          target='_blank'
-                          rel='noopener noreferrer'
-                          className='text-text-primary hover:underline font-medium'
-                        >
-                          {link.url}
-                        </a>
-                        <span className='px-2 py-1 bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 rounded text-xs font-medium ml-2'>
-                          {link.status}
-                        </span>
-                      </div>
-                      <p className='text-sm text-text-secondary'>
-                        Found on: {link.foundOn.slice(0, 3).join(', ')}
-                        {link.foundOn.length > 3 &&
-                          ` +${link.foundOn.length - 3} more`}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+                      {url}
+                    </a>
+                  </div>
+                ))}
               </div>
+            ) : (
+              <p className='text-sm text-text-secondary'>No pages found</p>
             )}
+          </div>
+
+          {/* Link Report */}
+          <div className='bg-surface rounded-lg border border-border p-6'>
+            <h2 className='text-xl font-bold text-text-primary mb-4'>
+              Link Check Report
+            </h2>
+            {submission.result.linkReport ? (
+              <div className='space-y-4'>
+                {/* Broken Links (4xx) */}
+                {submission.result.linkReport.broken && submission.result.linkReport.broken.length > 0 && (
+                  <div>
+                    <h3 className='font-semibold text-text-primary mb-2'>
+                      Broken Links (4xx): {submission.result.linkReport.broken.length}
+                    </h3>
+                    <div className='space-y-2'>
+                      {submission.result.linkReport.broken.map((link, idx) => (
+                        <div key={idx} className='p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded'>
+                          <div className='flex items-start justify-between gap-2'>
+                            <a
+                              href={link.url}
+                              target='_blank'
+                              rel='noopener noreferrer'
+                              className='text-sm text-text-primary hover:underline break-all flex-1'
+                            >
+                              {link.url}
+                            </a>
+                            <span className='px-2 py-1 bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 rounded text-xs font-medium whitespace-nowrap'>
+                              {link.httpCode} {link.httpCodeText}
+                            </span>
+                          </div>
+                          {link.foundOn && (
+                            <p className='text-xs text-text-secondary mt-1'>Found on: {link.foundOn}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Server Errors (5xx) */}
+                {submission.result.linkReport.serverError && submission.result.linkReport.serverError.length > 0 && (
+                  <div>
+                    <h3 className='font-semibold text-text-primary mb-2'>
+                      Server Errors (5xx): {submission.result.linkReport.serverError.length}
+                    </h3>
+                    <div className='space-y-2'>
+                      {submission.result.linkReport.serverError.map((link, idx) => (
+                        <div key={idx} className='p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded'>
+                          <div className='flex items-start justify-between gap-2'>
+                            <a
+                              href={link.url}
+                              target='_blank'
+                              rel='noopener noreferrer'
+                              className='text-sm text-text-primary hover:underline break-all flex-1'
+                            >
+                              {link.url}
+                            </a>
+                            <span className='px-2 py-1 bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 rounded text-xs font-medium whitespace-nowrap'>
+                              {link.httpCode} {link.httpCodeText}
+                            </span>
+                          </div>
+                          {link.foundOn && (
+                            <p className='text-xs text-text-secondary mt-1'>Found on: {link.foundOn}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Failed Links */}
+                {submission.result.linkReport.failed && submission.result.linkReport.failed.length > 0 && (
+                  <div>
+                    <h3 className='font-semibold text-text-primary mb-2'>
+                      Failed Links: {submission.result.linkReport.failed.length}
+                    </h3>
+                    <div className='space-y-2'>
+                      {submission.result.linkReport.failed.map((link, idx) => (
+                        <div key={idx} className='p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded'>
+                          <div className='flex items-start justify-between gap-2'>
+                            <span className='text-sm text-text-primary break-all flex-1'>{link.url}</span>
+                            <span className='px-2 py-1 bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 rounded text-xs font-medium whitespace-nowrap'>
+                              {link.httpCode} {link.httpCodeText}
+                            </span>
+                          </div>
+                          {link.foundOn && (
+                            <p className='text-xs text-text-secondary mt-1'>Found on: {link.foundOn}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Summary if no issues */}
+                {(!submission.result.linkReport.broken || submission.result.linkReport.broken.length === 0) &&
+                 (!submission.result.linkReport.serverError || submission.result.linkReport.serverError.length === 0) &&
+                 (!submission.result.linkReport.failed || submission.result.linkReport.failed.length === 0) && (
+                  <p className='text-sm text-green-600 dark:text-green-400'>
+                    All links are working! {submission.result.linkReport.ok} links checked successfully.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className='text-sm text-text-secondary'>No link report available</p>
+            )}
+          </div>
 
           {/* Content Issues */}
-          {submission.result.contentIssues &&
-            submission.result.contentIssues.length > 0 && (
-              <div className='bg-surface rounded-lg border border-border p-6'>
-                <h2 className='text-xl font-bold text-text-primary mb-4'>
-                  Content Issues: {submission.result.contentIssues.length}
-                </h2>
-                <div className='space-y-3'>
-                  {submission.result.contentIssues.map((issue, idx) => (
-                    <div
-                      key={idx}
-                      className='p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg'
-                    >
-                      <p className='text-sm font-medium text-text-primary mb-1'>
-                        {issue.type}
-                      </p>
-                      <p className='text-sm text-text-secondary mb-2'>
-                        {issue.description}
-                      </p>
-                      <p className='text-xs text-text-secondary'>
-                        Location: {issue.location}
-                      </p>
-                    </div>
-                  ))}
+          <div className='bg-surface rounded-lg border border-border p-6'>
+            <h2 className='text-xl font-bold text-text-primary mb-4'>
+              Content Check Report
+            </h2>
+            {submission.result.contentReport ? (
+              <div className='space-y-4'>
+                <div className='p-3 bg-background rounded border border-border'>
+                  <p className='text-sm text-text-secondary mb-1'>Summary</p>
+                  <p className='text-sm text-text-primary'>{submission.result.contentReport.summary}</p>
+                  <div className='mt-2 flex items-center gap-4'>
+                    <span className='text-xs text-text-secondary'>
+                      Total Issues: {submission.result.contentReport.totalIssues}
+                    </span>
+                    {submission.result.contentReport.hasPlaceholder && (
+                      <span className='text-xs px-2 py-1 bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 rounded'>
+                        Has Placeholder Content
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
 
-          {/* UI Advice */}
-          {submission.result.uiAdvice && (
-            <div className='bg-surface rounded-lg border border-border p-6'>
-              <h2 className='text-xl font-bold text-text-primary mb-4'>
-                UI/UX Advice
-              </h2>
-              {submission.result.uiAdvice.homepage && (
-                <div className='mb-4'>
-                  <h3 className='font-semibold text-text-primary mb-2'>
-                    Homepage
-                  </h3>
-                  <p className='text-sm text-text-secondary whitespace-pre-wrap'>
-                    {submission.result.uiAdvice.homepage}
-                  </p>
+                {submission.result.contentReport.issues && submission.result.contentReport.issues.length > 0 ? (
+                  <div className='space-y-2'>
+                    {submission.result.contentReport.issues.map((issue, idx) => (
+                      <div
+                        key={idx}
+                        className='p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded'
+                      >
+                        <div className='flex items-start justify-between gap-2 mb-1'>
+                          <span className='text-sm font-medium text-text-primary capitalize'>{issue.type}</span>
+                          <span className={`px-2 py-1 rounded text-xs font-medium ${
+                            issue.severity === 'high' ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' :
+                            issue.severity === 'medium' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' :
+                            'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+                          }`}>
+                            {issue.severity}
+                          </span>
+                        </div>
+                        <p className='text-sm text-text-secondary'>{issue.message}</p>
+                        {issue.context && (
+                          <p className='text-xs text-text-secondary mt-1 italic'>"{issue.context}"</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className='text-sm text-green-600 dark:text-green-400'>No content issues found!</p>
+                )}
+              </div>
+            ) : (
+              <p className='text-sm text-text-secondary'>No content report available</p>
+            )}
+          </div>
+
+          {/* UI/UX Advice */}
+          <div className='bg-surface rounded-lg border border-border p-6'>
+            <h2 className='text-xl font-bold text-text-primary mb-4'>
+              UI/UX Advice Report
+            </h2>
+            {submission.result.uiAdviceReport ? (
+              <div className='space-y-4'>
+                <div className='p-3 bg-background rounded border border-border'>
+                  <p className='text-sm text-text-secondary mb-1'>Summary</p>
+                  <p className='text-sm text-text-primary'>{submission.result.uiAdviceReport.summary}</p>
+                  <div className='mt-2 flex items-center gap-3 flex-wrap'>
+                    <span className='text-xs text-text-secondary'>
+                      Total Advice: {submission.result.uiAdviceReport.totalAdvice}
+                    </span>
+                    <span className='text-xs text-text-secondary'>
+                      Desktop: {submission.result.uiAdviceReport.desktopIssues}
+                    </span>
+                    <span className='text-xs text-text-secondary'>
+                      Mobile: {submission.result.uiAdviceReport.mobileIssues}
+                    </span>
+                    <span className='text-xs text-text-secondary'>
+                      Tablet: {submission.result.uiAdviceReport.tabletIssues}
+                    </span>
+                  </div>
                 </div>
-              )}
-              {submission.result.uiAdvice.general && (
-                <div>
-                  <h3 className='font-semibold text-text-primary mb-2'>
-                    General
-                  </h3>
-                  <p className='text-sm text-text-secondary whitespace-pre-wrap'>
-                    {submission.result.uiAdvice.general}
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
+
+                {submission.result.uiAdviceReport.advice && submission.result.uiAdviceReport.advice.length > 0 ? (
+                  <div className='space-y-2'>
+                    {submission.result.uiAdviceReport.advice.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className='p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded'
+                      >
+                        <div className='flex items-start justify-between gap-2 mb-2'>
+                          <div className='flex items-center gap-2'>
+                            <span className='px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded text-xs font-medium capitalize'>
+                              {item.device}
+                            </span>
+                            <span className='px-2 py-1 bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200 rounded text-xs font-medium capitalize'>
+                              {item.category}
+                            </span>
+                          </div>
+                          <span className={`px-2 py-1 rounded text-xs font-medium ${
+                            item.severity === 'high' ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' :
+                            item.severity === 'medium' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' :
+                            'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                          }`}>
+                            {item.severity}
+                          </span>
+                        </div>
+                        <p className='text-sm font-medium text-text-primary mb-1'>{item.issue}</p>
+                        <p className='text-sm text-text-secondary'>{item.recommendation}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className='text-sm text-green-600 dark:text-green-400'>No UI/UX issues found!</p>
+                )}
+              </div>
+            ) : (
+              <p className='text-sm text-text-secondary'>No UI/UX advice available</p>
+            )}
+          </div>
         </div>
       )}
 
