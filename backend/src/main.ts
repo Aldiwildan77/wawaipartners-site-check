@@ -1,7 +1,10 @@
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 
+import console from "console";
 import { jsonSchemaTransform } from "fastify-type-provider-zod";
+import { Kysely, MysqlDialect } from "kysely";
+import { createPool } from "mysql2";
 import { app } from "./app.js";
 import { env } from "./config/index.js";
 import { AdminService } from "./core/modules/admin.js";
@@ -9,7 +12,7 @@ import { ScanService } from "./core/modules/scan.js";
 import { AdminHandler } from "./handlers/admin.js";
 import { ScanHandler } from "./handlers/scan.js";
 import { workerManager } from "./infrastructure/bullmq/index.js";
-import { db } from "./infrastructure/database/database.js";
+import { Database } from "./infrastructure/database/index.js";
 import { Mailer } from "./infrastructure/mailer/mailer.js";
 import { pdfGenerator } from "./infrastructure/pdf/index.js";
 import { RateLimiter } from "./infrastructure/rate-limiter/rate-limiter.js";
@@ -48,6 +51,23 @@ async function start() {
     });
   }
 
+  // Third party service clients
+  const dialect = new MysqlDialect({
+    pool: createPool({
+      database: env.DATABASE_NAME,
+      host: env.DATABASE_HOST,
+      user: env.DATABASE_USER,
+      password: env.DATABASE_PASSWORD,
+      port: env.DATABASE_PORT,
+      connectionLimit: env.DATABASE_CONNECTION_LIMIT,
+      debug: env.DATABASE_DEBUG,
+    }),
+  });
+
+  const db = new Kysely<Database>({
+    dialect,
+  });
+
   const redis = new RedisClient({
     host: env.REDIS_HOST || "localhost",
     port: parseInt(env.REDIS_PORT || "6379", 10),
@@ -58,22 +78,6 @@ async function start() {
     enableReadyCheck: false,
   });
 
-  const scanRateLimiter = new RateLimiter(redis, {
-    windowSeconds: 60, // 1 minute window
-    maxRequests: 5, // 5 requests per minute
-    keyPrefix: "rate-limit:scan:",
-  });
-
-  const emailRateLimiter = new RateLimiter(redis, {
-    windowSeconds: 60, // 1 minute window
-    maxRequests: 10, // 10 requests per minute
-    keyPrefix: "rate-limit:email:",
-  });
-
-  // Initialize dependencies
-  const scanRepository = new ScanRepository(db);
-
-  // Initialize mailer
   const mailer = new Mailer(
     env.SMTP_USER && env.SMTP_PASSWORD
       ? {
@@ -89,12 +93,25 @@ async function start() {
 
   // Initialize PDF generator (if enabled)
   if (env.ENABLE_PDF_GENERATION) {
-    console.log("[Main] Initializing PDF generator...");
     await pdfGenerator.initialize();
     console.log("[Main] PDF generator initialized");
-  } else {
-    console.log("[Main] PDF generation disabled (ENABLE_PDF_GENERATION=false)");
   }
+
+  // Initialize rate limiters
+  const scanRateLimiter = new RateLimiter(redis, {
+    windowSeconds: 60, // 1 minute window
+    maxRequests: 5, // 5 requests per minute
+    keyPrefix: "rate-limit:scan:",
+  });
+
+  const emailRateLimiter = new RateLimiter(redis, {
+    windowSeconds: 60, // 1 minute window
+    maxRequests: 10, // 10 requests per minute
+    keyPrefix: "rate-limit:email:",
+  });
+
+  // Initialize repositories
+  const scanRepository = new ScanRepository(db);
 
   // Initialize workers
   console.log("[Main] Initializing workers...");
