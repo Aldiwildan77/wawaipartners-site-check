@@ -1,3 +1,5 @@
+import { isValidEmail } from '../../utils/validation';
+
 interface PreScanEmailDialogProps {
   email: string;
   onEmailChange: (email: string) => void;
@@ -7,11 +9,6 @@ interface PreScanEmailDialogProps {
   error?: string | null;
   submitting?: boolean;
 }
-
-const isValidEmail = (email: string): boolean => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-};
 
 export function PreScanEmailDialog({
   email,

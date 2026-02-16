@@ -4,9 +4,9 @@ import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { ResultsView } from '../components/results';
 import {
+  ConfirmationDialog,
   EmailDialog,
   ErrorState,
-  PreScanEmailDialog,
   ScanForm,
   ScanningState,
 } from '../components/scan';
@@ -20,10 +20,11 @@ import {
   type CrawlResult,
   type StatusResponse,
 } from '../lib/api';
+import { isValidEmail } from '../utils/validation';
 
 type AppState =
   | 'idle'
-  | 'pre-scan-email'
+  | 'confirmation'
   | 'scanning'
   | 'email-gate'
   | 'complete'
@@ -123,7 +124,7 @@ export function HomePage() {
   };
 
   const handleStartScan = async () => {
-    if (!url || selectedChecks.length === 0) return;
+    if (!url || !email || selectedChecks.length === 0) return;
 
     let processedUrl = url.trim();
     const protocolMatch = processedUrl.match(/^(\w+):\/\//i);
@@ -143,17 +144,12 @@ export function HomePage() {
 
     setUrl(processedUrl);
 
-    // Show pre-scan email dialog instead of starting scan immediately
-    setState('pre-scan-email');
+    // Show confirmation dialog before starting scan
+    setState('confirmation');
     setEmailError(null);
   };
 
-  const isValidEmail = (email: string): boolean => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-  };
-
-  const handleEmailSubmitAndStartScan = async () => {
+  const handleConfirmAndStartScan = async () => {
     if (!email || !url) return;
 
     // Validate email format
@@ -251,6 +247,8 @@ export function HomePage() {
           <ScanForm
             url={url}
             onUrlChange={setUrl}
+            email={email}
+            onEmailChange={setEmail}
             selectedChecks={selectedChecks}
             onCheckToggle={handleCheckToggle}
             onSubmit={handleStartScan}
@@ -260,14 +258,14 @@ export function HomePage() {
           />
         )}
 
-        {state === 'pre-scan-email' && (
-          <PreScanEmailDialog
-            email={email}
-            onEmailChange={setEmail}
-            onSubmit={handleEmailSubmitAndStartScan}
-            onCancel={() => setState('idle')}
+        {state === 'confirmation' && (
+          <ConfirmationDialog
             url={url}
-            error={emailError}
+            email={email}
+            selectedChecks={selectedChecks}
+            availableChecks={AVAILABLE_CHECKS}
+            onConfirm={handleConfirmAndStartScan}
+            onCancel={() => setState('idle')}
             submitting={emailSubmitting}
           />
         )}

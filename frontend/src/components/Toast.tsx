@@ -176,7 +176,7 @@ export function Toast({
 
   return (
     <div
-      className={`fixed bottom-6 right-6 z-50 transition-all duration-400 ${
+      className={`fixed bottom-6 left-4 right-4 md:left-auto md:right-6 mx-auto md:mx-0 z-50 transition-all duration-400 ${
         isVisible
           ? 'opacity-100 translate-y-0 scale-100'
           : 'opacity-0 translate-y-8 scale-95'

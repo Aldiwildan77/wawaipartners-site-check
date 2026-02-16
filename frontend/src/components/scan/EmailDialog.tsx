@@ -1,4 +1,5 @@
 import type { CrawlResult } from '../../lib/api';
+import { isValidEmail } from '../../utils/validation';
 
 interface EmailDialogProps {
   email: string;
@@ -9,11 +10,6 @@ interface EmailDialogProps {
   error?: string | null;
   submitting?: boolean;
 }
-
-const isValidEmail = (email: string): boolean => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-};
 
 export function EmailDialog({ email, onEmailChange, onSubmit, result, url, error, submitting }: EmailDialogProps) {
   const isEmailValid = email.length > 0 && isValidEmail(email);
