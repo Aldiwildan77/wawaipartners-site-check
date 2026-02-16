@@ -13,6 +13,7 @@ export async function checkLinkStatus(url, timeoutMs) {
             [constants.HTTP_STATUS_OK]: "ok",
             [constants.HTTP_STATUS_NOT_FOUND]: "broken",
             [constants.HTTP_STATUS_FORBIDDEN]: "blocked",
+            [constants.HTTP_STATUS_TOO_MANY_REQUESTS]: "ok", // Rate limit means site is reachable
             [constants.HTTP_STATUS_INTERNAL_SERVER_ERROR]: "server_error",
             999: "blocked",
         };
@@ -46,7 +47,8 @@ export async function checkLinks(links, timeoutMs) {
     };
     for (const r of results) {
         const { url, status, foundOn } = r;
-        if (status >= 200 && status < 400) {
+        // 2xx/3xx are OK, and 429 (rate limit) means site is reachable
+        if ((status >= 200 && status < 400) || status === 429) {
             report.ok++;
             continue;
         }
