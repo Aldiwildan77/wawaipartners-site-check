@@ -1,4 +1,6 @@
 import { fetchHtml } from "./fetcher.js";
+import * as cheerio from "cheerio";
+import { gunzipSync } from "zlib";
 
 export interface RobotsData {
   sitemaps: string[];
@@ -50,60 +52,157 @@ export async function fetchRobotsTxt(baseUrl: string, timeoutMs: number): Promis
   return result;
 }
 
+/**
+ * Fetches and parses XML content from a sitemap URL
+ * Handles both compressed (.xml.gz) and uncompressed (.xml) sitemaps
+ */
+async function fetchSitemapXml(sitemapUrl: string, timeoutMs: number): Promise<string> {
+  try {
+    // Fetch as raw buffer to handle both text and gzip
+    const response = await fetch(sitemapUrl, {
+      signal: AbortSignal.timeout(timeoutMs),
+      headers: {
+        "User-Agent": "SiteCheck-Bot/1.0",
+        Accept: "application/xml, text/xml, application/x-gzip, */*",
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const contentType = response.headers.get("content-type") || "";
+    const buffer = await response.arrayBuffer();
+
+    // Check if content is gzipped (by URL extension or content-type)
+    const isGzipped =
+      sitemapUrl.endsWith(".gz") ||
+      contentType.includes("gzip") ||
+      contentType.includes("x-gzip") ||
+      contentType.includes("application/octet-stream");
+
+    if (isGzipped) {
+      try {
+        const decompressed = gunzipSync(Buffer.from(buffer));
+        return decompressed.toString("utf-8");
+      } catch (gzipErr) {
+        // If gunzip fails, try to parse as plain text
+        console.warn(`[sitemap] Failed to decompress ${sitemapUrl}, trying as plain text`);
+        return Buffer.from(buffer).toString("utf-8");
+      }
+    }
+
+    return Buffer.from(buffer).toString("utf-8");
+  } catch (err) {
+    throw new Error(`Failed to fetch sitemap: ${(err as Error).message}`);
+  }
+}
+
+/**
+ * Parses sitemap XML content and extracts URLs
+ * Handles both sitemap index files and regular sitemap files
+ */
+function parseSitemapXml(xmlContent: string): { urls: string[]; childSitemaps: string[] } {
+  const urls: string[] = [];
+  const childSitemaps: string[] = [];
+
+  try {
+    // Load XML content with cheerio (works for both HTML and XML)
+    const $ = cheerio.load(xmlContent, { xmlMode: true });
+
+    // Check if this is a sitemap index (contains <sitemapindex> or <sitemap> elements)
+    const sitemapElements = $("sitemapindex > sitemap, sitemap");
+
+    if (sitemapElements.length > 0) {
+      // This is a sitemap index - extract child sitemap locations
+      sitemapElements.each((_, element) => {
+        const loc = $(element).find("loc").first().text().trim();
+        if (loc) {
+          childSitemaps.push(loc);
+        }
+      });
+    } else {
+      // Regular sitemap - extract URL locations
+      // Handle both <url> elements and direct <loc> elements
+      const urlElements = $("urlset > url, url");
+
+      if (urlElements.length > 0) {
+        urlElements.each((_, element) => {
+          const loc = $(element).find("loc").first().text().trim();
+          if (loc) {
+            urls.push(loc);
+          }
+        });
+      } else {
+        // Fallback: extract all <loc> tags if no <url> wrapper
+        $("loc").each((_, element) => {
+          const loc = $(element).text().trim();
+          if (loc) {
+            urls.push(loc);
+          }
+        });
+      }
+    }
+  } catch (err) {
+    console.warn(`[sitemap] XML parsing error: ${(err as Error).message}`);
+  }
+
+  return { urls, childSitemaps };
+}
+
+/**
+ * Recursively fetches and parses sitemaps (including sitemap indexes)
+ * Supports:
+ * - sitemap.xml (regular sitemap)
+ * - sitemap_index.xml (sitemap index)
+ * - Compressed sitemaps (.xml.gz)
+ * - Nested sitemap indexes
+ */
 export async function fetchSitemap(
   sitemapUrl: string,
   timeoutMs: number,
   depth = 0,
 ): Promise<string[]> {
-  const urls: string[] = [];
+  const allUrls: string[] = [];
 
   // Prevent infinite recursion with sitemap indexes
   if (depth > 5) {
-    console.warn(`[sitemap] Max depth reached for ${sitemapUrl}`);
-    return urls;
+    console.warn(`[sitemap] Max depth (5) reached for ${sitemapUrl}`);
+    return allUrls;
   }
 
   try {
-    const content = await fetchHtml(sitemapUrl, timeoutMs);
+    console.log(`[sitemap] Fetching ${sitemapUrl} (depth: ${depth})`);
 
-    // Check if this is a sitemap index (contains <sitemap> tags)
-    const sitemapIndexRegex = /<sitemap>\s*<loc>([^<]+)<\/loc>/gi;
-    let sitemapMatch;
-    const childSitemaps: string[] = [];
+    // Fetch and decompress sitemap XML
+    const xmlContent = await fetchSitemapXml(sitemapUrl, timeoutMs);
 
-    while ((sitemapMatch = sitemapIndexRegex.exec(content)) !== null) {
-      const childSitemapUrl = sitemapMatch[1].trim();
-      if (childSitemapUrl) {
-        childSitemaps.push(childSitemapUrl);
-      }
-    }
+    // Parse XML to extract URLs and child sitemaps
+    const { urls, childSitemaps } = parseSitemapXml(xmlContent);
 
     // If this is a sitemap index, recursively fetch child sitemaps
     if (childSitemaps.length > 0) {
       console.log(`[sitemap] Found sitemap index with ${childSitemaps.length} child sitemaps`);
+
       for (const childSitemapUrl of childSitemaps) {
         const childUrls = await fetchSitemap(childSitemapUrl, timeoutMs, depth + 1);
-        urls.push(...childUrls);
+        allUrls.push(...childUrls);
       }
-    } else {
-      // Regular sitemap - extract <loc> tags (URL entries)
-      const locRegex = /<loc>([^<]+)<\/loc>/gi;
-      let match;
+    }
 
-      while ((match = locRegex.exec(content)) !== null) {
-        const url = match[1].trim();
-        if (url) {
-          urls.push(url);
-        }
-      }
+    // Add URLs from current sitemap (if any)
+    if (urls.length > 0) {
+      console.log(`[sitemap] Found ${urls.length} URLs in ${sitemapUrl}`);
+      allUrls.push(...urls);
+    }
 
-      if (urls.length > 0) {
-        console.log(`[sitemap] Found ${urls.length} URLs in ${sitemapUrl}`);
-      }
+    // If we found neither URLs nor child sitemaps, log a warning
+    if (urls.length === 0 && childSitemaps.length === 0) {
+      console.warn(`[sitemap] No URLs or child sitemaps found in ${sitemapUrl}`);
     }
   } catch (err) {
     console.warn(`[sitemap] Could not fetch sitemap ${sitemapUrl}: ${(err as Error).message}`);
   }
 
-  return urls;
+  return allUrls;
 }

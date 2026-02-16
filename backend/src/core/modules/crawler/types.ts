@@ -53,6 +53,9 @@ export interface UIAdviceReport {
   summary: string;
 }
 
+/**
+ * Result of a website crawl operation
+ */
 export interface CrawlResult {
   pages: CrawledPage[];
   visited: number;
@@ -62,6 +65,7 @@ export interface CrawlResult {
   subdomainPageUrls: string[];
   emails: string[];
   sitemapUrlsFound?: number; // Number of URLs discovered from sitemap.xml
+  sitemapOnlyPages?: string[]; // URLs found in sitemap but not crawled
   contentReport: ContentCheckReport | null;
   uiAdviceReport: UIAdviceReport | null;
   linkReport: LinkReport;
