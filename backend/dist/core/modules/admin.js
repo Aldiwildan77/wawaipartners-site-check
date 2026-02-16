@@ -9,7 +9,7 @@ export class AdminService {
      * Get submissions with cursor-based pagination
      */
     async getSubmissions(limit, cursor) {
-        const cacheKey = `submissions:${limit}:${cursor || "start"}`;
+        const cacheKey = `submissions:${limit}`;
         const cachedResult = await this.cache?.get(cacheKey);
         if (cachedResult) {
             console.log("Cache hit for submissions");
@@ -52,7 +52,7 @@ export class AdminService {
      * Get unique emails with cursor-based pagination
      */
     async getUniqueEmails(limit, cursor) {
-        const cacheKey = `unique-emails:${limit}:${cursor || "start"}`;
+        const cacheKey = `unique-emails:${limit}`;
         const cachedResult = await this.cache?.get(cacheKey);
         if (cachedResult) {
             console.log("Cache hit for unique emails");
