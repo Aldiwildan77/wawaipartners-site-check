@@ -4,7 +4,6 @@ import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { ResultsView } from '../components/results';
 import {
-  ConfirmationDialog,
   EmailDialog,
   ErrorState,
   ScanForm,
@@ -24,7 +23,6 @@ import { isValidEmail } from '../utils/validation';
 
 type AppState =
   | 'idle'
-  | 'confirmation'
   | 'scanning'
   | 'email-gate'
   | 'complete'
@@ -144,14 +142,6 @@ export function HomePage() {
 
     setUrl(processedUrl);
 
-    // Show confirmation dialog before starting scan
-    setState('confirmation');
-    setEmailError(null);
-  };
-
-  const handleConfirmAndStartScan = async () => {
-    if (!email || !url) return;
-
     // Validate email format
     if (!isValidEmail(email)) {
       setEmailError('Please enter a valid email address');
@@ -164,7 +154,7 @@ export function HomePage() {
     try {
       // Start the scan with email
       const response = await startScan({
-        url,
+        url: processedUrl,
         checks: selectedChecks,
         email, // Include email in the initial request
       });
@@ -180,9 +170,8 @@ export function HomePage() {
       setEmail('');
     } catch (err) {
       setEmailSubmitting(false);
-      setEmailError(
-        err instanceof Error ? err.message : 'Failed to start scan',
-      );
+      setState('error');
+      setError(err instanceof Error ? err.message : 'Failed to start scan');
     }
   };
 
@@ -255,18 +244,6 @@ export function HomePage() {
             availableChecks={AVAILABLE_CHECKS}
             showChecksMenu={showChecksMenu}
             onToggleChecksMenu={() => setShowChecksMenu(!showChecksMenu)}
-          />
-        )}
-
-        {state === 'confirmation' && (
-          <ConfirmationDialog
-            url={url}
-            email={email}
-            selectedChecks={selectedChecks}
-            availableChecks={AVAILABLE_CHECKS}
-            onConfirm={handleConfirmAndStartScan}
-            onCancel={() => setState('idle')}
-            submitting={emailSubmitting}
           />
         )}
 
