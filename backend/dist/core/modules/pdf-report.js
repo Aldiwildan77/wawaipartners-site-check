@@ -170,6 +170,14 @@ function buildReportContent(url, scanId, completedAt, checks, result) {
       margin-bottom: 8px;
       font-size: 10pt;
     }
+    a {
+      color: #2563eb;
+      text-decoration: underline;
+    }
+    .url-link {
+      color: #2563eb;
+      word-break: break-all;
+    }
     .summary-box {
       background-color: #eff6ff;
       border: 1px solid #2563eb;
@@ -282,7 +290,6 @@ function buildChecksSections(result) {
           <p><strong>Broken Links (${linkReport.broken.length}):</strong></p>
           <ul>
             ${linkReport.broken
-                .slice(0, 15)
                 .map((link) => `
               <li>
                 <strong>${link.url}</strong> - ${link.httpCode} ${link.httpCodeText || ""}
@@ -290,7 +297,6 @@ function buildChecksSections(result) {
               </li>
             `)
                 .join("")}
-            ${linkReport.broken.length > 15 ? `<li><em>... and ${linkReport.broken.length - 15} more</em></li>` : ""}
           </ul>
         `
             : `<p class="success-msg">All links are working correctly!</p>`}
@@ -312,7 +318,6 @@ function buildChecksSections(result) {
           <p><strong>Issues (${contentReport.issues.length}):</strong></p>
           <ul>
             ${contentReport.issues
-                .slice(0, 15)
                 .map((issue) => `
               <li>
                 <span class="badge badge-${issue.severity === "high" ? "error" : issue.severity === "medium" ? "warning" : "info"}">${issue.severity}</span>
@@ -320,7 +325,6 @@ function buildChecksSections(result) {
               </li>
             `)
                 .join("")}
-            ${contentReport.issues.length > 15 ? `<li><em>... and ${contentReport.issues.length - 15} more</em></li>` : ""}
           </ul>
         `
             : `<p class="success-msg">No content issues found!</p>`}
@@ -342,7 +346,6 @@ function buildChecksSections(result) {
           <p><strong>Suggestions (${uiReport.advice.length}):</strong></p>
           <ul>
             ${uiReport.advice
-                .slice(0, 15)
                 .map((item) => `
               <li>
                 <span class="badge badge-${item.severity === "high" ? "error" : item.severity === "medium" ? "warning" : "info"}">${item.severity}</span>
@@ -351,7 +354,6 @@ function buildChecksSections(result) {
               </li>
             `)
                 .join("")}
-            ${uiReport.advice.length > 15 ? `<li><em>... and ${uiReport.advice.length - 15} more</em></li>` : ""}
           </ul>
         `
             : `<p class="success-msg">No UI issues detected!</p>`}
