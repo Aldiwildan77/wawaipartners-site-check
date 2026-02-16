@@ -101,8 +101,20 @@ https://sitecheck.wawaipartners.com
       <p>The analysis of the URL you submitted has been completed.<br>
       Please find the full result and summary attached in the PDF file.</p>
 
+      <p>You can also view your results online anytime by visiting the link below:</p>
+
       <div class="url-box">
-        <strong>Scanned URL:</strong> <a href="${url}" target="_blank">${url}</a>
+        <p style="margin: 0 0 12px 0;">
+          <strong>Scanned URL:</strong><br>
+          <a href="${url}" target="_blank">${url}</a>
+        </p>
+
+        <p style="margin: 0;">
+          <strong>Results URL:</strong><br>
+          <a href="https://sitecheck.wawaipartners.com/result/${data.serial}" target="_blank">
+            https://sitecheck.wawaipartners.com/result/${data.serial}
+          </a>
+        </p>
       </div>
 
       <p>If you have any questions or need further assistance, feel free to contact <a href="mailto:joncoss@wawaipartners.com">joncoss@wawaipartners.com</a></p>
