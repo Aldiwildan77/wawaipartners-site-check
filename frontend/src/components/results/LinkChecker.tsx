@@ -86,9 +86,14 @@ export function LinkChecker({ report }: LinkCheckerProps) {
                     className='bg-background px-3 py-2.5 rounded-lg border-l-4'
                     style={{ borderLeftColor: BORDER_COLORS[issue.type] }}
                   >
-                    <p className='text-sm text-text-primary font-mono break-all mb-1'>
+                    <a
+                      href={issue.url}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-sm text-primary hover:underline font-mono break-all mb-1 block'
+                    >
                       {issue.url}
-                    </p>
+                    </a>
                     <div className='flex items-center gap-2 text-xs'>
                       <span className={`font-semibold ${SEVERITY_COLORS[issue.type]}`}>
                         {issue.httpCodeText || `HTTP ${issue.httpCode}`}
