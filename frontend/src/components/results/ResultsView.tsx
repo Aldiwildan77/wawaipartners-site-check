@@ -280,7 +280,7 @@ export function ResultsView({
 
       <button
         onClick={onReset}
-        className='w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 md:py-3.5 px-4 md:px-6 rounded-xl transition-all duration-300 hover:scale-105 text-sm md:text-base shadow-lg hover:shadow-xl animate-slide-up [animation-delay:300ms]'
+        className='w-full h-10 px-5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-sm md:text-base transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-sm'
       >
         Start New Scan
       </button>

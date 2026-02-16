@@ -255,7 +255,7 @@ export function ScanForm({
               disabled={!isFormValid}
               className='w-full h-10 px-5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-sm md:text-base transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-sm'
             >
-              Check Now
+              Scan Now
             </button>
           </div>
         </div>
