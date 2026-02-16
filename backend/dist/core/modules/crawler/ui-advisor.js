@@ -81,6 +81,7 @@ Example:
       "category": "accessibility",
       "severity": "high",
       "issue": "Missing viewport meta tag",
+      "location": "<head>...</head>",
       "recommendation": "Add <meta name='viewport' content='width=device-width, initial-scale=1'> to ensure proper mobile rendering"
     },
     {
@@ -88,6 +89,7 @@ Example:
       "category": "accessibility",
       "severity": "medium",
       "issue": "Images missing alt attributes",
+      "location": "<img src='...' />",
       "recommendation": "Add descriptive alt text to all images for screen reader accessibility"
     }
   ]

@@ -11,6 +11,7 @@ export async function crawl(startUrl, options) {
     const pages = [];
     const allLinks = [];
     const allEmails = new Set();
+    const sitemapPages = new Set(); // Track pages discovered from sitemap
     // Determine which checks to run
     const checks = options.checks || ["page_counter", "link_checker", "content_checker", "ui_advice"];
     const shouldCheckLinks = checks.includes("link_checker");
@@ -45,16 +46,21 @@ export async function crawl(startUrl, options) {
         // Fetch and parse sitemaps
         for (const sitemapUrl of sitemapsToFetch) {
             const sitemapUrls = await fetchSitemap(sitemapUrl, options.timeoutMs);
-            sitemapUrlsFound += sitemapUrls.length;
             for (const url of sitemapUrls) {
                 const normalized = normalizeUrl(url);
                 const urlObj = new URL(normalized);
-                // Only add if same root domain and HTML
-                if (isSameRootDomain(base, urlObj) && isHtmlUrl(urlObj) && !visited.has(normalized)) {
-                    queue.push({ url: normalized, depth: 0 });
+                // Count and track all valid sitemap URLs (same domain + HTML)
+                if (isSameRootDomain(base, urlObj) && isHtmlUrl(urlObj)) {
+                    sitemapPages.add(normalized);
+                    sitemapUrlsFound++;
+                    // Add to crawl queue if not visited
+                    if (!visited.has(normalized)) {
+                        queue.push({ url: normalized, depth: 0 });
+                    }
                 }
             }
         }
+        console.log(`[crawler] Found ${sitemapUrlsFound} pages in sitemap(s)`);
     }
     catch (err) {
         console.warn(`[crawler] Error processing robots.txt: ${err.message}`);
@@ -115,15 +121,20 @@ export async function crawl(startUrl, options) {
     // Separate subdomain pages from main domain pages
     const subdomainPages = pages.filter((p) => isSubdomain(base, new URL(p.url)));
     const subdomainUrls = subdomainPages.map((p) => p.url);
+    // Combine crawled pages with sitemap-only pages for comprehensive page list
+    const allPageUrls = new Set([...pages.map((p) => p.url), ...sitemapPages]);
+    const sitemapOnlyPages = [...sitemapPages].filter((url) => !visited.has(url));
+    console.log(`[crawler] Total pages: ${allPageUrls.size} (crawled: ${pages.length}, sitemap-only: ${sitemapOnlyPages.length})`);
     return {
         pages,
         visited: visited.size,
-        pageCount: pages.length,
-        pageUrls: pages.map((p) => p.url),
+        pageCount: allPageUrls.size, // Total unique pages (crawled + sitemap)
+        pageUrls: [...allPageUrls].sort(), // All discovered page URLs
         subdomainPageCount: subdomainPages.length,
         subdomainPageUrls: subdomainUrls,
         emails: [...allEmails],
         sitemapUrlsFound: sitemapUrlsFound > 0 ? sitemapUrlsFound : undefined,
+        sitemapOnlyPages: sitemapOnlyPages.length > 0 ? sitemapOnlyPages : undefined,
         contentReport,
         uiAdviceReport,
         linkReport: checkLinkResult,
