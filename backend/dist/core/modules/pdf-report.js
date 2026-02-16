@@ -267,7 +267,7 @@ function buildChecksSections(result) {
             ? `
           <p><strong>All Pages (${totalPages}):</strong></p>
           <ul>
-            ${allPageUrls.map((url) => `<li>${url}</li>`).join("")}
+            ${allPageUrls.map((url) => `<li><a href="${url}" target="_blank">${url}</a></li>`).join("")}
           </ul>
         `
             : ""}
@@ -292,8 +292,8 @@ function buildChecksSections(result) {
             ${linkReport.broken
                 .map((link) => `
               <li>
-                <strong>${link.url}</strong> - ${link.httpCode} ${link.httpCodeText || ""}
-                ${link.foundOn ? `<br><em style="color: #6b7280; font-size: 9pt;">Found on: ${link.foundOn}</em>` : ""}
+                <strong><a href="${link.url}" target="_blank">${link.url}</a></strong> - ${link.httpCode} ${link.httpCodeText || ""}
+                ${link.foundOn ? `<br><em style="color: #6b7280; font-size: 9pt;">Found on: <a href="${link.foundOn}" target="_blank">${link.foundOn}</a></em>` : ""}
               </li>
             `)
                 .join("")}
