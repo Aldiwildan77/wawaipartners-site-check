@@ -40,6 +40,7 @@ export function ResultsView({
   const totalIssues =
     (result.linkReport?.broken?.length || 0) +
     (result.linkReport?.serverError?.length || 0) +
+    (result.linkReport?.blocked?.length || 0) +
     (result.linkReport?.failed?.length || 0) +
     (result.contentReport?.totalIssues || 0);
 
@@ -95,7 +96,7 @@ export function ResultsView({
             {totalIssues}
           </div>
           <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
-            Issues
+            Link Issues
           </div>
         </div>
         <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
