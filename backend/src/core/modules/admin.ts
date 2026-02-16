@@ -28,7 +28,7 @@ export class AdminService {
    * Get submissions with cursor-based pagination
    */
   async getSubmissions(limit: number, cursor?: string): Promise<PaginatedSubmissionsResponse> {
-    const cacheKey = `submissions:${limit}:${cursor || "start"}`;
+    const cacheKey = `submissions:${limit}`;
 
     const cachedResult = await this.cache?.get(cacheKey);
 
@@ -85,7 +85,7 @@ export class AdminService {
    * Get unique emails with cursor-based pagination
    */
   async getUniqueEmails(limit: number, cursor?: string): Promise<PaginatedEmailsResponse> {
-    const cacheKey = `unique-emails:${limit}:${cursor || "start"}`;
+    const cacheKey = `unique-emails:${limit}`;
 
     const cachedResult = await this.cache?.get(cacheKey);
 
