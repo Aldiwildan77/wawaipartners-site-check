@@ -87,7 +87,7 @@ export function ScanForm({
             Website Quality Check
           </span>
         </h1>
-        <p className='text-text-secondary text-sm md:text-lg max-w-2xl mx-auto px-2'>
+        <p className='text-text-secondary text-sm md:text-lg max-w-2xl mx-auto px-2 mb-7 md:mb-0'>
           Get a free, comprehensive quality report for your website. Find broken
           links, content issues, and UX improvements in minutes.
         </p>
