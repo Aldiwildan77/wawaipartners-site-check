@@ -5,7 +5,12 @@ interface PageCounterProps {
   subdomainPages: string[];
 }
 
-export function PageCounter({ pageCount, pages, subdomainPageCount, subdomainPages }: PageCounterProps) {
+export function PageCounter({
+  pageCount,
+  pages,
+  subdomainPageCount,
+  subdomainPages,
+}: PageCounterProps) {
   return (
     <div className='bg-surface rounded-xl border border-border p-4 md:p-6'>
       <div className='flex items-start gap-3 md:gap-4'>
@@ -26,7 +31,9 @@ export function PageCounter({ pageCount, pages, subdomainPageCount, subdomainPag
             </div>
             {subdomainPageCount > 0 && (
               <div className='bg-background px-4 py-3 rounded-lg'>
-                <div className='text-sm text-text-secondary'>Subdomain Pages</div>
+                <div className='text-sm text-text-secondary'>
+                  Subdomain Pages
+                </div>
                 <div className='text-2xl font-semibold text-text-primary'>
                   {subdomainPageCount}
                 </div>
@@ -41,11 +48,15 @@ export function PageCounter({ pageCount, pages, subdomainPageCount, subdomainPag
               </h4>
               <div className='space-y-1 max-h-80 overflow-y-auto'>
                 {pages.map((page, idx) => (
-                  <div
-                    key={idx}
-                    className='text-sm text-text-secondary bg-background px-3 py-2 rounded-lg break-all hover:text-text-primary transition-colors'
-                  >
-                    {page}
+                  <div key={idx} className='bg-background px-3 py-2 rounded-lg'>
+                    <a
+                      href={page}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-sm text-primary hover:underline break-all block'
+                    >
+                      {page}
+                    </a>
                   </div>
                 ))}
               </div>
@@ -59,11 +70,15 @@ export function PageCounter({ pageCount, pages, subdomainPageCount, subdomainPag
               </h4>
               <div className='space-y-1 max-h-60 overflow-y-auto'>
                 {subdomainPages.map((page, idx) => (
-                  <div
-                    key={idx}
-                    className='text-sm text-text-secondary bg-background px-3 py-2 rounded-lg break-all hover:text-text-primary transition-colors'
-                  >
-                    {page}
+                  <div key={idx} className='bg-background px-3 py-2 rounded-lg'>
+                    <a
+                      href={page}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-sm text-primary hover:underline break-all block cursor-pointer'
+                    >
+                      {page}
+                    </a>
                   </div>
                 ))}
               </div>
