@@ -221,7 +221,7 @@ function buildReportContent(url, scanId, completedAt, checks, result) {
     <div class="summary-box">
       <h3>Summary</h3>
       <p><strong>Pages Found:</strong> ${result.pageCount}</p>
-      <p><strong>Links Checked:</strong> ${result.linkReport?.total || 0} (${result.linkReport?.ok || 0} working, ${(result.linkReport?.broken.length || 0) + (result.linkReport?.serverError.length || 0) + (result.linkReport?.failed.length || 0)} broken)</p>
+      <p><strong>Links Checked:</strong> ${result.linkReport?.total || 0} (${result.linkReport?.ok || 0} working, ${(result.linkReport?.broken.length || 0) + (result.linkReport?.serverError.length || 0) + (result.linkReport?.blocked.length || 0) + (result.linkReport?.failed.length || 0)} broken)</p>
       <p><strong>Content Issues:</strong> ${result.contentReport?.totalIssues || 0}</p>
       <p><strong>UI Suggestions:</strong> ${result.uiAdviceReport?.totalAdvice || 0}</p>
     </div>
