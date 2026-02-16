@@ -274,22 +274,22 @@ function buildChecksSections(result: CrawlResult): string {
   const sections: string[] = [];
 
   // Page Counter
-  if (result.pages) {
-    const totalPages = result.pageCount || result.pages.length;
-    const samplePages = result.pages.slice(0, 15);
+  if (result.pageUrls || result.pages) {
+    const totalPages = result.pageCount || result.pages?.length || 0;
+    const allPageUrls = result.pageUrls || result.pages?.map((p) => p.url) || [];
 
     sections.push(`
       <div class="section">
         <h3>📊 Page Counter</h3>
         <p><strong>Total Pages:</strong> ${totalPages}</p>
         <p><strong>Subdomain Pages:</strong> ${result.subdomainPageCount || 0}</p>
+        ${result.sitemapUrlsFound ? `<p><strong>Found in Sitemap:</strong> ${result.sitemapUrlsFound}</p>` : ""}
         ${
           totalPages > 0
             ? `
-          <p><strong>Sample Pages (${Math.min(15, totalPages)} of ${totalPages}):</strong></p>
+          <p><strong>All Pages (${totalPages}):</strong></p>
           <ul>
-            ${samplePages.map((page) => `<li>${page.url}</li>`).join("")}
-            ${totalPages > 15 ? `<li><em>... and ${totalPages - 15} more pages</em></li>` : ""}
+            ${allPageUrls.map((url) => `<li>${url}</li>`).join("")}
           </ul>
         `
             : ""
@@ -306,7 +306,7 @@ function buildChecksSections(result: CrawlResult): string {
 
     sections.push(`
       <div class="section ${totalBroken > 0 ? "has-issues" : ""}">
-        <h3>🔗 Link Checker</h3>
+        <h3>Link Checker</h3>
         <p><strong>Total Links:</strong> ${linkReport.total}</p>
         <p><strong>Working:</strong> <span class="badge badge-success">${linkReport.ok}</span></p>
         <p><strong>Broken:</strong> <span class="badge ${totalBroken > 0 ? "badge-error" : "badge-success"}">${totalBroken}</span></p>
@@ -330,7 +330,7 @@ function buildChecksSections(result: CrawlResult): string {
             ${linkReport.broken.length > 15 ? `<li><em>... and ${linkReport.broken.length - 15} more</em></li>` : ""}
           </ul>
         `
-            : `<p class="success-msg">✅ All links are working correctly!</p>`
+            : `<p class="success-msg">All links are working correctly!</p>`
         }
       </div>
     `);
@@ -342,7 +342,7 @@ function buildChecksSections(result: CrawlResult): string {
 
     sections.push(`
       <div class="section ${contentReport.totalIssues > 0 ? "has-issues" : ""}">
-        <h3>📝 Content Checker</h3>
+        <h3>Content Checker</h3>
         <p><strong>Total Issues:</strong> <span class="badge ${contentReport.totalIssues > 0 ? "badge-warning" : "badge-success"}">${contentReport.totalIssues}</span></p>
         <p><strong>Has Placeholder:</strong> ${contentReport.hasPlaceholder ? "Yes" : "No"}</p>
         <p><strong>Summary:</strong> ${contentReport.summary}</p>
@@ -366,7 +366,7 @@ function buildChecksSections(result: CrawlResult): string {
             ${contentReport.issues.length > 15 ? `<li><em>... and ${contentReport.issues.length - 15} more</em></li>` : ""}
           </ul>
         `
-            : `<p class="success-msg">✅ No content issues found!</p>`
+            : `<p class="success-msg">No content issues found!</p>`
         }
       </div>
     `);
@@ -378,7 +378,7 @@ function buildChecksSections(result: CrawlResult): string {
 
     sections.push(`
       <div class="section">
-        <h3>💡 UI Advice</h3>
+        <h3>UI Advice</h3>
         <p><strong>Total Suggestions:</strong> ${uiReport.totalAdvice}</p>
         <p><strong>Desktop:</strong> ${uiReport.desktopIssues} • <strong>Mobile:</strong> ${uiReport.mobileIssues} • <strong>Tablet:</strong> ${uiReport.tabletIssues}</p>
         <p><strong>Summary:</strong> ${uiReport.summary}</p>
@@ -403,7 +403,7 @@ function buildChecksSections(result: CrawlResult): string {
             ${uiReport.advice.length > 15 ? `<li><em>... and ${uiReport.advice.length - 15} more</em></li>` : ""}
           </ul>
         `
-            : `<p class="success-msg">✅ No UI issues detected!</p>`
+            : `<p class="success-msg">No UI issues detected!</p>`
         }
       </div>
     `);
