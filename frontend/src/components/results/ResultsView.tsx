@@ -41,8 +41,7 @@ export function ResultsView({
     (result.linkReport?.broken?.length || 0) +
     (result.linkReport?.serverError?.length || 0) +
     (result.linkReport?.blocked?.length || 0) +
-    (result.linkReport?.failed?.length || 0) +
-    (result.contentReport?.totalIssues || 0);
+    (result.linkReport?.failed?.length || 0);
 
   const formattedDate = completedAt
     ? new Date(completedAt).toLocaleDateString('en-US', {
