@@ -11,35 +11,30 @@
  *   RUN_MODE=worker node dist/main.js   # Workers only
  *   node dist/main.js                   # Both (default: all)
  */
+import { logger } from "./infrastructure/logger/index.js";
 const mode = process.env.RUN_MODE || "all";
-console.log(`[Main] Starting in ${mode.toUpperCase()} mode...`);
+logger.info(`[Main] Starting in ${mode.toUpperCase()} mode...`);
 switch (mode) {
     case "api":
-        // Import and run API only
         import("./cmd/api.js").catch((err) => {
-            console.error("[Main] Error starting API:", err);
+            logger.error("[Main] Error starting API", err);
             process.exit(1);
         });
         break;
     case "worker":
-        // Import and run workers only
         import("./cmd/worker.js").catch((err) => {
-            console.error("[Main] Error starting workers:", err);
+            logger.error("[Main] Error starting workers", err);
             process.exit(1);
         });
         break;
     case "all":
     default:
-        // Run both API and workers (backward compatibility)
-        console.log("[Main] Running both API and workers in single process");
-        console.log("[Main] For production, consider running separately:");
-        console.log("[Main]   API:    pnpm start");
-        console.log("[Main]   Worker: pnpm start:worker");
-        // Start both
+        logger.info("[Main] Running both API and workers in single process");
+        logger.info("[Main] For production, consider running separately:");
+        logger.info("[Main]   API:    pnpm start:api  |  Worker: pnpm start:worker");
         Promise.all([import("./cmd/api.js"), import("./cmd/worker.js")]).catch((err) => {
-            console.error("[Main] Error starting processes:", err);
+            logger.error("[Main] Error starting processes", err);
             process.exit(1);
         });
         break;
 }
-export {};

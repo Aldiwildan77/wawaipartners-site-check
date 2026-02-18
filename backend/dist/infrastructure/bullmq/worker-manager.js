@@ -1,3 +1,4 @@
+import { logger } from "../logger/index.js";
 /**
  * Worker Manager
  * Manages all BullMQ workers in the application
@@ -12,10 +13,10 @@ class WorkerManager {
      */
     registerWorker(name, worker) {
         if (this.workers.has(name)) {
-            console.warn(`[WorkerManager] Worker "${name}" already registered, replacing...`);
+            logger.warn(`[WorkerManager] Worker already registered, replacing...`, { worker: name });
         }
         this.workers.set(name, worker);
-        console.log(`[WorkerManager] Worker "${name}" registered`);
+        logger.info(`[WorkerManager] Worker registered`, { worker: name });
     }
     /**
      * Get a worker by name
@@ -37,7 +38,7 @@ class WorkerManager {
         if (worker) {
             await worker.close();
             this.workers.delete(name);
-            console.log(`[WorkerManager] Worker "${name}" unregistered`);
+            logger.info(`[WorkerManager] Worker unregistered`, { worker: name });
         }
     }
     /**
@@ -70,7 +71,7 @@ class WorkerManager {
     async pauseAll() {
         const promises = Array.from(this.workers.values()).map((worker) => worker.pause());
         await Promise.all(promises);
-        console.log("[WorkerManager] All workers paused");
+        logger.info("[WorkerManager] All workers paused");
     }
     /**
      * Resume all workers
@@ -78,7 +79,7 @@ class WorkerManager {
     async resumeAll() {
         const promises = Array.from(this.workers.values()).map((worker) => worker.resume());
         await Promise.all(promises);
-        console.log("[WorkerManager] All workers resumed");
+        logger.info("[WorkerManager] All workers resumed");
     }
     /**
      * Close all workers
@@ -87,7 +88,7 @@ class WorkerManager {
         const promises = Array.from(this.workers.values()).map((worker) => worker.close());
         await Promise.all(promises);
         this.workers.clear();
-        console.log("[WorkerManager] All workers closed");
+        logger.info("[WorkerManager] All workers closed");
     }
     /**
      * Get all worker names

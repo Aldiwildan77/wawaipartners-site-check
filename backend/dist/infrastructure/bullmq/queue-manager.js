@@ -1,4 +1,5 @@
 import { Queue } from "bullmq";
+import { logger } from "../logger/index.js";
 import { defaultQueueOptions, redisConnection } from "./config.js";
 /**
  * Queue Manager
@@ -21,7 +22,7 @@ class QueueManager {
                 ...options,
             });
             this.queues.set(name, queue);
-            console.log(`[QueueManager] Queue "${name}" created`);
+            logger.info(`[QueueManager] Queue created`, { queue: name });
         }
         return queue;
     }
@@ -75,7 +76,7 @@ class QueueManager {
     async pauseQueue(queueName) {
         const queue = this.getQueue(queueName);
         await queue.pause();
-        console.log(`[QueueManager] Queue "${queueName}" paused`);
+        logger.info(`[QueueManager] Queue paused`, { queue: queueName });
     }
     /**
      * Resume a queue
@@ -83,7 +84,7 @@ class QueueManager {
     async resumeQueue(queueName) {
         const queue = this.getQueue(queueName);
         await queue.resume();
-        console.log(`[QueueManager] Queue "${queueName}" resumed`);
+        logger.info(`[QueueManager] Queue resumed`, { queue: queueName });
     }
     /**
      * Check if a queue is paused
@@ -98,7 +99,7 @@ class QueueManager {
     async drainQueue(queueName, delayed = false) {
         const queue = this.getQueue(queueName);
         await queue.drain(delayed);
-        console.log(`[QueueManager] Queue "${queueName}" drained`);
+        logger.info(`[QueueManager] Queue drained`, { queue: queueName });
     }
     /**
      * Clean old jobs from a queue
@@ -113,7 +114,7 @@ class QueueManager {
     async obliterateQueue(queueName) {
         const queue = this.getQueue(queueName);
         await queue.obliterate({ force: true });
-        console.log(`[QueueManager] Queue "${queueName}" obliterated`);
+        logger.info(`[QueueManager] Queue obliterated`, { queue: queueName });
     }
     /**
      * Close a specific queue
@@ -123,7 +124,7 @@ class QueueManager {
         if (queue) {
             await queue.close();
             this.queues.delete(queueName);
-            console.log(`[QueueManager] Queue "${queueName}" closed`);
+            logger.info(`[QueueManager] Queue closed`, { queue: queueName });
         }
     }
     /**
@@ -133,7 +134,7 @@ class QueueManager {
         const closePromises = Array.from(this.queues.values()).map((queue) => queue.close());
         await Promise.all(closePromises);
         this.queues.clear();
-        console.log("[QueueManager] All queues closed");
+        logger.info("[QueueManager] All queues closed");
     }
     /**
      * Get all queue names

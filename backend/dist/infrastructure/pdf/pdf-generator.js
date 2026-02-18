@@ -1,4 +1,5 @@
 import puppeteer from "puppeteer";
+import { logger } from "../logger/index.js";
 import { toPuppeteerOptions, } from "./types.js";
 /**
  * PDF Generator
@@ -63,7 +64,7 @@ export class PdfGenerator {
                         const fs = await import("fs");
                         if (fs.existsSync(chromePath)) {
                             launchOptions.executablePath = chromePath;
-                            console.log(`[PdfGenerator] Using system Chrome at: ${chromePath}`);
+                            logger.info("[PdfGenerator] Using system Chrome", { path: chromePath });
                             break;
                         }
                     }
@@ -77,10 +78,10 @@ export class PdfGenerator {
             }
             this.browser = await puppeteer.launch(launchOptions);
             this.isInitialized = true;
-            console.log("[PdfGenerator] Browser initialized successfully");
+            logger.info("[PdfGenerator] Browser initialized successfully");
         }
         catch (error) {
-            console.error("[PdfGenerator] Failed to initialize browser:", error);
+            logger.error("[PdfGenerator] Failed to initialize browser", error);
             throw error;
         }
     }
@@ -101,7 +102,7 @@ export class PdfGenerator {
                 ...input.options,
             };
             const buffer = await page.pdf(toPuppeteerOptions(options));
-            console.log("[PdfGenerator] PDF generated from HTML");
+            logger.info("[PdfGenerator] PDF generated from HTML");
             return {
                 buffer: Buffer.from(buffer),
                 size: buffer.length,
@@ -138,7 +139,7 @@ export class PdfGenerator {
                 ...input.options,
             };
             const buffer = await page.pdf(toPuppeteerOptions(options));
-            console.log(`[PdfGenerator] PDF generated from URL: ${input.url}`);
+            logger.info("[PdfGenerator] PDF generated from URL", { url: input.url });
             return {
                 buffer: Buffer.from(buffer),
                 size: buffer.length,
@@ -163,7 +164,7 @@ export class PdfGenerator {
                 ...options,
             };
             const buffer = await page.pdf(toPuppeteerOptions(pdfOptions));
-            console.log("[PdfGenerator] PDF generated with custom setup");
+            logger.info("[PdfGenerator] PDF generated with custom setup");
             return {
                 buffer: Buffer.from(buffer),
                 size: buffer.length,
@@ -181,7 +182,7 @@ export class PdfGenerator {
             await this.browser.close();
             this.browser = null;
             this.isInitialized = false;
-            console.log("[PdfGenerator] Browser closed");
+            logger.info("[PdfGenerator] Browser closed");
         }
     }
     /**

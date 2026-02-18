@@ -1,4 +1,5 @@
 import { Worker } from "bullmq";
+import { logger } from "../../logger/index.js";
 import { defaultWorkerOptions, redisConnection } from "../config.js";
 /**
  * Base Worker class
@@ -23,30 +24,30 @@ export class BaseWorker {
      */
     setupEventHandlers() {
         this.worker.on("completed", (job) => {
-            console.log(`[${this.workerName}] Job ${job.id} completed`);
+            logger.info(`[${this.workerName}] Job ${job.id} completed`);
             this.onCompleted(job);
         });
         this.worker.on("failed", (job, error) => {
-            console.error(`[${this.workerName}] Job ${job?.id} failed:`, error.message);
+            logger.error(`[${this.workerName}] Job ${job?.id} failed`, error);
             this.onFailed(job, error);
         });
         this.worker.on("active", (job) => {
-            console.log(`[${this.workerName}] Job ${job.id} started`);
+            logger.info(`[${this.workerName}] Job ${job.id} started`);
             this.onActive(job);
         });
         this.worker.on("stalled", (jobId) => {
-            console.warn(`[${this.workerName}] Job ${jobId} stalled`);
+            logger.warn(`[${this.workerName}] Job ${jobId} stalled`);
             this.onStalled(jobId);
         });
         this.worker.on("error", (error) => {
-            console.error(`[${this.workerName}] Worker error:`, error);
+            logger.error(`[${this.workerName}] Worker error`, error);
             this.onError(error);
         });
         this.worker.on("ready", () => {
-            console.log(`[${this.workerName}] Worker ready`);
+            logger.info(`[${this.workerName}] Worker ready`);
         });
         this.worker.on("closing", () => {
-            console.log(`[${this.workerName}] Worker closing`);
+            logger.info(`[${this.workerName}] Worker closing`);
         });
     }
     /**
@@ -84,21 +85,21 @@ export class BaseWorker {
      */
     async close() {
         await this.worker.close();
-        console.log(`[${this.workerName}] Worker closed`);
+        logger.info(`[${this.workerName}] Worker closed`);
     }
     /**
      * Pause the worker
      */
     async pause() {
         await this.worker.pause();
-        console.log(`[${this.workerName}] Worker paused`);
+        logger.info(`[${this.workerName}] Worker paused`);
     }
     /**
      * Resume the worker
      */
     async resume() {
         await this.worker.resume();
-        console.log(`[${this.workerName}] Worker resumed`);
+        logger.info(`[${this.workerName}] Worker resumed`);
     }
     /**
      * Get worker instance

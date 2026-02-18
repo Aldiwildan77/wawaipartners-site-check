@@ -1,6 +1,7 @@
 import * as cheerio from "cheerio";
 import { fetch } from "undici";
 import { env } from "../../../config/index.js";
+import { logger } from "../../../infrastructure/logger/index.js";
 /**
  * Extract visible text content from HTML
  */
@@ -98,7 +99,7 @@ Example:
             }),
         });
         if (!response.ok) {
-            console.error(`[content-checker] OpenRouter API error: ${response.status}`);
+            logger.error("[content-checker] OpenRouter API error", { status: response.status });
             return [];
         }
         const data = (await response.json());
@@ -115,7 +116,7 @@ Example:
         return result.issues || [];
     }
     catch (err) {
-        console.error(`[content-checker] Error calling OpenRouter:`, err);
+        logger.error("[content-checker] Error calling OpenRouter", err);
         return [];
     }
 }

@@ -1,4 +1,5 @@
 import { env } from "../../config/index.js";
+import { logger } from "../../infrastructure/logger/index.js";
 import { queueManager } from "../../infrastructure/bullmq/index.js";
 import { pdfGenerator } from "../../infrastructure/pdf/index.js";
 import { generateScanReportPdf } from "./pdf-report.js";
@@ -43,14 +44,14 @@ export class ScanService {
                     delay: 2000,
                 },
             });
-            console.log(`[ScanService] Crawl job queued for scan ${scanId}`);
+            logger.info("[ScanService] Crawl job queued", { scanId });
             return {
                 scanId,
                 status: "pending",
             };
         }
         catch (err) {
-            console.error("Failed to queue scan:", err);
+            logger.error("[ScanService] Failed to queue scan", err);
             // Update scan state to failed
             await this.repository.update(scanId, {
                 status: "failed",
@@ -101,7 +102,7 @@ export class ScanService {
         // Conditionally generate PDF report in module layer
         let pdfBuffer;
         if (env.ENABLE_PDF_GENERATION) {
-            console.log(`[ScanService] Generating PDF report for scan ${scanId}`);
+            logger.info("[ScanService] Generating PDF report", { scanId });
             pdfBuffer = await generateScanReportPdf(pdfGenerator, {
                 url: scanResult.url,
                 scanId,
@@ -109,10 +110,10 @@ export class ScanService {
                 checks,
                 result,
             });
-            console.log(`[ScanService] PDF generated (${pdfBuffer.length} bytes)`);
+            logger.info("[ScanService] PDF generated", { scanId, bytes: pdfBuffer.length });
         }
         else {
-            console.log(`[ScanService] PDF generation disabled, skipping PDF for scan ${scanId}`);
+            logger.info("[ScanService] PDF generation disabled, skipping", { scanId });
         }
         // Queue email job with optional PDF buffer
         const emailPayload = {
@@ -131,7 +132,7 @@ export class ScanService {
                 delay: 1000,
             },
         });
-        console.log(`[ScanService] Email job queued for scan ${scanId}`);
+        logger.info("[ScanService] Email job queued", { scanId });
     }
     async getJobStatus(scanId) {
         // Get scan from database
@@ -153,7 +154,7 @@ export class ScanService {
                 }
             }
             catch (err) {
-                console.error("Error getting job status:", err);
+                logger.error("[ScanService] Error getting job status", err);
             }
         }
         return {
@@ -179,12 +180,12 @@ export class ScanService {
             const job = jobs.find((j) => j.data.scanId === scanId);
             if (job && job.id) {
                 await queueManager.removeJob(this.crawlQueueName, job.id);
-                console.log(`[ScanService] Removed queued job for scan ${scanId}`);
+                logger.info("[ScanService] Removed queued job", { scanId });
             }
         }
         catch (err) {
-            console.error(`[ScanService] Error removing job for scan ${scanId}:`, err);
+            logger.error("[ScanService] Error removing job", { scanId, err });
         }
-        console.log(`[ScanService] Scan ${scanId} cancelled`);
+        logger.info("[ScanService] Scan cancelled", { scanId });
     }
 }

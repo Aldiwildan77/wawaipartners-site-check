@@ -1,6 +1,7 @@
-import { fetchHtml } from "./fetcher.js";
 import * as cheerio from "cheerio";
 import { gunzipSync } from "zlib";
+import { logger } from "../../../infrastructure/logger/index.js";
+import { fetchHtml } from "./fetcher.js";
 export async function fetchRobotsTxt(baseUrl, timeoutMs) {
     const url = new URL(baseUrl);
     const robotsUrl = `${url.origin}/robots.txt`;
@@ -37,7 +38,7 @@ export async function fetchRobotsTxt(baseUrl, timeoutMs) {
     }
     catch (err) {
         // robots.txt not found or error fetching - continue without it
-        console.warn(`[robots] Could not fetch robots.txt: ${err.message}`);
+        logger.warn("[robots] Could not fetch robots.txt", { err: err.message });
     }
     return result;
 }
@@ -72,7 +73,7 @@ async function fetchSitemapXml(sitemapUrl, timeoutMs) {
             }
             catch (gzipErr) {
                 // If gunzip fails, try to parse as plain text
-                console.warn(`[sitemap] Failed to decompress ${sitemapUrl}, trying as plain text`);
+                logger.warn("[sitemap] Failed to decompress, trying as plain text", { url: sitemapUrl });
                 return Buffer.from(buffer).toString("utf-8");
             }
         }
@@ -127,7 +128,7 @@ function parseSitemapXml(xmlContent) {
         }
     }
     catch (err) {
-        console.warn(`[sitemap] XML parsing error: ${err.message}`);
+        logger.warn("[sitemap] XML parsing error", { err: err.message });
     }
     return { urls, childSitemaps };
 }
@@ -143,18 +144,18 @@ export async function fetchSitemap(sitemapUrl, timeoutMs, depth = 0) {
     const allUrls = [];
     // Prevent infinite recursion with sitemap indexes
     if (depth > 5) {
-        console.warn(`[sitemap] Max depth (5) reached for ${sitemapUrl}`);
+        logger.warn("[sitemap] Max depth reached", { url: sitemapUrl });
         return allUrls;
     }
     try {
-        console.log(`[sitemap] Fetching ${sitemapUrl} (depth: ${depth})`);
+        logger.info("[sitemap] Fetching", { url: sitemapUrl, depth });
         // Fetch and decompress sitemap XML
         const xmlContent = await fetchSitemapXml(sitemapUrl, timeoutMs);
         // Parse XML to extract URLs and child sitemaps
         const { urls, childSitemaps } = parseSitemapXml(xmlContent);
         // If this is a sitemap index, recursively fetch child sitemaps
         if (childSitemaps.length > 0) {
-            console.log(`[sitemap] Found sitemap index with ${childSitemaps.length} child sitemaps`);
+            logger.info("[sitemap] Found sitemap index", { children: childSitemaps.length });
             for (const childSitemapUrl of childSitemaps) {
                 const childUrls = await fetchSitemap(childSitemapUrl, timeoutMs, depth + 1);
                 allUrls.push(...childUrls);
@@ -162,16 +163,16 @@ export async function fetchSitemap(sitemapUrl, timeoutMs, depth = 0) {
         }
         // Add URLs from current sitemap (if any)
         if (urls.length > 0) {
-            console.log(`[sitemap] Found ${urls.length} URLs in ${sitemapUrl}`);
+            logger.info("[sitemap] Found URLs", { count: urls.length, url: sitemapUrl });
             allUrls.push(...urls);
         }
         // If we found neither URLs nor child sitemaps, log a warning
         if (urls.length === 0 && childSitemaps.length === 0) {
-            console.warn(`[sitemap] No URLs or child sitemaps found in ${sitemapUrl}`);
+            logger.warn("[sitemap] No URLs or child sitemaps found", { url: sitemapUrl });
         }
     }
     catch (err) {
-        console.warn(`[sitemap] Could not fetch sitemap ${sitemapUrl}: ${err.message}`);
+        logger.warn("[sitemap] Could not fetch sitemap", { url: sitemapUrl, err: err.message });
     }
     return allUrls;
 }

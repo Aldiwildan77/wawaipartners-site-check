@@ -1,4 +1,5 @@
 import { fetch } from "undici";
+import { logger } from "../../../infrastructure/logger/index.js";
 export async function fetchHtml(url, timeoutMs) {
     const signal = AbortSignal.timeout(timeoutMs);
     try {
@@ -23,7 +24,7 @@ export async function fetchHtml(url, timeoutMs) {
         if (html.length === 0) {
             throw new Error("Received empty response body from server.");
         }
-        console.log("HTML successfully fetched", {
+        logger.info("[fetcher] HTML successfully fetched", {
             url: response.url,
             length: html.length,
         });

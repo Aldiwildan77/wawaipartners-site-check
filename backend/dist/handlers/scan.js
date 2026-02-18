@@ -2,6 +2,7 @@ import { z } from "zod";
 import { randomUUID } from "crypto";
 import { crawlResultSchema } from "../core/modules/crawler/schema.js";
 import { createRateLimitHook } from "../infrastructure/rate-limiter/fastify-hook.js";
+import { logger } from "../infrastructure/logger/index.js";
 class ScanHandler {
     scanService;
     app;
@@ -60,7 +61,7 @@ class ScanHandler {
                 return reply.status(201).send(result);
             }
             catch (err) {
-                console.error(err);
+                logger.error("[ScanHandler] Request error", err);
                 return reply.status(500).send({
                     message: "Error executing scan",
                 });
@@ -101,7 +102,7 @@ class ScanHandler {
                         message: "Scan not found",
                     });
                 }
-                console.error(err);
+                logger.error("[ScanHandler] Request error", err);
                 return reply.status(500).send({
                     message: "Error retrieving scan status",
                 });
@@ -157,7 +158,7 @@ class ScanHandler {
                 return reply.status(200).send(scanResult);
             }
             catch (err) {
-                console.error(err);
+                logger.error("[ScanHandler] Request error", err);
                 return reply.status(500).send({
                     message: "Error retrieving scan result",
                 });
@@ -226,7 +227,7 @@ class ScanHandler {
                         message: "Email already submitted for this scan",
                     });
                 }
-                console.error(err);
+                logger.error("[ScanHandler] Request error", err);
                 return reply.status(500).send({
                     message: "Error adding email to scan result",
                 });
@@ -276,7 +277,7 @@ class ScanHandler {
                         message: "Scan cannot be cancelled (already completed or failed)",
                     });
                 }
-                console.error(err);
+                logger.error("[ScanHandler] Request error", err);
                 return reply.status(500).send({
                     message: "Error cancelling scan",
                 });

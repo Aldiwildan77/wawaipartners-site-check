@@ -1,3 +1,4 @@
+import { logger } from "../../infrastructure/logger/index.js";
 export class AdminService {
     cache;
     repository;
@@ -12,7 +13,7 @@ export class AdminService {
         const cacheKey = `submissions:${limit}`;
         const cachedResult = await this.cache?.get(cacheKey);
         if (cachedResult) {
-            console.log("Cache hit for submissions");
+            logger.debug("[AdminService] Cache hit for submissions");
             return JSON.parse(cachedResult);
         }
         const { results, nextCursor } = await this.repository.findWithCursor(limit, cursor);
@@ -29,7 +30,7 @@ export class AdminService {
     async getSubmissionById(id) {
         const cachedResult = await this.cache?.get(`submission:${id}`);
         if (cachedResult) {
-            console.log("Cache hit for submission:", id);
+            logger.debug("[AdminService] Cache hit for submission", { id });
             return JSON.parse(cachedResult);
         }
         const scan = await this.repository.findById(id);
@@ -55,7 +56,7 @@ export class AdminService {
         const cacheKey = `unique-emails:${limit}`;
         const cachedResult = await this.cache?.get(cacheKey);
         if (cachedResult) {
-            console.log("Cache hit for unique emails");
+            logger.debug("[AdminService] Cache hit for unique emails");
             return JSON.parse(cachedResult);
         }
         const { results, nextCursor } = await this.repository.findUniqueEmailsWithCursor(limit, cursor);

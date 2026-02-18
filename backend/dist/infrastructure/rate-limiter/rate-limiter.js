@@ -1,3 +1,4 @@
+import { logger } from "../logger/index.js";
 /**
  * Redis-based rate limiter using sliding window algorithm
  */
@@ -55,7 +56,7 @@ export class RateLimiter {
             };
         }
         catch (error) {
-            console.error("Rate limiter error:", error);
+            logger.error("Rate limiter error", error);
             // On error, allow the request to proceed (fail open)
             return {
                 allowed: true,

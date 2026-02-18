@@ -1,4 +1,5 @@
 import { checkContent } from "./content-checker.js";
+import { logger } from "../../../infrastructure/logger/index.js";
 import { fetchHtml } from "./fetcher.js";
 import { checkLinks } from "./link.js";
 import { extractLinks } from "./parser.js";
@@ -36,7 +37,7 @@ export async function crawl(startUrl, options) {
         const sitemapsToFetch = [...robotsData.sitemaps];
         // If no sitemaps found in robots.txt, try default locations
         if (sitemapsToFetch.length === 0) {
-            console.log("[crawler] No sitemaps in robots.txt, trying default locations");
+            logger.info("[crawler] No sitemaps in robots.txt, trying default locations");
             const defaultSitemaps = [
                 `${base.origin}/sitemap.xml`,
                 `${base.origin}/sitemap_index.xml`,
@@ -60,10 +61,10 @@ export async function crawl(startUrl, options) {
                 }
             }
         }
-        console.log(`[crawler] Found ${sitemapUrlsFound} pages in sitemap(s)`);
+        logger.info("[crawler] Sitemap pages found", { count: sitemapUrlsFound });
     }
     catch (err) {
-        console.warn(`[crawler] Error processing robots.txt: ${err.message}`);
+        logger.warn("[crawler] Error processing robots.txt", { err: err.message });
     }
     while (queue.length > 0 && visited.size < options.maxPages) {
         const current = queue.shift();
@@ -110,7 +111,7 @@ export async function crawl(startUrl, options) {
             }
         }
         catch (err) {
-            console.warn(`[crawler] skip ${current.url}:`, err.message);
+            logger.warn("[crawler] Skipping URL", { url: current.url, err: err.message });
             continue;
         }
     }
@@ -124,7 +125,11 @@ export async function crawl(startUrl, options) {
     // Combine crawled pages with sitemap-only pages for comprehensive page list
     const allPageUrls = new Set([...pages.map((p) => p.url), ...sitemapPages]);
     const sitemapOnlyPages = [...sitemapPages].filter((url) => !visited.has(url));
-    console.log(`[crawler] Total pages: ${allPageUrls.size} (crawled: ${pages.length}, sitemap-only: ${sitemapOnlyPages.length})`);
+    logger.info("[crawler] Crawl complete", {
+        total: allPageUrls.size,
+        crawled: pages.length,
+        sitemapOnly: sitemapOnlyPages.length,
+    });
     return {
         pages,
         visited: visited.size,
