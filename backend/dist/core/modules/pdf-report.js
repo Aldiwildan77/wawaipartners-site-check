@@ -337,20 +337,30 @@ function buildChecksSections(result) {
         sections.push(`
       <div class="section">
         <h3>UI Advice</h3>
-        <p><strong>Total Suggestions:</strong> ${uiReport.totalAdvice}</p>
+        ${uiReport.executiveSummary ? `<p><strong>Summary:</strong> ${uiReport.executiveSummary}</p>` : ""}
         <p><strong>Desktop:</strong> ${uiReport.desktopIssues} • <strong>Mobile:</strong> ${uiReport.mobileIssues} • <strong>Tablet:</strong> ${uiReport.tabletIssues}</p>
-        <p><strong>Summary:</strong> ${uiReport.summary}</p>
+
+        ${uiReport.quickWins?.length > 0
+            ? `
+          <p><strong>Quick Wins:</strong></p>
+          <ul>
+            ${uiReport.quickWins.map((w) => `<li>${w}</li>`).join("")}
+          </ul>
+        `
+            : ""}
 
         ${uiReport.advice.length > 0
             ? `
-          <p><strong>Suggestions (${uiReport.advice.length}):</strong></p>
+          <p><strong>Detailed Findings (${uiReport.advice.length}):</strong></p>
           <ul>
             ${uiReport.advice
                 .map((item) => `
               <li>
                 <span class="badge badge-${item.severity === "high" ? "error" : item.severity === "medium" ? "warning" : "info"}">${item.severity}</span>
                 <span class="badge badge-info">${item.device}</span>
-                ${item.issue} - ${item.recommendation}
+                <strong>${item.issue}</strong><br/>
+                ${item.detail}<br/>
+                <em>Fix: ${item.recommendation}</em>
               </li>
             `)
                 .join("")}

@@ -1,7 +1,7 @@
 import * as cheerio from "cheerio";
 import { gunzipSync } from "zlib";
+import { fetch } from "undici";
 import { logger } from "../../../infrastructure/logger/index.js";
-import { fetchHtml } from "./fetcher.js";
 export async function fetchRobotsTxt(baseUrl, timeoutMs) {
     const url = new URL(baseUrl);
     const robotsUrl = `${url.origin}/robots.txt`;
@@ -10,7 +10,21 @@ export async function fetchRobotsTxt(baseUrl, timeoutMs) {
         allowedPaths: [],
     };
     try {
-        const content = await fetchHtml(robotsUrl, timeoutMs);
+        const response = await fetch(robotsUrl, {
+            signal: AbortSignal.timeout(timeoutMs),
+            headers: {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                Accept: "text/plain, text/html, */*",
+            },
+        });
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status} ${response.statusText}`);
+        }
+        const content = await response.text();
+        if (!content || content.trim().length === 0) {
+            logger.info("[robots] Empty robots.txt");
+            return result;
+        }
         const lines = content.split("\n");
         for (const line of lines) {
             const trimmed = line.trim();
@@ -80,7 +94,7 @@ async function fetchSitemapXml(sitemapUrl, timeoutMs) {
         return Buffer.from(buffer).toString("utf-8");
     }
     catch (err) {
-        throw new Error(`Failed to fetch sitemap: ${err.message}`);
+        throw new Error(`Failed to fetch sitemap: ${err.message}`, { cause: err });
     }
 }
 /**
