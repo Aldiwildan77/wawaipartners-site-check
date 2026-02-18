@@ -1,5 +1,6 @@
 import { Redis } from "ioredis";
 
+import { logger } from "../logger/index.js";
 import { RedisConfig, RedisHealth, toRedisOptions } from "./types.js";
 
 /**
@@ -24,29 +25,29 @@ export class RedisClient {
   private setupEventHandlers(): void {
     this.client.on("connect", () => {
       this.isConnected = true;
-      console.log("[RedisClient] Connected to Redis");
+      logger.info("[RedisClient] Connected to Redis");
     });
 
     this.client.on("ready", () => {
-      console.log("[RedisClient] Redis is ready");
+      logger.info("[RedisClient] Redis is ready");
     });
 
     this.client.on("error", (error: Error) => {
-      console.error("[RedisClient] Redis error:", error.message);
+      logger.error("[RedisClient] Redis error", error);
     });
 
     this.client.on("close", () => {
       this.isConnected = false;
-      console.log("[RedisClient] Redis connection closed");
+      logger.info("[RedisClient] Redis connection closed");
     });
 
     this.client.on("reconnecting", () => {
-      console.log("[RedisClient] Reconnecting to Redis");
+      logger.info("[RedisClient] Reconnecting to Redis");
     });
 
     this.client.on("end", () => {
       this.isConnected = false;
-      console.log("[RedisClient] Redis connection ended");
+      logger.info("[RedisClient] Redis connection ended");
     });
   }
 
@@ -78,7 +79,7 @@ export class RedisClient {
    */
   async disconnect(): Promise<void> {
     await this.client.quit();
-    console.log("[RedisClient] Disconnected from Redis");
+    logger.info("[RedisClient] Disconnected from Redis");
   }
 
   /**
@@ -86,7 +87,7 @@ export class RedisClient {
    */
   async forceDisconnect(): Promise<void> {
     this.client.disconnect();
-    console.log("[RedisClient] Force disconnected from Redis");
+    logger.info("[RedisClient] Force disconnected from Redis");
   }
 
   /**
@@ -137,7 +138,7 @@ export class RedisClient {
    */
   async flushAll(): Promise<void> {
     await this.client.flushall();
-    console.log("[RedisClient] Flushed all data");
+    logger.info("[RedisClient] Flushed all data");
   }
 
   /**
@@ -145,7 +146,7 @@ export class RedisClient {
    */
   async flushDb(): Promise<void> {
     await this.client.flushdb();
-    console.log("[RedisClient] Flushed current database");
+    logger.info("[RedisClient] Flushed current database");
   }
 
   /**

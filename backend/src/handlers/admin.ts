@@ -4,6 +4,7 @@ import { ZodTypeProvider } from "fastify-type-provider-zod";
 import { totpManager } from "../infrastructure/auth/totp.js";
 import { AdminService } from "../core/modules/admin.js";
 import { Mailer } from "../infrastructure/mailer/mailer.js";
+import { logger } from "../infrastructure/logger/index.js";
 
 /**
  * Middleware to verify admin authentication
@@ -112,7 +113,7 @@ class AdminHandler {
             message: "Login code sent to your email",
           });
         } catch (err) {
-          console.error("Error sending login code:", err);
+          logger.error("[AdminHandler] Error sending login code", err as Error);
           return reply.status(500).send({
             message: "Error sending login code",
           });
@@ -169,7 +170,7 @@ class AdminHandler {
             message: "Login successful",
           });
         } catch (err) {
-          console.error("Error verifying code:", err);
+          logger.error("[AdminHandler] Error verifying code", err as Error);
           return reply.status(500).send({
             message: "Error verifying code",
           });
@@ -309,7 +310,7 @@ class AdminHandler {
 
           return reply.status(200).type('application/json').send(result);
         } catch (err) {
-          console.error("Error fetching submissions:", err);
+          logger.error("[AdminHandler] Error fetching submissions", err as Error);
           return reply.status(500).send({
             message: "Error fetching submissions",
           });
@@ -371,7 +372,7 @@ class AdminHandler {
             });
           }
 
-          console.error("Error fetching submission:", err);
+          logger.error("[AdminHandler] Error fetching submission", err as Error);
           return reply.status(500).send({
             message: "Error fetching submission",
           });
@@ -426,7 +427,7 @@ class AdminHandler {
 
           return reply.status(200).type('application/json').send(result);
         } catch (err) {
-          console.error("Error fetching unique emails:", err);
+          logger.error("[AdminHandler] Error fetching unique emails", err as Error);
           return reply.status(500).send({
             message: "Error fetching unique emails",
           });
@@ -483,7 +484,7 @@ class AdminHandler {
 
           return reply.status(200).type('application/json').send(result);
         } catch (err) {
-          console.error("Error exporting submissions:", err);
+          logger.error("[AdminHandler] Error exporting submissions", err as Error);
           return reply.status(500).send({
             message: "Error exporting submissions",
           });
@@ -537,7 +538,7 @@ class AdminHandler {
 
           return reply.status(200).type('application/json').send(result);
         } catch (err) {
-          console.error("Error exporting emails:", err);
+          logger.error("[AdminHandler] Error exporting emails", err as Error);
           return reply.status(500).send({
             message: "Error exporting emails",
           });

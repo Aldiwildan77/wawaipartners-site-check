@@ -7,6 +7,7 @@ import { crawlResultSchema } from "../core/modules/crawler/schema.js";
 import { ScanService } from "../core/modules/scan.js";
 import { createRateLimitHook } from "../infrastructure/rate-limiter/fastify-hook.js";
 import { RateLimiter } from "../infrastructure/rate-limiter/index.js";
+import { logger } from "../infrastructure/logger/index.js";
 
 class ScanHandler {
   private scanService: ScanService;
@@ -78,7 +79,7 @@ class ScanHandler {
 
           return reply.status(201).send(result);
         } catch (err) {
-          console.error(err);
+          logger.error("[ScanHandler] Request error", err as Error);
 
           return reply.status(500).send({
             message: "Error executing scan",
@@ -127,7 +128,7 @@ class ScanHandler {
             });
           }
 
-          console.error(err);
+          logger.error("[ScanHandler] Request error", err as Error);
 
           return reply.status(500).send({
             message: "Error retrieving scan status",
@@ -193,7 +194,7 @@ class ScanHandler {
 
           return reply.status(200).send(scanResult);
         } catch (err) {
-          console.error(err);
+          logger.error("[ScanHandler] Request error", err as Error);
 
           return reply.status(500).send({
             message: "Error retrieving scan result",
@@ -273,7 +274,7 @@ class ScanHandler {
             });
           }
 
-          console.error(err);
+          logger.error("[ScanHandler] Request error", err as Error);
 
           return reply.status(500).send({
             message: "Error adding email to scan result",
@@ -332,7 +333,7 @@ class ScanHandler {
             });
           }
 
-          console.error(err);
+          logger.error("[ScanHandler] Request error", err as Error);
 
           return reply.status(500).send({
             message: "Error cancelling scan",

@@ -1,3 +1,4 @@
+import { logger } from "../logger/index.js";
 import { RedisClient } from "../redis/redis-client.js";
 
 export interface RateLimiterConfig {
@@ -104,7 +105,7 @@ export class RateLimiter {
         resetIn: Math.max(0, resetIn),
       };
     } catch (error) {
-      console.error("Rate limiter error:", error);
+      logger.error("Rate limiter error", error as Error);
       // On error, allow the request to proceed (fail open)
       return {
         allowed: true,

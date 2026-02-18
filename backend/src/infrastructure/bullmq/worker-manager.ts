@@ -1,3 +1,4 @@
+import { logger } from "../logger/index.js";
 import { BaseWorker } from "./workers/index.js";
 
 /**
@@ -16,11 +17,11 @@ class WorkerManager {
    */
   registerWorker(name: string, worker: BaseWorker<unknown, unknown>): void {
     if (this.workers.has(name)) {
-      console.warn(`[WorkerManager] Worker "${name}" already registered, replacing...`);
+      logger.warn(`[WorkerManager] Worker already registered, replacing...`, { worker: name });
     }
 
     this.workers.set(name, worker);
-    console.log(`[WorkerManager] Worker "${name}" registered`);
+    logger.info(`[WorkerManager] Worker registered`, { worker: name });
   }
 
   /**
@@ -45,7 +46,7 @@ class WorkerManager {
     if (worker) {
       await worker.close();
       this.workers.delete(name);
-      console.log(`[WorkerManager] Worker "${name}" unregistered`);
+      logger.info(`[WorkerManager] Worker unregistered`, { worker: name });
     }
   }
 
@@ -79,7 +80,7 @@ class WorkerManager {
   async pauseAll(): Promise<void> {
     const promises = Array.from(this.workers.values()).map((worker) => worker.pause());
     await Promise.all(promises);
-    console.log("[WorkerManager] All workers paused");
+    logger.info("[WorkerManager] All workers paused");
   }
 
   /**
@@ -88,7 +89,7 @@ class WorkerManager {
   async resumeAll(): Promise<void> {
     const promises = Array.from(this.workers.values()).map((worker) => worker.resume());
     await Promise.all(promises);
-    console.log("[WorkerManager] All workers resumed");
+    logger.info("[WorkerManager] All workers resumed");
   }
 
   /**
@@ -98,7 +99,7 @@ class WorkerManager {
     const promises = Array.from(this.workers.values()).map((worker) => worker.close());
     await Promise.all(promises);
     this.workers.clear();
-    console.log("[WorkerManager] All workers closed");
+    logger.info("[WorkerManager] All workers closed");
   }
 
   /**

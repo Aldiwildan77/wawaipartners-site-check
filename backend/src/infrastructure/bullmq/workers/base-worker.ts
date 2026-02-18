@@ -1,5 +1,6 @@
 import { Job, Worker, WorkerOptions } from "bullmq";
 
+import { logger } from "../../logger/index.js";
 import { defaultWorkerOptions, redisConnection } from "../config.js";
 
 /**
@@ -38,36 +39,36 @@ export abstract class BaseWorker<T = unknown, R = unknown> {
    */
   protected setupEventHandlers(): void {
     this.worker.on("completed", (job: Job<T>) => {
-      console.log(`[${this.workerName}] Job ${job.id} completed`);
+      logger.info(`[${this.workerName}] Job ${job.id} completed`);
       this.onCompleted(job);
     });
 
     this.worker.on("failed", (job: Job<T> | undefined, error: Error) => {
-      console.error(`[${this.workerName}] Job ${job?.id} failed:`, error.message);
+      logger.error(`[${this.workerName}] Job ${job?.id} failed`, error);
       this.onFailed(job, error);
     });
 
     this.worker.on("active", (job: Job<T>) => {
-      console.log(`[${this.workerName}] Job ${job.id} started`);
+      logger.info(`[${this.workerName}] Job ${job.id} started`);
       this.onActive(job);
     });
 
     this.worker.on("stalled", (jobId: string) => {
-      console.warn(`[${this.workerName}] Job ${jobId} stalled`);
+      logger.warn(`[${this.workerName}] Job ${jobId} stalled`);
       this.onStalled(jobId);
     });
 
     this.worker.on("error", (error: Error) => {
-      console.error(`[${this.workerName}] Worker error:`, error);
+      logger.error(`[${this.workerName}] Worker error`, error);
       this.onError(error);
     });
 
     this.worker.on("ready", () => {
-      console.log(`[${this.workerName}] Worker ready`);
+      logger.info(`[${this.workerName}] Worker ready`);
     });
 
     this.worker.on("closing", () => {
-      console.log(`[${this.workerName}] Worker closing`);
+      logger.info(`[${this.workerName}] Worker closing`);
     });
   }
 
@@ -111,7 +112,7 @@ export abstract class BaseWorker<T = unknown, R = unknown> {
    */
   async close(): Promise<void> {
     await this.worker.close();
-    console.log(`[${this.workerName}] Worker closed`);
+    logger.info(`[${this.workerName}] Worker closed`);
   }
 
   /**
@@ -119,7 +120,7 @@ export abstract class BaseWorker<T = unknown, R = unknown> {
    */
   async pause(): Promise<void> {
     await this.worker.pause();
-    console.log(`[${this.workerName}] Worker paused`);
+    logger.info(`[${this.workerName}] Worker paused`);
   }
 
   /**
@@ -127,7 +128,7 @@ export abstract class BaseWorker<T = unknown, R = unknown> {
    */
   async resume(): Promise<void> {
     await this.worker.resume();
-    console.log(`[${this.workerName}] Worker resumed`);
+    logger.info(`[${this.workerName}] Worker resumed`);
   }
 
   /**

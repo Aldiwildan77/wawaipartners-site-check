@@ -8,6 +8,7 @@ import {
   SubmissionResponse,
   SubmissionsExportResponse,
 } from "../entities/admin.js";
+import { logger } from "../../infrastructure/logger/index.js";
 import { IScanRepository } from "../repositories/scan.js";
 
 type AdminServiceConfig = {
@@ -33,7 +34,7 @@ export class AdminService {
     const cachedResult = await this.cache?.get(cacheKey);
 
     if (cachedResult) {
-      console.log("Cache hit for submissions");
+      logger.debug("[AdminService] Cache hit for submissions");
       return JSON.parse(cachedResult) as PaginatedSubmissionsResponse;
     }
 
@@ -55,7 +56,7 @@ export class AdminService {
   async getSubmissionById(id: string): Promise<SubmissionDetailResponse> {
     const cachedResult = await this.cache?.get(`submission:${id}`);
     if (cachedResult) {
-      console.log("Cache hit for submission:", id);
+      logger.debug("[AdminService] Cache hit for submission", { id });
       return JSON.parse(cachedResult) as SubmissionDetailResponse;
     }
 
@@ -90,7 +91,7 @@ export class AdminService {
     const cachedResult = await this.cache?.get(cacheKey);
 
     if (cachedResult) {
-      console.log("Cache hit for unique emails");
+      logger.debug("[AdminService] Cache hit for unique emails");
       return JSON.parse(cachedResult) as PaginatedEmailsResponse;
     }
 

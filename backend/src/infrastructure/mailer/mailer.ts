@@ -2,6 +2,7 @@ import type { Transporter } from "nodemailer";
 import nodemailer from "nodemailer";
 
 import { env } from "../../config/index.js";
+import { logger } from "../logger/index.js";
 import { SendEmailParams } from "./type.js";
 
 type MailConfig = {
@@ -18,7 +19,7 @@ class Mailer {
 
   constructor(config?: MailConfig) {
     if (!config?.user || !config?.pass) {
-      console.warn("[Mailer] No email service configured - emails will not be sent");
+      logger.warn("[Mailer] No email service configured - emails will not be sent");
       return;
     }
 
@@ -31,7 +32,7 @@ class Mailer {
           pass: config.pass,
         },
       });
-      console.log("[Mailer] Using Gmail with App Password");
+      logger.info("[Mailer] Using Gmail with App Password");
       this.verifyConnection();
     }
     // Standard SMTP
@@ -45,10 +46,10 @@ class Mailer {
           pass: config.pass,
         },
       });
-      console.log("[Mailer] Using SMTP");
+      logger.info("[Mailer] Using SMTP");
       this.verifyConnection();
     } else {
-      console.warn("[Mailer] Invalid email configuration - emails will not be sent");
+      logger.warn("[Mailer] Invalid email configuration - emails will not be sent");
     }
   }
 
@@ -57,17 +58,17 @@ class Mailer {
 
     this.transporter.verify((error) => {
       if (error) {
-        console.error("[Mailer] SMTP connection error:", error.message);
-        console.warn("[Mailer] Emails will not be sent until SMTP is properly configured");
+        logger.error("[Mailer] SMTP connection error", error as Error);
+        logger.warn("[Mailer] Emails will not be sent until SMTP is properly configured");
       } else {
-        console.log("[Mailer] SMTP server is ready to send emails");
+        logger.info("[Mailer] SMTP server is ready to send emails");
       }
     });
   }
 
   async sendEmail(params: SendEmailParams): Promise<void> {
     if (!this.transporter) {
-      console.warn("[Mailer] SMTP not configured, skipping email send");
+      logger.warn("[Mailer] SMTP not configured, skipping email send");
       return;
     }
 
@@ -77,7 +78,6 @@ class Mailer {
       throw new Error("Either html or text content must be provided");
     }
 
-    // Use CC/BCC from params, or fall back to config
     const ccList = cc;
     const bccList = bcc;
 
@@ -101,10 +101,13 @@ class Mailer {
       await this.transporter.sendMail(emailOptions);
 
       const recipients = Array.isArray(to) ? to.join(", ") : to;
-      const attachmentInfo = attachments ? ` with ${attachments.length} attachment(s)` : "";
-      console.log(`[Mailer] Email sent successfully to ${recipients}${attachmentInfo}`);
+      const attachmentCount = attachments?.length ?? 0;
+      logger.info("[Mailer] Email sent successfully", {
+        to: recipients,
+        attachments: attachmentCount,
+      });
     } catch (error) {
-      console.error("[Mailer] Failed to send email:", error);
+      logger.error("[Mailer] Failed to send email", error as Error);
       throw error;
     }
   }

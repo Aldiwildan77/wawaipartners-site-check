@@ -1,6 +1,7 @@
 import * as cheerio from "cheerio";
 import { fetch } from "undici";
 import { env } from "../../../config/index.js";
+import { logger } from "../../../infrastructure/logger/index.js";
 
 export interface UIAdviceItem {
   device: "desktop" | "mobile" | "tablet" | "general";
@@ -150,7 +151,7 @@ Focus on real issues found in the provided context. Limit to max 8 most importan
     });
 
     if (!response.ok) {
-      console.error(`[ui-advisor] OpenRouter API error: ${response.status}`);
+      logger.error("[ui-advisor] OpenRouter API error", { status: response.status });
       return [];
     }
 
@@ -170,7 +171,7 @@ Focus on real issues found in the provided context. Limit to max 8 most importan
     const result = JSON.parse(jsonMatch[0]);
     return result.advice || [];
   } catch (err) {
-    console.error(`[ui-advisor] Error calling OpenRouter:`, err);
+    logger.error("[ui-advisor] Error calling OpenRouter", err as Error);
     return [];
   }
 }

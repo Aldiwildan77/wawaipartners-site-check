@@ -2,7 +2,14 @@ import Fastify from "fastify";
 import { serializerCompiler, validatorCompiler, ZodTypeProvider } from "fastify-type-provider-zod";
 
 export const app = Fastify({
-  logger: true,
+  logger: {
+    level: process.env.LOG_LEVEL || "info",
+    base: { pid: process.pid }, // remove hostname
+    timestamp: () => `,"time":"${new Date().toISOString()}"`,
+    formatters: {
+      level: (label) => ({ level: label }),
+    },
+  },
 }).withTypeProvider<ZodTypeProvider>();
 
 app.setValidatorCompiler(validatorCompiler);

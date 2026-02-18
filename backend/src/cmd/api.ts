@@ -1,4 +1,3 @@
-import console from "console";
 import { Kysely, MysqlDialect } from "kysely";
 import { createPool } from "mysql2";
 import { app } from "../app.js";
@@ -8,6 +7,7 @@ import { ScanService } from "../core/modules/scan.js";
 import { AdminHandler } from "../handlers/admin.js";
 import { ScanHandler } from "../handlers/scan.js";
 import { Database } from "../infrastructure/database/index.js";
+import { logger } from "../infrastructure/logger/index.js";
 import { Mailer } from "../infrastructure/mailer/mailer.js";
 import { pdfGenerator } from "../infrastructure/pdf/index.js";
 import { RateLimiter } from "../infrastructure/rate-limiter/rate-limiter.js";
@@ -25,7 +25,7 @@ const QUEUE_NAMES = {
  * This process handles HTTP requests and queues jobs for workers
  */
 async function startApiServer() {
-  console.log("[API] Starting REST API server (workers disabled)...");
+  logger.info("[API] Starting REST API server (workers disabled)...");
 
   // Swagger setup (development only)
   if (env.NODE_ENV === "development") {
@@ -97,7 +97,7 @@ async function startApiServer() {
   // Initialize PDF generator (if enabled)
   if (env.ENABLE_PDF_GENERATION) {
     await pdfGenerator.initialize();
-    console.log("[API] PDF generator initialized");
+    logger.info("[API] PDF generator initialized");
   }
 
   // Rate limiters
@@ -152,7 +152,7 @@ async function startApiServer() {
   await app.register(scan.handleCancelScan.bind(scan));
 
   if (env.ADMIN_EMAILS.length > 0) {
-    console.log(`[API] Registering admin routes for ${env.ADMIN_EMAILS.length} admin(s)`);
+    logger.info(`[API] Registering admin routes`, { adminCount: env.ADMIN_EMAILS.length });
 
     await app.register(admin.handleLogin.bind(admin));
     await app.register(admin.handleVerify.bind(admin));
@@ -167,23 +167,23 @@ async function startApiServer() {
 
   // Graceful shutdown
   const gracefulShutdown = async (signal: string) => {
-    console.log(`\n[API] ${signal} received, starting graceful shutdown...`);
+    logger.info(`[API] ${signal} received, starting graceful shutdown...`);
 
     try {
       await app.close();
-      console.log("[API] Fastify server closed");
+      logger.info("[API] Fastify server closed");
 
       if (env.ENABLE_PDF_GENERATION) {
         await pdfGenerator.close();
-        console.log("[API] PDF generator closed");
+        logger.info("[API] PDF generator closed");
       }
 
       await db.destroy();
-      console.log("[API] Database connection closed");
-      console.log("[API] Graceful shutdown completed");
+      logger.info("[API] Database connection closed");
+      logger.info("[API] Graceful shutdown completed");
       process.exit(0);
     } catch (err) {
-      console.error("[API] Error during graceful shutdown:", err);
+      logger.error("[API] Error during graceful shutdown", err);
       process.exit(1);
     }
   };
@@ -193,8 +193,8 @@ async function startApiServer() {
 
   // Start server
   await app.listen({ port: env.PORT, host: env.HOST });
-  console.log(`[API] Server listening on ${env.HOST}:${env.PORT}`);
-  console.log(`[API] Workers are DISABLED - run 'pnpm start:worker' separately`);
+  logger.info(`[API] Server listening`, { host: env.HOST, port: env.PORT });
+  logger.info("[API] Workers are DISABLED - run 'pnpm start:worker' separately");
 }
 
 startApiServer().catch((err) => {

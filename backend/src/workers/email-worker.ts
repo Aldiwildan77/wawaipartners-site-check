@@ -4,6 +4,7 @@ import { env } from "../config/index.js";
 import { CrawlResult } from "../core/modules/crawler/types.js";
 import { generateScanResultEmail } from "../core/modules/scan.template.js";
 import { BaseWorker } from "../infrastructure/bullmq/index.js";
+import { logger } from "../infrastructure/logger/index.js";
 import { MailerService } from "../infrastructure/mailer/index.js";
 
 /**
@@ -54,7 +55,7 @@ export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
     const { scanId, to, url, checks, result, completedAt, pdfBuffer } = job.data;
 
     try {
-      console.log(`[EmailWorker] Sending results for scan ${scanId} to ${to}`);
+      logger.info("[EmailWorker] Sending results", { scanId, to });
 
       await job.updateProgress(20);
 
@@ -92,15 +93,13 @@ export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
           bcc: env.BCC_EMAIL ? env.BCC_EMAIL.split(",").map((email) => email.trim()) : undefined,
         });
       } catch (emailError) {
-        console.error(`[EmailWorker] SMTP error for scan ${scanId}:`, emailError);
-        // Don't fail the job if SMTP is not configured
-        console.log(`[EmailWorker] Email content generated but not sent (SMTP unavailable)`);
+        logger.error("[EmailWorker] SMTP error", { scanId, err: (emailError as Error).message });
+        logger.info("[EmailWorker] Email content generated but not sent (SMTP unavailable)");
       }
 
       await job.updateProgress(100);
 
-      const attachmentMsg = pdfBuffer ? " with PDF attachment" : "";
-      console.log(`[EmailWorker] Email${attachmentMsg} sent for scan ${scanId}`);
+      logger.info("[EmailWorker] Email sent", { scanId, pdf: !!pdfBuffer });
 
       return {
         scanId,
@@ -108,7 +107,7 @@ export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
         status: "sent",
       };
     } catch (error) {
-      console.error(`[EmailWorker] Error processing email for scan ${scanId}:`, error);
+      logger.error("[EmailWorker] Error processing email", { scanId, err: (error as Error).message });
 
       return {
         scanId,
@@ -121,17 +120,13 @@ export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
 
   protected onCompleted(job: Job<EmailJobPayload>): void {
     const { scanId, to, pdfBuffer } = job.data;
-    const attachmentMsg = pdfBuffer ? " with PDF" : "";
-    console.log(`[EmailWorker] Email${attachmentMsg} sent to ${to} for scan ${scanId}`);
+    logger.info("[EmailWorker] Email sent", { scanId, to, pdf: !!pdfBuffer });
   }
 
   protected onFailed(job: Job<EmailJobPayload> | undefined, error: Error): void {
     if (job) {
       const { scanId, to } = job.data;
-      console.error(
-        `[EmailWorker] Failed to send email to ${to} for scan ${scanId}:`,
-        error.message,
-      );
+      logger.error("[EmailWorker] Failed to send email", { scanId, to, err: error.message });
     }
   }
 }
