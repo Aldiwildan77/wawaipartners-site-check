@@ -17,6 +17,8 @@ export const contentIssueSchema = z.object({
     severity: z.enum(["low", "medium", "high"]),
     message: z.string(),
     context: z.string().optional(),
+    suggestion: z.string().optional(),
+    location: z.string().optional(),
 });
 export const contentCheckReportSchema = z.object({
     url: z.string().url(),

@@ -458,7 +458,9 @@ function generateContentCheckerSection(result) {
                 <span class="issue-text">${escapeHtml(issue.type)}</span>
               </div>
               <div class="issue-text">${escapeHtml(issue.message)}</div>
-              ${issue.context ? `<div class="url-text">${escapeHtml(issue.context)}</div>` : ""}
+              ${issue.context ? `<div class="url-text">"${escapeHtml(issue.context)}"</div>` : ""}
+              ${issue.suggestion ? `<div class="issue-text" style="color: #16a34a; margin-top: 2px;">Suggestion: "${escapeHtml(issue.suggestion)}"</div>` : ""}
+              ${issue.location ? `<div class="url-text" style="font-family: monospace; margin-top: 2px;">Location: ${escapeHtml(issue.location)}</div>` : ""}
             </div>
           `)
             .join("")}

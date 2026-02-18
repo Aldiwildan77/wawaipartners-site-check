@@ -41,11 +41,7 @@ function extractUIContext(html, url) {
         .slice(0, 12);
     // --- Visible body text (first ~1500 chars) ---
     $("script, style, noscript, head").remove();
-    const bodyText = $("body")
-        .text()
-        .replace(/\s+/g, " ")
-        .trim()
-        .substring(0, 1500);
+    const bodyText = $("body").text().replace(/\s+/g, " ").trim().substring(0, 1500);
     // --- Images ---
     const totalImages = $("img").length;
     const imagesWithAlt = $("img[alt]").length;
@@ -83,7 +79,9 @@ function extractUIContext(html, url) {
     // --- Footer text sample ---
     const footerText = $("footer").text().replace(/\s+/g, " ").trim().substring(0, 300);
     // --- Hero / above-the-fold detection ---
-    const hasHeroImage = $("img").first().length > 0 || html.toLowerCase().includes("hero") || html.toLowerCase().includes("banner");
+    const hasHeroImage = $("img").first().length > 0 ||
+        html.toLowerCase().includes("hero") ||
+        html.toLowerCase().includes("banner");
     const hasSlider = html.toLowerCase().includes("slider") ||
         html.toLowerCase().includes("carousel") ||
         html.toLowerCase().includes("swiper");
@@ -149,16 +147,27 @@ function extractUIContext(html, url) {
     return JSON.stringify(context, null, 2);
 }
 /**
+ * Calculate dynamic max_tokens based on input content length
+ */
+function calculateMaxTokens(contentLength) {
+    const estimatedInputTokens = Math.ceil(contentLength / 4);
+    const outputTokens = 4000 + Math.ceil(estimatedInputTokens * 0.5);
+    return Math.min(outputTokens, env.LLM_MAX_TOKENS);
+}
+/**
  * Use OpenRouter API to generate detailed UI/UX advice
  */
 async function generateUIAdviceWithAI(context, url) {
-    const prompt = `You are a senior UI/UX consultant and web design expert doing a professional review of a website. You give direct, specific, actionable feedback — not generic advice. You write like a real expert who has seen thousands of sites.
+    const systemPrompt = `You are a senior UI/UX consultant and web design expert with 15+ years of experience reviewing websites across industries. You give direct, specific, actionable feedback — not generic advice. You write like a real expert who has seen thousands of sites.
 
-Analyze the following extracted data from the website at ${url}:
+Your reviews are balanced: you acknowledge what works well before diving into issues. You tailor feedback to the site's industry and audience. You always produce valid JSON output and nothing else.`;
+    const userPrompt = `Analyze the following extracted data from the website at ${url}:
 
 <site_data>
 ${context}
 </site_data>
+
+Try to infer the industry and target audience from the site content, and tailor your feedback accordingly.
 
 Provide a thorough, expert-level review covering these areas (only include sections where you find real issues):
 
@@ -177,10 +186,10 @@ For each issue found, write a detailed, specific paragraph explaining:
 - The real-world impact on users and conversions
 - Concrete steps to fix it
 
-Return your analysis as a JSON object with this exact shape:
+Return ONLY a JSON object (no markdown fences, no extra text) with this exact shape:
 
 {
-  "executiveSummary": "2-3 sentence honest summary of the site's overall state and biggest opportunity",
+  "executiveSummary": "2-3 sentence honest summary of the site's overall state and biggest opportunity. Mention what the site does well before stating the key areas for improvement.",
   "quickWins": [
     "Short, specific action item that can be done today — be concrete (e.g. 'Fix 3 spelling errors on homepage: speciallizing → specializing')",
     "..."
@@ -201,10 +210,11 @@ Rules:
 - device: "desktop" | "mobile" | "tablet" | "general"
 - category: "layout" | "navigation" | "typography" | "accessibility" | "performance" | "responsive" | "ux" | "visual_design" | "content" | "trust" | "cta"
 - severity: "high" (conversion/trust killing), "medium" (meaningful improvement), "low" (polish)
-- Include 8–14 advice items covering the most impactful issues
+- Include 10–18 advice items covering the most impactful issues
 - Include 3–6 quick wins
-- The executiveSummary should be honest and direct, not generic
-- Reference actual site data (title, headings, nav links, body text) when relevant to make feedback specific`;
+- The executiveSummary should be honest, direct, and balanced — not generic
+- Reference actual site data (title, headings, nav links, body text) when relevant to make feedback specific
+- Output valid JSON only — no markdown, no explanation outside the JSON`;
     try {
         const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
             method: "POST",
@@ -215,15 +225,22 @@ Rules:
                 "X-Title": "Wawai SiteCheck - UI Advisor",
             },
             body: JSON.stringify({
-                model: "google/gemini-2.0-flash-001",
+                model: env.LLM_MODEL,
                 messages: [
                     {
+                        role: "system",
+                        content: systemPrompt,
+                    },
+                    {
                         role: "user",
-                        content: prompt,
+                        content: userPrompt,
                     },
                 ],
-                temperature: 0.4,
-                max_tokens: 4000,
+                temperature: env.LLM_TEMPERATURE,
+                max_tokens: calculateMaxTokens(context.length),
+                ...(env.LLM_REASONING_EFFORT !== "none" && {
+                    reasoning: { effort: env.LLM_REASONING_EFFORT },
+                }),
             }),
         });
         if (!response.ok) {
@@ -322,6 +339,8 @@ export async function analyzeUI(html, url) {
     const quickAdvice = performQuickUIChecks(html);
     const context = extractUIContext(html, url);
     const aiResult = await generateUIAdviceWithAI(context, url);
+    logger.info("[ui-advisor] Quick checks found", { count: quickAdvice.length });
+    logger.info("[ui-advisor] AI generated advice", { count: aiResult.advice.length });
     // Merge: quick checks first, then AI (deduplicate by issue title)
     const seenIssues = new Set(quickAdvice.map((a) => a.issue.toLowerCase()));
     const deduplicatedAiAdvice = aiResult.advice.filter((a) => !seenIssues.has(a.issue.toLowerCase()));
