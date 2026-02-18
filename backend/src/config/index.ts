@@ -9,9 +9,19 @@ const envSchema = z.object({
   TIMEZONE: z.string().default("UTC"),
 
   OPENROUTER_API_KEY: z.string().min(1),
+  LLM_MODEL: z.string().default("anthropic/claude-sonnet-4"),
+  LLM_MAX_TOKENS: z.string().transform(Number).default(30000),
+  LLM_TEMPERATURE: z
+    .string()
+    .default("0.3")
+    .transform(Number),
+  LLM_REASONING_EFFORT: z
+    .enum(["none", "minimal", "low", "medium", "high", "xhigh"])
+    .default("none"),
 
   MAX_PAGES: z.string().transform(Number).default(50),
   SCAN_TIMEOUT_MS: z.string().transform(Number).default(15000),
+  CONTENT_TEXT_LIMIT: z.string().transform(Number).default(12000),
 
   DATABASE_HOST: z.string().default("localhost"),
   DATABASE_PORT: z.string().transform(Number).default(3306),

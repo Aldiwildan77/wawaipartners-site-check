@@ -6,6 +6,8 @@ interface ContentIssue {
   severity: 'low' | 'medium' | 'high';
   message: string;
   context?: string;
+  suggestion?: string;
+  location?: string;
 }
 
 interface ContentCheckReport {
@@ -554,6 +556,16 @@ export function SubmissionDetailPage() {
                           {issue.context && (
                             <p className='text-xs text-text-secondary mt-1 italic'>
                               "{issue.context}"
+                            </p>
+                          )}
+                          {issue.suggestion && (
+                            <p className='text-xs text-green-600 dark:text-green-400 mt-1'>
+                              Suggestion: "{issue.suggestion}"
+                            </p>
+                          )}
+                          {issue.location && (
+                            <p className='text-xs text-text-secondary mt-1 font-mono'>
+                              Location: {issue.location}
                             </p>
                           )}
                         </div>

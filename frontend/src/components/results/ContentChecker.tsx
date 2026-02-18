@@ -84,6 +84,16 @@ export function ContentChecker({ report }: ContentCheckerProps) {
                         "{issue.context}"
                       </p>
                     )}
+                    {issue.suggestion && (
+                      <p className='text-sm text-green-600 dark:text-green-400 mt-1'>
+                        Suggestion: "{issue.suggestion}"
+                      </p>
+                    )}
+                    {issue.location && (
+                      <p className='text-xs text-text-secondary mt-1 font-mono'>
+                        Location: {issue.location}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>

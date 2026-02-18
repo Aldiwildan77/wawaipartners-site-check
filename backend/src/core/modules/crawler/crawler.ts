@@ -1,5 +1,5 @@
-import { checkContent } from "./content-checker.js";
 import { logger } from "../../../infrastructure/logger/index.js";
+import { checkContent } from "./content-checker.js";
 import { fetchHtml } from "./fetcher.js";
 import { checkLinks } from "./link.js";
 import { extractLinks } from "./parser.js";
@@ -31,7 +31,7 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
   const queue: Array<{ url: string; depth: number }> = [];
 
   // --- Phase 1: Crawl the start URL first and discover links from it ---
-  logger.info("[crawler] Phase 1: Fetching start URL", { url: normalizedStartUrl });
+  logger.info("[crawler] Phase 1: Fetching start URL", { url: normalizedStartUrl, checks });
 
   visited.add(normalizedStartUrl);
 
@@ -98,10 +98,7 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
     // If no sitemaps found in robots.txt, try default locations
     if (sitemapsToFetch.length === 0) {
       logger.info("[crawler] No sitemaps in robots.txt, trying default locations");
-      const defaultSitemaps = [
-        `${base.origin}/sitemap.xml`,
-        `${base.origin}/sitemap_index.xml`,
-      ];
+      const defaultSitemaps = [`${base.origin}/sitemap.xml`, `${base.origin}/sitemap_index.xml`];
       sitemapsToFetch.push(...defaultSitemaps);
     }
 

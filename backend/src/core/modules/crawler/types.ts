@@ -18,6 +18,8 @@ export interface ContentIssue {
   severity: "low" | "medium" | "high";
   message: string;
   context?: string;
+  suggestion?: string;
+  location?: string;
 }
 
 export interface ContentCheckReport {

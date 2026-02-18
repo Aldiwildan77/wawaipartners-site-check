@@ -16,6 +16,8 @@ export interface ContentIssue {
   severity: string;
   message: string;
   context?: string;
+  suggestion?: string;
+  location?: string;
 }
 
 export interface UIAdviceItem {
