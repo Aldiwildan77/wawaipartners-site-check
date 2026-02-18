@@ -28,9 +28,59 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
 
   const normalizedStartUrl = normalizeUrl(startUrl);
 
-  const queue: Array<{ url: string; depth: number }> = [{ url: normalizedStartUrl, depth: 0 }];
+  const queue: Array<{ url: string; depth: number }> = [];
 
-  // Fetch and parse robots.txt to discover additional URLs
+  // --- Phase 1: Crawl the start URL first and discover links from it ---
+  logger.info("[crawler] Phase 1: Fetching start URL", { url: normalizedStartUrl });
+
+  visited.add(normalizedStartUrl);
+
+  try {
+    const html = await fetchHtml(normalizedStartUrl, options.timeoutMs);
+    const extracted = extractLinks(html, normalizedStartUrl);
+    const { links, emails } = extracted;
+
+    allLinks.push(...links.map((link) => ({ url: link, foundOn: normalizedStartUrl })));
+    emails.forEach((email) => allEmails.add(email));
+
+    // Run content checker and UI advisor on the start URL
+    if (shouldCheckContent) {
+      contentReport = await checkContent(html, normalizedStartUrl);
+    }
+    if (shouldCheckUI) {
+      uiAdviceReport = await analyzeUI(html, normalizedStartUrl);
+    }
+
+    pages.push({ url: normalizedStartUrl, html, links });
+
+    // Add discovered same-domain links to the traversal queue
+    for (const link of links) {
+      try {
+        const normalized = normalizeUrl(link);
+        const url = new URL(normalized);
+        if (!isSameRootDomain(base, url)) continue;
+        if (!isHtmlUrl(url)) continue;
+        if (visited.has(normalized)) continue;
+        queue.push({ url: normalized, depth: 1 });
+      } catch {
+        // Skip invalid URLs
+      }
+    }
+
+    logger.info("[crawler] Phase 1 complete", {
+      linksFound: links.length,
+      internalQueued: queue.length,
+    });
+  } catch (err) {
+    logger.warn("[crawler] Failed to fetch start URL", {
+      url: normalizedStartUrl,
+      err: (err as Error).message,
+    });
+  }
+
+  // --- Phase 2: Supplement with robots.txt and sitemap discovery ---
+  logger.info("[crawler] Phase 2: Discovering pages from robots.txt and sitemaps");
+
   try {
     const robotsData = await fetchRobotsTxt(startUrl, options.timeoutMs);
 
@@ -38,7 +88,7 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
     for (const path of robotsData.allowedPaths) {
       const normalized = normalizeUrl(path);
       if (!visited.has(normalized)) {
-        queue.push({ url: normalized, depth: 0 });
+        queue.push({ url: normalized, depth: 1 });
       }
     }
 
@@ -68,18 +118,21 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
           sitemapPages.add(normalized);
           sitemapUrlsFound++;
 
-          // Add to crawl queue if not visited
+          // Add to crawl queue if not already visited or queued
           if (!visited.has(normalized)) {
-            queue.push({ url: normalized, depth: 0 });
+            queue.push({ url: normalized, depth: 1 });
           }
         }
       }
     }
 
-    logger.info("[crawler] Sitemap pages found", { count: sitemapUrlsFound });
+    logger.info("[crawler] Phase 2 complete", { sitemapUrlsFound, queueSize: queue.length });
   } catch (err) {
-    logger.warn("[crawler] Error processing robots.txt", { err: (err as Error).message });
+    logger.warn("[crawler] Error processing robots.txt/sitemaps", { err: (err as Error).message });
   }
+
+  // --- Phase 3: BFS traversal of discovered pages ---
+  logger.info("[crawler] Phase 3: Traversing discovered pages", { queueSize: queue.length });
 
   while (queue.length > 0 && visited.size < options.maxPages) {
     const current = queue.shift()!;
@@ -99,16 +152,6 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
       // Collect all emails
       emails.forEach((email) => allEmails.add(email));
 
-      // Run content checker and UI advisor ONLY on the main requested URL (not subdomains)
-      if (current.url === normalizedStartUrl) {
-        if (shouldCheckContent && !contentReport) {
-          contentReport = await checkContent(html, current.url);
-        }
-        if (shouldCheckUI && !uiAdviceReport) {
-          uiAdviceReport = await analyzeUI(html, current.url);
-        }
-      }
-
       pages.push({
         url: current.url,
         html,
@@ -116,17 +159,21 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
       });
 
       for (const link of links) {
-        const normalized = normalizeUrl(link);
-        const url = new URL(normalized);
+        try {
+          const normalized = normalizeUrl(link);
+          const url = new URL(normalized);
 
-        if (!isSameRootDomain(base, url)) continue;
-        if (!isHtmlUrl(url)) continue;
-        if (visited.has(normalized)) continue;
+          if (!isSameRootDomain(base, url)) continue;
+          if (!isHtmlUrl(url)) continue;
+          if (visited.has(normalized)) continue;
 
-        queue.push({
-          url: normalized,
-          depth: current.depth + 1,
-        });
+          queue.push({
+            url: normalized,
+            depth: current.depth + 1,
+          });
+        } catch {
+          // Skip invalid URLs
+        }
       }
     } catch (err) {
       logger.warn("[crawler] Skipping URL", { url: current.url, err: (err as Error).message });
@@ -146,6 +193,14 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
   // Combine crawled pages with sitemap-only pages for comprehensive page list
   const allPageUrls = new Set([...pages.map((p) => p.url), ...sitemapPages]);
   const sitemapOnlyPages = [...sitemapPages].filter((url) => !visited.has(url));
+
+  if (pages.length === 0) {
+    logger.warn("[crawler] No pages could be crawled", {
+      startUrl: normalizedStartUrl,
+      queueProcessed: visited.size,
+      sitemapPages: sitemapPages.size,
+    });
+  }
 
   logger.info("[crawler] Crawl complete", {
     total: allPageUrls.size,

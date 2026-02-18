@@ -37,15 +37,22 @@ export interface UIAdviceItem {
     | "accessibility"
     | "performance"
     | "responsive"
-    | "ux";
+    | "ux"
+    | "visual_design"
+    | "content"
+    | "trust"
+    | "cta";
   severity: "low" | "medium" | "high";
   issue: string;
+  detail: string;
   recommendation: string;
 }
 
 export interface UIAdviceReport {
   url: string;
   advice: UIAdviceItem[];
+  quickWins: string[];
+  executiveSummary: string;
   totalAdvice: number;
   desktopIssues: number;
   mobileIssues: number;
