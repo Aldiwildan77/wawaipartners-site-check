@@ -6,8 +6,16 @@
   "main": "src/main.ts",
   "scripts": {
     "dev": "tsx watch src/main.ts",
-    "start": "node --loader tsx src/main.ts",
+    "dev:api": "tsx watch src/cmd/api.ts",
+    "dev:worker": "tsx watch src/cmd/worker.ts",
+    "run": "tsx src/main.ts",
+    "run:api": "tsx src/cmd/api.ts",
+    "run:worker": "tsx src/cmd/worker.ts",
+    "start:api": "node dist/cmd/api.js",
+    "start:worker": "node dist/cmd/worker.js",
+    "start": "node dist/main.js",
     "build": "tsc -b",
+    "prebuild": "rm -rf dist",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write ."

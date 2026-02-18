@@ -9,7 +9,6 @@ import {
   ScanForm,
   ScanningState,
 } from '../components/scan';
-import { Toast } from '../components/Toast';
 import { useTheme } from '../hooks/useTheme';
 import {
   cancelScan,
@@ -60,18 +59,12 @@ export function HomePage() {
   const { theme, toggleTheme } = useTheme();
   const [state, setState] = useState<AppState>('idle');
   const [url, setUrl] = useState('');
-  const [selectedChecks, setSelectedChecks] = useState<string[]>([
-    'page_counter',
-    'link_checker',
-    'content_checker',
-    'ui_advice',
-  ]);
+  const [selectedChecks, setSelectedChecks] = useState<string[]>([]);
   const [scanId, setScanId] = useState<string | null>(null);
   const [scanResult, setScanResult] = useState<CrawlResult | null>(null);
   const [scanChecks, setScanChecks] = useState<string[]>([]);
   const [completedAt, setCompletedAt] = useState<string>('');
   const [email, setEmail] = useState('');
-  const [showChecksMenu, setShowChecksMenu] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
   const [scanStatus, setScanStatus] =
@@ -224,7 +217,6 @@ export function HomePage() {
     setError(null);
     setProgress(0);
     setScanStatus('pending');
-    setShowChecksMenu(false);
   };
 
   return (
@@ -242,8 +234,6 @@ export function HomePage() {
             onCheckToggle={handleCheckToggle}
             onSubmit={handleStartScan}
             availableChecks={AVAILABLE_CHECKS}
-            showChecksMenu={showChecksMenu}
-            onToggleChecksMenu={() => setShowChecksMenu(!showChecksMenu)}
           />
         )}
 
@@ -287,19 +277,57 @@ export function HomePage() {
         <Footer />
       )}
 
-      {/* Toast notification */}
+      {/* Scan started modal */}
       {showToast && toastScanId && (
-        <Toast
-          message="Scan started! We'll email you the results when it's done."
-          type='success'
-          onClose={() => setShowToast(false)}
-          action={{
-            label: 'View Live Progress',
-            onClick: () => {
-              navigate(`/result/${toastScanId}`);
-            },
-          }}
-        />
+        <div className='fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm'>
+          <div className='bg-surface rounded-2xl border border-border shadow-2xl p-8 max-w-md w-full text-center space-y-6 animate-scale-in'>
+            <div className='flex items-center justify-center'>
+              <div className='w-16 h-16 rounded-full bg-green-500/10 border border-green-500/30 flex items-center justify-center'>
+                <svg
+                  width='32'
+                  height='32'
+                  viewBox='0 0 24 24'
+                  fill='none'
+                  stroke='currentColor'
+                  strokeWidth='2'
+                  className='text-green-500'
+                >
+                  <path d='M22 11.08V12a10 10 0 1 1-5.93-9.14'></path>
+                  <polyline points='22 4 12 14.01 9 11.01'></polyline>
+                </svg>
+              </div>
+            </div>
+            <div className='space-y-2'>
+              <h2 className='text-2xl font-bold text-text-primary'>
+                Scan Started!
+              </h2>
+              <p className='text-text-secondary'>
+                We'll email you the results when the scan is complete. You can
+                also watch the live progress.
+              </p>
+            </div>
+            <div className='space-y-3'>
+              <button
+                onClick={() => {
+                  navigate(`/result/${toastScanId}`);
+                  setShowToast(false);
+                }}
+                className='w-full h-11 px-5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-sm md:text-base transition-opacity shadow-sm'
+              >
+                View Live Progress
+              </button>
+              <button
+                onClick={() => {
+                  setShowToast(false);
+                  setToastScanId(null);
+                }}
+                className='w-full h-11 px-5 bg-background hover:bg-border border border-border text-text-primary rounded-lg font-semibold text-sm md:text-base transition-colors'
+              >
+                Scan Another Website
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

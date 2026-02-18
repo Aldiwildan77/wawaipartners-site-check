@@ -39,59 +39,64 @@ export function ResultPage() {
     }
 
     const email = searchParams.get('email');
-
-    // Show toast if coming from email submission
     if (email) {
       setShowToast(true);
     }
 
-    const startPolling = () => {
-      pollRef.current = setInterval(async () => {
-        try {
-          const status = await getScanStatus(id);
-          setScanStatus(status.status);
-          setProgress(status.progress ?? 0);
+    let cancelled = false;
 
-          if (status.status === 'completed') {
-            // Stop polling and fetch results
-            if (pollRef.current) {
-              clearInterval(pollRef.current);
-              pollRef.current = null;
-            }
+    const checkStatus = async (): Promise<boolean> => {
+      try {
+        const status = await getScanStatus(id);
+        if (cancelled) return true;
 
-            setScanning(false);
-            const data = await getScanResult(id);
+        setScanStatus(status.status);
+        setProgress(status.progress ?? 0);
 
-            if (!data.result) {
-              throw new Error('No result data available');
-            }
-
-            setResultData(data);
-          } else if (status.status === 'failed') {
-            if (pollRef.current) {
-              clearInterval(pollRef.current);
-              pollRef.current = null;
-            }
-
-            setScanning(false);
-            setError('Scan failed. The website may be unreachable or took too long to respond.');
-          }
-        } catch (err) {
+        if (status.status === 'completed') {
           if (pollRef.current) {
             clearInterval(pollRef.current);
             pollRef.current = null;
           }
-
+          const data = await getScanResult(id);
+          if (cancelled) return true;
+          if (!data.result) throw new Error('No result data available');
+          setResultData(data);
           setScanning(false);
-          setError(err instanceof Error ? err.message : 'Connection error');
+          return true;
+        } else if (status.status === 'failed') {
+          if (pollRef.current) {
+            clearInterval(pollRef.current);
+            pollRef.current = null;
+          }
+          setScanning(false);
+          setError('Scan failed. The website may be unreachable or took too long to respond.');
+          return true;
         }
-      }, 2000);
+        return false;
+      } catch (err) {
+        if (cancelled) return true;
+        if (pollRef.current) {
+          clearInterval(pollRef.current);
+          pollRef.current = null;
+        }
+        setScanning(false);
+        setError(err instanceof Error ? err.message : 'Connection error');
+        return true;
+      }
     };
 
-    // Start polling immediately
-    startPolling();
+    // Check immediately on mount, then poll every 2s if not done
+    checkStatus().then((done) => {
+      if (!done && !cancelled) {
+        pollRef.current = setInterval(() => {
+          checkStatus();
+        }, 2000);
+      }
+    });
 
     return () => {
+      cancelled = true;
       if (pollRef.current) {
         clearInterval(pollRef.current);
         pollRef.current = null;
