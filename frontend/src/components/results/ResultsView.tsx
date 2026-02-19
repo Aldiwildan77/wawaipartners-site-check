@@ -64,7 +64,8 @@ export function ResultsView({
           {url}
           {result.emails && result.emails.length > 0 && (
             <span className='ml-2 text-xs text-text-secondary'>
-              • {result.emails.length} email{result.emails.length !== 1 ? 's' : ''} found
+              • {result.emails.length} email
+              {result.emails.length !== 1 ? 's' : ''} found
             </span>
           )}
         </p>
@@ -95,7 +96,9 @@ export function ResultsView({
         </div>
         <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
           <div
-            className={`text-lg md:text-xl font-bold ${totalIssues > 0 ? 'text-red-400' : 'text-green-500'}`}
+            className={`text-lg md:text-xl font-bold ${
+              totalIssues > 0 ? 'text-red-400' : 'text-green-500'
+            }`}
           >
             {totalIssues}
           </div>
@@ -105,7 +108,11 @@ export function ResultsView({
         </div>
         <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
           <div
-            className={`text-lg md:text-xl font-bold ${(result.contentReport?.totalIssues || 0) > 0 ? 'text-yellow-500' : 'text-green-500'}`}
+            className={`text-lg md:text-xl font-bold ${
+              (result.contentReport?.totalIssues || 0) > 0
+                ? 'text-yellow-500'
+                : 'text-green-500'
+            }`}
           >
             {result.contentReport?.totalIssues || 0}
           </div>
@@ -144,7 +151,9 @@ export function ResultsView({
                 strokeWidth='2'
                 strokeLinecap='round'
                 strokeLinejoin='round'
-                className={`transition-transform ${expandedSections.page_counter ? 'rotate-180' : ''}`}
+                className={`transition-transform ${
+                  expandedSections.page_counter ? 'rotate-180' : ''
+                }`}
               >
                 <polyline points='6 9 12 15 18 9'></polyline>
               </svg>
@@ -185,7 +194,9 @@ export function ResultsView({
                 strokeWidth='2'
                 strokeLinecap='round'
                 strokeLinejoin='round'
-                className={`transition-transform ${expandedSections.emails ? 'rotate-180' : ''}`}
+                className={`transition-transform ${
+                  expandedSections.emails ? 'rotate-180' : ''
+                }`}
               >
                 <polyline points='6 9 12 15 18 9'></polyline>
               </svg>
@@ -217,7 +228,9 @@ export function ResultsView({
                 strokeWidth='2'
                 strokeLinecap='round'
                 strokeLinejoin='round'
-                className={`transition-transform ${expandedSections.link_checker ? 'rotate-180' : ''}`}
+                className={`transition-transform ${
+                  expandedSections.link_checker ? 'rotate-180' : ''
+                }`}
               >
                 <polyline points='6 9 12 15 18 9'></polyline>
               </svg>
@@ -249,7 +262,9 @@ export function ResultsView({
                 strokeWidth='2'
                 strokeLinecap='round'
                 strokeLinejoin='round'
-                className={`transition-transform ${expandedSections.content_checker ? 'rotate-180' : ''}`}
+                className={`transition-transform ${
+                  expandedSections.content_checker ? 'rotate-180' : ''
+                }`}
               >
                 <polyline points='6 9 12 15 18 9'></polyline>
               </svg>
@@ -281,7 +296,9 @@ export function ResultsView({
                 strokeWidth='2'
                 strokeLinecap='round'
                 strokeLinejoin='round'
-                className={`transition-transform ${expandedSections.ui_advice ? 'rotate-180' : ''}`}
+                className={`transition-transform ${
+                  expandedSections.ui_advice ? 'rotate-180' : ''
+                }`}
               >
                 <polyline points='6 9 12 15 18 9'></polyline>
               </svg>
@@ -297,7 +314,7 @@ export function ResultsView({
 
       <button
         onClick={onReset}
-        className='w-full h-10 px-5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-sm md:text-base transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-sm'
+        className='w-full h-10 px-5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-sm md:text-base transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-sm cursor-pointer'
       >
         Start New Scan
       </button>

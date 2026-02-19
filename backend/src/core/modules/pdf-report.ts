@@ -17,10 +17,8 @@ export async function generateScanReportPdf(
 ): Promise<Buffer> {
   const { url, scanId, completedAt, checks, result } = data;
 
-  // Build HTML content for PDF
   const content = buildReportContent(url, scanId, completedAt, checks, result);
 
-  // Generate PDF
   const pdfResult = await pdfGenerator.generateFromHtml({
     html: content,
     options: {
@@ -60,7 +58,14 @@ function buildReportContent(
   checks: string[],
   result: CrawlResult,
 ): string {
-  const checksSections = buildChecksSections(result);
+  const totalLinkIssues =
+    (result.linkReport?.broken.length || 0) +
+    (result.linkReport?.serverError.length || 0) +
+    (result.linkReport?.blocked.length || 0) +
+    (result.linkReport?.failed.length || 0);
+
+  const summaryCards = buildSummaryCards(result, totalLinkIssues);
+  const checksSections = buildChecksSections(result, totalLinkIssues);
 
   const html = TemplateBuilder.create()
     .setBaseHtml(
@@ -70,166 +75,336 @@ function buildReportContent(
 <head>
   <meta charset="UTF-8">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      font-size: 11pt;
-      line-height: 1.6;
+      font-size: 10pt;
+      line-height: 1.5;
       color: #111827;
+      background: #ffffff;
     }
-    .container {
-      padding: 20px;
-    }
+
+    .container { padding: 20px; }
+
+    /* ── Header ── */
     .header {
       text-align: center;
       border-bottom: 3px solid #2563eb;
       padding-bottom: 20px;
-      margin-bottom: 30px;
+      margin-bottom: 24px;
     }
-    .header h1 {
-      color: #2563eb;
-      font-size: 28pt;
-      margin-bottom: 10px;
-    }
-    .header p {
-      color: #6b7280;
-      font-size: 12pt;
-    }
+    .header h1 { color: #2563eb; font-size: 26pt; margin-bottom: 6px; }
+    .header .subtitle { color: #6b7280; font-size: 11pt; }
+
+    /* ── Meta box ── */
     .meta-box {
-      background-color: #f9fafb;
+      background: #f9fafb;
       border-left: 4px solid #2563eb;
-      padding: 15px;
-      margin-bottom: 25px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      border-radius: 0 6px 6px 0;
     }
-    .meta-item {
-      margin-bottom: 8px;
-    }
-    .meta-label {
-      font-weight: 600;
-      color: #6b7280;
-      display: inline-block;
-      min-width: 120px;
-    }
-    .meta-value {
-      color: #111827;
-    }
-    .checks-box {
-      margin-bottom: 25px;
-    }
+    .meta-item { margin-bottom: 5px; font-size: 9.5pt; }
+    .meta-label { font-weight: 600; color: #6b7280; display: inline-block; min-width: 120px; }
+    .meta-value { color: #111827; }
+
+    /* ── Checks performed ── */
+    .checks-row { margin-bottom: 20px; }
     .check-badge {
       display: inline-block;
-      background-color: #eff6ff;
+      background: #eff6ff;
       color: #2563eb;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 4px;
-      margin-right: 6px;
-      margin-bottom: 6px;
-      font-size: 9pt;
-      font-weight: 500;
+      margin-right: 5px;
+      font-size: 8.5pt;
+      font-weight: 600;
     }
-    h2 {
-      color: #111827;
+
+    /* ── Stat card grid ── */
+    .stat-grid {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .stat-grid-5 { grid-template-columns: repeat(5, 1fr); }
+    .stat-grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .stat-grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+    .stat-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .stat-label {
+      font-size: 8.5pt;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .stat-value {
       font-size: 18pt;
-      margin-top: 25px;
-      margin-bottom: 15px;
-      padding-bottom: 8px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .stat-blue   { color: #2563eb; }
+    .stat-green  { color: #22c55e; }
+    .stat-red    { color: #ef4444; }
+    .stat-yellow { color: #f59e0b; }
+    .stat-dark   { color: #111827; }
+
+    /* ── Section wrapper ── */
+    .section { margin-bottom: 28px; page-break-inside: avoid; }
+
+    /* ── Section heading row (icon + title) ── */
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
       border-bottom: 2px solid #e5e7eb;
     }
-    .section {
-      background-color: #f9fafb;
-      border-left: 4px solid #10b981;
-      padding: 15px;
-      margin-bottom: 15px;
-      page-break-inside: avoid;
+    .icon-badge {
+      width: 40px;
+      height: 40px;
+      background: #eff6ff;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18pt;
+      flex-shrink: 0;
     }
-    .section.has-issues {
-      border-left-color: #f59e0b;
-      background-color: #fffbeb;
-    }
-    .section h3 {
-      color: #111827;
-      font-size: 14pt;
-      margin-bottom: 10px;
-    }
-    .section p {
-      margin: 6px 0;
-      font-size: 10pt;
-    }
-    .badge {
-      display: inline-block;
-      padding: 2px 6px;
-      border-radius: 3px;
-      font-weight: 600;
-      font-size: 9pt;
-    }
-    .badge-success {
-      background-color: #d1fae5;
-      color: #065f46;
-    }
-    .badge-error {
-      background-color: #fee2e2;
-      color: #991b1b;
-    }
-    .badge-warning {
-      background-color: #fef3c7;
-      color: #92400e;
-    }
-    .badge-info {
-      background-color: #dbeafe;
-      color: #1e40af;
-    }
-    .success-msg {
-      color: #065f46;
-      font-weight: 500;
-    }
-    ul {
-      margin: 10px 0;
-      padding-left: 20px;
-    }
-    li {
-      margin-bottom: 8px;
-      font-size: 10pt;
-    }
-    a {
-      color: #2563eb;
-      text-decoration: underline;
-    }
-    .url-link {
+    .section-title { font-size: 15pt; font-weight: 700; color: #111827; }
+    .section-sub   { font-size: 9pt; color: #6b7280; margin-top: 2px; }
+
+    /* ── Page list card ── */
+    .page-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 8.5pt;
       color: #2563eb;
       word-break: break-all;
     }
-    .summary-box {
-      background-color: #eff6ff;
-      border: 1px solid #2563eb;
-      padding: 15px;
-      margin: 20px 0;
+
+    /* ── Success message ── */
+    .success-msg {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
       border-radius: 6px;
+      padding: 10px 14px;
+      color: #166534;
+      font-weight: 500;
+      font-size: 9.5pt;
     }
-    .summary-box h3 {
+
+    /* ── Link issue card ── */
+    .link-card {
+      border-left: 3px solid #e5e7eb;
+      background: #f9fafb;
+      border-radius: 0 6px 6px 0;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      page-break-inside: avoid;
+    }
+    .link-card.broken       { border-left-color: #ef4444; }
+    .link-card.server_error { border-left-color: #f97316; }
+    .link-card.blocked      { border-left-color: #eab308; }
+    .link-card.failed       { border-left-color: #6b7280; }
+
+    .link-url {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 8.5pt;
       color: #2563eb;
-      margin-bottom: 10px;
+      word-break: break-all;
+      margin-bottom: 4px;
     }
+    .link-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 3px; }
+    .link-founda {
+      font-size: 8pt;
+      color: #6b7280;
+      font-family: 'Courier New', Courier, monospace;
+      word-break: break-all;
+    }
+
+    /* ── Type badges ── */
+    .type-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 8pt;
+      font-weight: 600;
+    }
+    /* Link type badge colors */
+    .tb-broken       { background: #fee2e2; color: #dc2626; }
+    .tb-server_error { background: #ffedd5; color: #ea580c; }
+    .tb-blocked      { background: #fef9c3; color: #a16207; }
+    .tb-failed       { background: #f3f4f6; color: #4b5563; }
+    /* Content type badge colors */
+    .tb-spelling     { background: #fee2e2; color: #dc2626; }
+    .tb-grammar      { background: #ffedd5; color: #ea580c; }
+    .tb-placeholder  { background: #f3e8ff; color: #9333ea; }
+    .tb-quality      { background: #e0f2fe; color: #0284c7; }
+    /* Severity badge colors */
+    .sb-high         { background: #fee2e2; color: #dc2626; }
+    .sb-medium       { background: #fef9c3; color: #a16207; }
+    .sb-low          { background: #dbeafe; color: #1d4ed8; }
+
+    /* ── HTTP code chip ── */
+    .http-chip {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 8pt;
+      font-weight: 700;
+      font-family: 'Courier New', Courier, monospace;
+    }
+    .hc-broken       { background: #fecaca; color: #991b1b; }
+    .hc-server_error { background: #fed7aa; color: #9a3412; }
+    .hc-blocked      { background: #fef08a; color: #854d0e; }
+    .hc-failed       { background: #e5e7eb; color: #374151; }
+
+    /* ── Content issue card ── */
+    .content-card {
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      page-break-inside: avoid;
+    }
+    .content-card.high   { background: #fef2f2; border: 1px solid #fca5a5; }
+    .content-card.medium { background: #fefce8; border: 1px solid #fde68a; }
+    .content-card.low    { background: #eff6ff; border: 1px solid #bfdbfe; }
+
+    .content-card-head { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+    .content-msg   { font-size: 9.5pt; font-weight: 600; color: #111827; margin-bottom: 4px; }
+    .content-ctx   { font-size: 8.5pt; color: #6b7280; font-style: italic; margin-bottom: 3px; }
+    .content-sug   { font-size: 8.5pt; color: #166534; margin-bottom: 3px; }
+    .content-loc   {
+      font-size: 8pt;
+      color: #6b7280;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    /* ── Placeholder warning box ── */
+    .warn-box {
+      background: #fefce8;
+      border-left: 3px solid #f59e0b;
+      padding: 10px 12px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 12px;
+      font-size: 9pt;
+      color: #78350f;
+    }
+
+    /* ── Executive summary box ── */
+    .exec-box {
+      background: #eff6ff;
+      border-left: 3px solid #2563eb;
+      padding: 12px 14px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 14px;
+      font-size: 9.5pt;
+      color: #1e3a8a;
+      line-height: 1.6;
+    }
+
+    /* ── Quick wins box ── */
+    .qw-box {
+      background: #f0fdf4;
+      border-left: 3px solid #22c55e;
+      padding: 12px 14px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 14px;
+    }
+    .qw-title { font-size: 9.5pt; font-weight: 700; color: #166534; margin-bottom: 6px; }
+    .qw-item  { font-size: 9pt; color: #14532d; margin-bottom: 4px; padding-left: 4px; }
+
+    /* ── UI advice card ── */
+    .advice-card {
+      border-left: 3px solid #e5e7eb;
+      background: #f9fafb;
+      border-radius: 0 6px 6px 0;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      page-break-inside: avoid;
+    }
+    .advice-card.high   { border-left-color: #ef4444; }
+    .advice-card.medium { border-left-color: #f59e0b; }
+    .advice-card.low    { border-left-color: #3b82f6; }
+
+    .advice-card-head { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+    .device-icon { font-size: 11pt; }
+    .advice-issue  { font-size: 9.5pt; font-weight: 700; color: #111827; margin-bottom: 4px; }
+    .advice-detail { font-size: 9pt; color: #6b7280; margin-bottom: 6px; }
+    .advice-rec    { font-size: 9pt; color: #111827; margin-bottom: 6px; }
+
+    /* ── Code example block ── */
+    .code-block {
+      background: #1a1a1a;
+      color: #4ade80;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 8pt;
+      padding: 8px 12px;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-top: 4px;
+    }
+
+    /* ── Stat pill row ── */
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 8.5pt;
+      font-weight: 600;
+    }
+    .pill-blue   { background: #dbeafe; color: #1d4ed8; }
+    .pill-red    { background: #fee2e2; color: #dc2626; }
+    .pill-yellow { background: #fef9c3; color: #a16207; }
+    .pill-gray   { background: #f3f4f6; color: #4b5563; }
+
+    /* ── Footer ── */
     .footer {
-      margin-top: 40px;
-      padding-top: 15px;
+      margin-top: 36px;
+      padding-top: 14px;
       border-top: 2px solid #e5e7eb;
       text-align: center;
       color: #6b7280;
+      font-size: 8.5pt;
+    }
+    .footer strong { color: #111827; }
+
+    /* ── Section divider label ── */
+    .sub-label {
       font-size: 9pt;
+      font-weight: 600;
+      color: #374151;
+      margin: 12px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
   </style>
 </head>
 <body>
   <div class="container">
+
+    <!-- Header -->
     <div class="header">
       <h1>Website QA Report</h1>
-      <p>Comprehensive Quality Assessment</p>
+      <p class="subtitle">Comprehensive Quality Assessment by Wawai Partners</p>
     </div>
 
+    <!-- Meta -->
     <div class="meta-box">
       <div class="meta-item">
         <span class="meta-label">Website URL:</span>
@@ -245,26 +420,23 @@ function buildReportContent(
       </div>
     </div>
 
-    <div class="checks-box">
-      <strong>Checks Performed:</strong><br>
-      ${checks.map((check) => `<span class="check-badge">${check.replace(/_/g, " ").toUpperCase()}</span>`).join("")}
+    <!-- Checks performed -->
+    <div class="checks-row">
+      <span style="font-size:9pt; color:#6b7280; font-weight:600; margin-right:8px;">CHECKS PERFORMED:</span>
+      ${checks.map((c) => `<span class="check-badge">${c.replace(/_/g, " ").toUpperCase()}</span>`).join("")}
     </div>
 
-    <div class="summary-box">
-      <h3>Summary</h3>
-      <p><strong>Pages Found:</strong> ${result.pageCount}</p>
-      <p><strong>Links Checked:</strong> ${result.linkReport?.total || 0} (${result.linkReport?.ok || 0} working, ${(result.linkReport?.broken.length || 0) + (result.linkReport?.serverError.length || 0) + (result.linkReport?.blocked.length || 0) + (result.linkReport?.failed.length || 0)} broken)</p>
-      <p><strong>Content Issues:</strong> ${result.contentReport?.totalIssues || 0}</p>
-      <p><strong>UI Suggestions:</strong> ${result.uiAdviceReport?.totalAdvice || 0}</p>
-    </div>
+    <!-- Summary stat cards -->
+    ${summaryCards}
 
-    <h2>Detailed Results</h2>
+    <!-- Detailed sections -->
     ${checksSections}
 
     <div class="footer">
       <p><strong>Made with love by Wawai Partners</strong></p>
       <p>https://sitecheck.wawaipartners.com</p>
     </div>
+
   </div>
 </body>
 </html>
@@ -275,30 +447,85 @@ function buildReportContent(
   return html;
 }
 
+/** Five-card summary row */
+function buildSummaryCards(result: CrawlResult, totalLinkIssues: number): string {
+  const contentIssues = result.contentReport?.totalIssues || 0;
+  const uiTips = result.uiAdviceReport?.totalAdvice || 0;
+  const linksOk = result.linkReport?.ok || 0;
+
+  return `
+    <div class="stat-grid stat-grid-5" style="margin-bottom:28px;">
+      <div class="stat-card">
+        <div class="stat-label">Pages Found</div>
+        <div class="stat-value stat-blue">${result.pageCount || 0}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Links OK</div>
+        <div class="stat-value stat-green">${linksOk}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Link Issues</div>
+        <div class="stat-value ${totalLinkIssues > 0 ? "stat-red" : "stat-green"}">${totalLinkIssues}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Content Issues</div>
+        <div class="stat-value ${contentIssues > 0 ? "stat-yellow" : "stat-green"}">${contentIssues}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">UI Tips</div>
+        <div class="stat-value stat-blue">${uiTips}</div>
+      </div>
+    </div>
+  `;
+}
+
 /**
  * Build checks sections for PDF
  */
-function buildChecksSections(result: CrawlResult): string {
+function buildChecksSections(result: CrawlResult, totalLinkIssues: number): string {
   const sections: string[] = [];
 
-  // Page Counter
+  // ── Page Counter ──────────────────────────────────────────────────────
   if (result.pageUrls || result.pages) {
     const totalPages = result.pageCount || result.pages?.length || 0;
     const allPageUrls = result.pageUrls || result.pages?.map((p) => p.url) || [];
+    const subCount = result.subdomainPageCount || 0;
+    const sitemapCount = result.sitemapUrlsFound || 0;
+
+    const statCards = [
+      `<div class="stat-card"><div class="stat-label">Total Pages</div><div class="stat-value stat-blue">${totalPages}</div></div>`,
+      subCount > 0
+        ? `<div class="stat-card"><div class="stat-label">Subdomain Pages</div><div class="stat-value stat-dark">${subCount}</div></div>`
+        : "",
+      sitemapCount > 0
+        ? `<div class="stat-card"><div class="stat-label">Sitemap URLs</div><div class="stat-value stat-dark">${sitemapCount}</div></div>`
+        : "",
+    ]
+      .filter(Boolean)
+      .join("");
+
+    const cols = [subCount > 0, sitemapCount > 0].filter(Boolean).length + 1;
+    const gridClass = cols >= 3 ? "stat-grid-3" : cols === 2 ? "stat-grid-2" : "stat-grid-2";
 
     sections.push(`
       <div class="section">
-        <h3>📊 Page Counter</h3>
-        <p><strong>Total Pages:</strong> ${totalPages}</p>
-        <p><strong>Subdomain Pages:</strong> ${result.subdomainPageCount || 0}</p>
-        ${result.sitemapUrlsFound ? `<p><strong>Found in Sitemap:</strong> ${result.sitemapUrlsFound}</p>` : ""}
+        <div class="section-head">
+          <div class="icon-badge">📊</div>
+          <div>
+            <div class="section-title">Page Counter</div>
+            <div class="section-sub">${totalPages} page${totalPages !== 1 ? "s" : ""} discovered</div>
+          </div>
+        </div>
+
+        <div class="stat-grid ${gridClass}" style="margin-bottom:14px;">
+          ${statCards}
+        </div>
+
         ${
-          totalPages > 0
+          allPageUrls.length > 0
             ? `
-          <p><strong>All Pages (${totalPages}):</strong></p>
-          <ul>
-            ${allPageUrls.map((url) => `<li><a href="${url}" target="_blank">${url}</a></li>`).join("")}
-          </ul>
+          <div class="sub-label">All Pages (${allPageUrls.length})</div>
+          ${allPageUrls.map((u) => `<div class="page-card">${escapeHtml(u)}</div>`).join("")}
         `
             : ""
         }
@@ -306,140 +533,227 @@ function buildChecksSections(result: CrawlResult): string {
     `);
   }
 
-  // Link Checker
+  // ── Link Checker ──────────────────────────────────────────────────────
   if (result.linkReport) {
-    const linkReport = result.linkReport;
-    const totalBroken =
-      linkReport.broken.length +
-      linkReport.serverError.length +
-      linkReport.blocked.length +
-      linkReport.failed.length;
+    const lr = result.linkReport;
 
-    const renderLinkList = (
+    const renderLinkCards = (
       links: Array<{ url: string; httpCode: number; httpCodeText?: string; foundOn?: string }>,
-      label: string,
-      badgeClass: string,
-    ) =>
-      links.length === 0
-        ? ""
-        : `
-        <p><strong>${label} (${links.length}):</strong></p>
-        <ul>
-          ${links
+      typeKey: string,
+      typeLabel: string,
+    ) => {
+      if (links.length === 0) return "";
+      return `
+        <div class="sub-label">${typeLabel} (${links.length})</div>
+        ${links
+          .map(
+            (lk) => `
+          <div class="link-card ${typeKey}">
+            <div class="link-url">${escapeHtml(lk.url)}</div>
+            <div class="link-meta">
+              <span class="http-chip hc-${typeKey}">${lk.httpCode}${lk.httpCodeText ? " " + lk.httpCodeText : ""}</span>
+              <span class="type-badge tb-${typeKey}">${typeLabel}</span>
+            </div>
+            ${lk.foundOn ? `<div class="link-founda">Found on: ${escapeHtml(lk.foundOn)}</div>` : ""}
+          </div>
+        `,
+          )
+          .join("")}
+      `;
+    };
+
+    sections.push(`
+      <div class="section">
+        <div class="section-head">
+          <div class="icon-badge">🔗</div>
+          <div>
+            <div class="section-title">Link Checker</div>
+            <div class="section-sub">${lr.total} link${lr.total !== 1 ? "s" : ""} checked</div>
+          </div>
+        </div>
+
+        <div class="stat-grid stat-grid-3" style="margin-bottom:14px;">
+          <div class="stat-card">
+            <div class="stat-label">Total Links</div>
+            <div class="stat-value stat-dark">${lr.total}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Working</div>
+            <div class="stat-value stat-green">${lr.ok}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Issues</div>
+            <div class="stat-value ${totalLinkIssues > 0 ? "stat-red" : "stat-green"}">${totalLinkIssues}</div>
+          </div>
+        </div>
+
+        ${
+          totalLinkIssues === 0
+            ? `<div class="success-msg">✓ All links are working correctly!</div>`
+            : `
+          ${renderLinkCards(lr.broken, "broken", "Broken (404/410)")}
+          ${renderLinkCards(lr.serverError, "server_error", "Server Error (5xx)")}
+          ${renderLinkCards(lr.blocked, "blocked", "Blocked (401/403)")}
+          ${renderLinkCards(lr.failed, "failed", "Connection Failed")}
+        `
+        }
+      </div>
+    `);
+  }
+
+  // ── Content Checker ───────────────────────────────────────────────────
+  if (result.contentReport) {
+    const cr = result.contentReport;
+    const highCount = cr.issues.filter((i) => i.severity === "high").length;
+    const medCount = cr.issues.filter((i) => i.severity === "medium").length;
+    const lowCount = cr.issues.filter((i) => i.severity === "low").length;
+
+    sections.push(`
+      <div class="section">
+        <div class="section-head">
+          <div class="icon-badge">📝</div>
+          <div>
+            <div class="section-title">Content Quality</div>
+            <div class="section-sub">${cr.summary}</div>
+          </div>
+        </div>
+
+        ${
+          cr.hasPlaceholder
+            ? `
+          <div class="warn-box">
+            ⚠️ <strong>Placeholder content detected</strong> — Lorem ipsum or similar filler text was found on one or more pages.
+          </div>
+        `
+            : ""
+        }
+
+        <div class="pill-row">
+          <span class="pill pill-blue">Total: ${cr.totalIssues}</span>
+          ${highCount > 0 ? `<span class="pill pill-red">High: ${highCount}</span>` : ""}
+          ${medCount > 0 ? `<span class="pill pill-yellow">Medium: ${medCount}</span>` : ""}
+          ${lowCount > 0 ? `<span class="pill" style="background:#dbeafe;color:#1d4ed8;">Low: ${lowCount}</span>` : ""}
+        </div>
+
+        ${
+          cr.issues.length === 0
+            ? `<div class="success-msg">✓ No content issues found!</div>`
+            : cr.issues
+                .map(
+                  (issue) => `
+          <div class="content-card ${issue.severity}">
+            <div class="content-card-head">
+              <span class="type-badge tb-${issue.type}">${capitalize(issue.type)}</span>
+              <span class="type-badge sb-${issue.severity}">${capitalize(issue.severity)}</span>
+            </div>
+            <div class="content-msg">${escapeHtml(issue.message)}</div>
+            ${issue.context ? `<div class="content-ctx">"${escapeHtml(issue.context)}"</div>` : ""}
+            ${issue.suggestion ? `<div class="content-sug">💡 ${escapeHtml(issue.suggestion)}</div>` : ""}
+            ${issue.location ? `<div class="content-loc">${escapeHtml(issue.location)}</div>` : ""}
+          </div>
+        `,
+                )
+                .join("")
+        }
+      </div>
+    `);
+  }
+
+  // ── UI Advice ─────────────────────────────────────────────────────────
+  if (result.uiAdviceReport) {
+    const ur = result.uiAdviceReport;
+    const deviceIcon: Record<string, string> = {
+      desktop: "🖥️",
+      mobile: "📱",
+      tablet: "📟",
+      general: "🌐",
+    };
+
+    sections.push(`
+      <div class="section">
+        <div class="section-head">
+          <div class="icon-badge">🎨</div>
+          <div>
+            <div class="section-title">UI/UX Recommendations</div>
+            <div class="section-sub">${ur.summary || `${ur.totalAdvice} recommendation${ur.totalAdvice !== 1 ? "s" : ""} found`}</div>
+          </div>
+        </div>
+
+        ${
+          ur.executiveSummary
+            ? `<div class="exec-box">${escapeHtml(ur.executiveSummary)}</div>`
+            : ""
+        }
+
+        <div class="stat-grid stat-grid-3" style="margin-bottom:14px;">
+          <div class="stat-card">
+            <div class="stat-label">🖥️ Desktop</div>
+            <div class="stat-value stat-dark">${ur.desktopIssues}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">📱 Mobile</div>
+            <div class="stat-value stat-dark">${ur.mobileIssues}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">📟 Tablet</div>
+            <div class="stat-value stat-dark">${ur.tabletIssues}</div>
+          </div>
+        </div>
+
+        ${
+          ur.quickWins?.length > 0
+            ? `
+          <div class="qw-box">
+            <div class="qw-title">⚡ Quick Wins</div>
+            ${ur.quickWins.map((w, i) => `<div class="qw-item">${i + 1}. ${escapeHtml(w)}</div>`).join("")}
+          </div>
+        `
+            : ""
+        }
+
+        ${
+          ur.advice.length === 0
+            ? `<div class="success-msg">✓ No UI/UX issues detected!</div>`
+            : `
+          <div class="sub-label">Detailed Findings (${ur.advice.length})</div>
+          ${ur.advice
             .map(
-              (link) => `
-            <li>
-              <strong><a href="${link.url}" target="_blank">${link.url}</a></strong>
-              — <span class="badge ${badgeClass}">${link.httpCode} ${link.httpCodeText || ""}</span>
-              ${link.foundOn ? `<br><em style="color: #6b7280; font-size: 9pt;">Found on: <a href="${link.foundOn}" target="_blank">${link.foundOn}</a></em>` : ""}
-            </li>
+              (item) => `
+            <div class="advice-card ${item.severity}">
+              <div class="advice-card-head">
+                <span class="device-icon">${deviceIcon[item.device] || "🌐"}</span>
+                <span class="type-badge" style="background:#f3f4f6;color:#374151;">${capitalize(item.device)}</span>
+                <span class="type-badge" style="background:#e0f2fe;color:#0284c7;">${capitalize(item.category.replace(/_/g, " "))}</span>
+                <span class="type-badge sb-${item.severity}">${capitalize(item.severity)}</span>
+              </div>
+              <div class="advice-issue">${escapeHtml(item.issue)}</div>
+              <div class="advice-detail">${escapeHtml(item.detail)}</div>
+              <div class="advice-rec">💡 ${escapeHtml(item.recommendation)}</div>
+              ${item.codeExample ? `<div class="code-block">${escapeHtml(item.codeExample)}</div>` : ""}
+            </div>
           `,
             )
             .join("")}
-        </ul>
-      `;
-
-    sections.push(`
-      <div class="section ${totalBroken > 0 ? "has-issues" : ""}">
-        <h3>🔗 Link Checker</h3>
-        <p><strong>Total Links:</strong> ${linkReport.total}</p>
-        <p><strong>Working:</strong> <span class="badge badge-success">${linkReport.ok}</span></p>
-        <p><strong>Issues:</strong> <span class="badge ${totalBroken > 0 ? "badge-error" : "badge-success"}">${totalBroken}</span></p>
-
-        ${
-          totalBroken > 0
-            ? `
-          ${renderLinkList(linkReport.broken, "Broken Links (404/410)", "badge-error")}
-          ${renderLinkList(linkReport.serverError, "Server Errors (5xx)", "badge-error")}
-          ${renderLinkList(linkReport.blocked, "Blocked / Forbidden (401/403)", "badge-warning")}
-          ${renderLinkList(linkReport.failed, "Connection Failed (timeout/network)", "badge-warning")}
         `
-            : `<p class="success-msg">✓ All links are working correctly!</p>`
-        }
-      </div>
-    `);
-  }
-
-  // Content Checker
-  if (result.contentReport) {
-    const contentReport = result.contentReport;
-
-    sections.push(`
-      <div class="section ${contentReport.totalIssues > 0 ? "has-issues" : ""}">
-        <h3>Content Checker</h3>
-        <p><strong>Total Issues:</strong> <span class="badge ${contentReport.totalIssues > 0 ? "badge-warning" : "badge-success"}">${contentReport.totalIssues}</span></p>
-        <p><strong>Has Placeholder:</strong> ${contentReport.hasPlaceholder ? "Yes" : "No"}</p>
-        <p><strong>Summary:</strong> ${contentReport.summary}</p>
-
-        ${
-          contentReport.issues.length > 0
-            ? `
-          <p><strong>Issues (${contentReport.issues.length}):</strong></p>
-          <ul>
-            ${contentReport.issues
-              .map(
-                (issue) => `
-              <li>
-                <span class="badge badge-${issue.severity === "high" ? "error" : issue.severity === "medium" ? "warning" : "info"}">${issue.severity}</span>
-                ${issue.type}: ${issue.message}
-              </li>
-            `,
-              )
-              .join("")}
-          </ul>
-        `
-            : `<p class="success-msg">No content issues found!</p>`
-        }
-      </div>
-    `);
-  }
-
-  // UI Advice
-  if (result.uiAdviceReport) {
-    const uiReport = result.uiAdviceReport;
-
-    sections.push(`
-      <div class="section">
-        <h3>UI Advice</h3>
-        ${uiReport.executiveSummary ? `<p><strong>Summary:</strong> ${uiReport.executiveSummary}</p>` : ""}
-        <p><strong>Desktop:</strong> ${uiReport.desktopIssues} • <strong>Mobile:</strong> ${uiReport.mobileIssues} • <strong>Tablet:</strong> ${uiReport.tabletIssues}</p>
-
-        ${
-          uiReport.quickWins?.length > 0
-            ? `
-          <p><strong>Quick Wins:</strong></p>
-          <ul>
-            ${uiReport.quickWins.map((w) => `<li>${w}</li>`).join("")}
-          </ul>
-        `
-            : ""
-        }
-
-        ${
-          uiReport.advice.length > 0
-            ? `
-          <p><strong>Detailed Findings (${uiReport.advice.length}):</strong></p>
-          <ul>
-            ${uiReport.advice
-              .map(
-                (item) => `
-              <li>
-                <span class="badge badge-${item.severity === "high" ? "error" : item.severity === "medium" ? "warning" : "info"}">${item.severity}</span>
-                <span class="badge badge-info">${item.device}</span>
-                <strong>${item.issue}</strong><br/>
-                ${item.detail}<br/>
-                <em>Fix: ${item.recommendation}</em>
-              </li>
-            `,
-              )
-              .join("")}
-          </ul>
-        `
-            : `<p class="success-msg">No UI issues detected!</p>`
         }
       </div>
     `);
   }
 
   return sections.join("\n");
+}
+
+/** HTML-escape a string for safe embedding */
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/** Capitalize first letter */
+function capitalize(str: string): string {
+  return str.charAt(0).toUpperCase() + str.slice(1);
 }
