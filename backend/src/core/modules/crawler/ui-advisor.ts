@@ -134,9 +134,6 @@ Rules:
     estimated_input_tokens: Math.ceil(strippedHtml.length / 4),
     url,
   });
-  logger.debug("[ui-advisor] LLM system prompt", { system_prompt: systemPrompt });
-  logger.debug("[ui-advisor] LLM user prompt", { user_prompt: userPrompt });
-
   const llmStart = Date.now();
 
   try {
@@ -202,8 +199,6 @@ Rules:
       });
       return { advice: [], quickWins: [], executiveSummary: "" };
     }
-
-    logger.debug("[ui-advisor] LLM raw response content", { content });
 
     // Parse JSON response — strip markdown code fences if present
     const jsonMatch =
