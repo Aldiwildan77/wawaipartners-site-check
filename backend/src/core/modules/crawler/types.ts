@@ -5,6 +5,8 @@ export interface CrawlOptions {
   maxDepth: number;
   timeoutMs: number;
   checks?: CheckType[];
+  /** Called after each page is crawled with current counts */
+  onProgress?: (pagesVisited: number, maxPages: number) => void;
 }
 
 export interface CrawledPage {

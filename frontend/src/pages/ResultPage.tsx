@@ -21,11 +21,38 @@ export function ResultPage() {
   const { theme, toggleTheme } = useTheme();
   const [scanning, setScanning] = useState(true);
   const [progress, setProgress] = useState(0);
+  const [displayProgress, setDisplayProgress] = useState(0);
   const [scanStatus, setScanStatus] = useState<StatusResponse['status']>('pending');
   const [error, setError] = useState<string | null>(null);
   const [resultData, setResultData] = useState<ScanResultResponse | null>(null);
   const [showToast, setShowToast] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Keep latest backend progress in a ref so the animation interval
+  // can read it without being in the dependency array — preventing the
+  // interval from tearing down and restarting on every poll update.
+  const progressRef = useRef(progress);
+  useEffect(() => {
+    progressRef.current = progress;
+  }, [progress]);
+
+  useEffect(() => {
+    if (!scanning) {
+      setDisplayProgress(100);
+      return;
+    }
+
+    const tick = setInterval(() => {
+      setDisplayProgress((prev) => {
+        const target = progressRef.current;
+        if (prev >= target) return prev;
+        const step = Math.max((target - prev) * 0.15, 0.3);
+        return Math.min(prev + step, target);
+      });
+    }, 100);
+
+    return () => clearInterval(tick);
+  }, [scanning]); // stable — never recreated mid-scan
 
   useEffect(() => {
     if (!id) {
@@ -121,7 +148,7 @@ export function ResultPage() {
         <div className='relative z-10'>
           <ScanningState
             url={searchParams.get('url') || resultData?.url || 'Scanning...'}
-            progress={progress}
+            progress={displayProgress}
             status={scanStatus}
             checks={searchParams.get('checks')?.split(',') || []}
           />

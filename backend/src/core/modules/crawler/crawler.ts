@@ -55,6 +55,7 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
     }
 
     pages.push({ url: normalizedStartUrl, html, links });
+    options.onProgress?.(visited.size, options.maxPages);
 
     // Add discovered same-domain links to the traversal queue
     for (const link of links) {
@@ -161,6 +162,7 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
         html,
         links,
       });
+      options.onProgress?.(visited.size, options.maxPages);
 
       for (const link of links) {
         try {

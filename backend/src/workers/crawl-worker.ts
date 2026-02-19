@@ -80,6 +80,11 @@ export class CrawlWorker extends BaseWorker<CrawlJobPayload, CrawlJobResult> {
         maxPages,
         timeoutMs,
         checks: checks as never,
+        // Map pagesVisited/maxPages → 20-85% progress range
+        onProgress: (pagesVisited, max) => {
+          const crawlPct = 20 + Math.round((pagesVisited / max) * 65);
+          job.updateProgress(Math.min(crawlPct, 85)).catch(() => {});
+        },
       };
 
       await job.updateProgress(20);

@@ -341,7 +341,6 @@ function buildReportContent(
     .advice-card.low    { border-left-color: #3b82f6; }
 
     .advice-card-head { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
-    .device-icon { font-size: 11pt; }
     .advice-issue  { font-size: 9.5pt; font-weight: 700; color: #111827; margin-bottom: 4px; }
     .advice-detail { font-size: 9pt; color: #6b7280; margin-bottom: 6px; }
     .advice-rec    { font-size: 9pt; color: #111827; margin-bottom: 6px; }
@@ -513,7 +512,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
     sections.push(`
       <div class="section">
         <div class="section-head">
-          <div class="icon-badge">📊</div>
+          <div class="icon-badge">PG</div>
           <div>
             <div class="section-title">Page Counter</div>
             <div class="section-sub">${totalPages} page${totalPages !== 1 ? "s" : ""} discovered</div>
@@ -568,7 +567,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
     sections.push(`
       <div class="section">
         <div class="section-head">
-          <div class="icon-badge">🔗</div>
+          <div class="icon-badge">LK</div>
           <div>
             <div class="section-title">Link Checker</div>
             <div class="section-sub">${lr.total} link${lr.total !== 1 ? "s" : ""} checked</div>
@@ -592,7 +591,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
 
         ${
           totalLinkIssues === 0
-            ? `<div class="success-msg">✓ All links are working correctly!</div>`
+            ? `<div class="success-msg">All links are working correctly!</div>`
             : `
           ${renderLinkCards(lr.broken, "broken", "Broken (404/410)")}
           ${renderLinkCards(lr.serverError, "server_error", "Server Error (5xx)")}
@@ -614,7 +613,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
     sections.push(`
       <div class="section">
         <div class="section-head">
-          <div class="icon-badge">📝</div>
+          <div class="icon-badge">CQ</div>
           <div>
             <div class="section-title">Content Quality</div>
             <div class="section-sub">${cr.summary}</div>
@@ -625,7 +624,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
           cr.hasPlaceholder
             ? `
           <div class="warn-box">
-            ⚠️ <strong>Placeholder content detected</strong> — Lorem ipsum or similar filler text was found on one or more pages.
+            <strong>Warning: Placeholder content detected</strong> — Lorem ipsum or similar filler text was found on one or more pages.
           </div>
         `
             : ""
@@ -640,7 +639,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
 
         ${
           cr.issues.length === 0
-            ? `<div class="success-msg">✓ No content issues found!</div>`
+            ? `<div class="success-msg">No content issues found!</div>`
             : cr.issues
                 .map(
                   (issue) => `
@@ -651,7 +650,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
             </div>
             <div class="content-msg">${escapeHtml(issue.message)}</div>
             ${issue.context ? `<div class="content-ctx">"${escapeHtml(issue.context)}"</div>` : ""}
-            ${issue.suggestion ? `<div class="content-sug">💡 ${escapeHtml(issue.suggestion)}</div>` : ""}
+            ${issue.suggestion ? `<div class="content-sug">Suggestion: ${escapeHtml(issue.suggestion)}</div>` : ""}
             ${issue.location ? `<div class="content-loc">${escapeHtml(issue.location)}</div>` : ""}
           </div>
         `,
@@ -665,17 +664,17 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
   // ── UI Advice ─────────────────────────────────────────────────────────
   if (result.uiAdviceReport) {
     const ur = result.uiAdviceReport;
-    const deviceIcon: Record<string, string> = {
-      desktop: "🖥️",
-      mobile: "📱",
-      tablet: "📟",
-      general: "🌐",
+    const deviceLabel: Record<string, string> = {
+      desktop: "Desktop",
+      mobile: "Mobile",
+      tablet: "Tablet",
+      general: "General",
     };
 
     sections.push(`
       <div class="section">
         <div class="section-head">
-          <div class="icon-badge">🎨</div>
+          <div class="icon-badge">UI</div>
           <div>
             <div class="section-title">UI/UX Recommendations</div>
             <div class="section-sub">${ur.summary || `${ur.totalAdvice} recommendation${ur.totalAdvice !== 1 ? "s" : ""} found`}</div>
@@ -690,15 +689,15 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
 
         <div class="stat-grid stat-grid-3" style="margin-bottom:14px;">
           <div class="stat-card">
-            <div class="stat-label">🖥️ Desktop</div>
+            <div class="stat-label">Desktop</div>
             <div class="stat-value stat-dark">${ur.desktopIssues}</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">📱 Mobile</div>
+            <div class="stat-label">Mobile</div>
             <div class="stat-value stat-dark">${ur.mobileIssues}</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">📟 Tablet</div>
+            <div class="stat-label">Tablet</div>
             <div class="stat-value stat-dark">${ur.tabletIssues}</div>
           </div>
         </div>
@@ -707,7 +706,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
           ur.quickWins?.length > 0
             ? `
           <div class="qw-box">
-            <div class="qw-title">⚡ Quick Wins</div>
+            <div class="qw-title">Quick Wins</div>
             ${ur.quickWins.map((w, i) => `<div class="qw-item">${i + 1}. ${escapeHtml(w)}</div>`).join("")}
           </div>
         `
@@ -716,7 +715,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
 
         ${
           ur.advice.length === 0
-            ? `<div class="success-msg">✓ No UI/UX issues detected!</div>`
+            ? `<div class="success-msg">No UI/UX issues detected!</div>`
             : `
           <div class="sub-label">Detailed Findings (${ur.advice.length})</div>
           ${ur.advice
@@ -724,14 +723,13 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
               (item) => `
             <div class="advice-card ${item.severity}">
               <div class="advice-card-head">
-                <span class="device-icon">${deviceIcon[item.device] || "🌐"}</span>
-                <span class="type-badge" style="background:#f3f4f6;color:#374151;">${capitalize(item.device)}</span>
+                <span class="type-badge" style="background:#f3f4f6;color:#374151;">${deviceLabel[item.device] || capitalize(item.device)}</span>
                 <span class="type-badge" style="background:#e0f2fe;color:#0284c7;">${capitalize(item.category.replace(/_/g, " "))}</span>
                 <span class="type-badge sb-${item.severity}">${capitalize(item.severity)}</span>
               </div>
               <div class="advice-issue">${escapeHtml(item.issue)}</div>
               <div class="advice-detail">${escapeHtml(item.detail)}</div>
-              <div class="advice-rec">💡 ${escapeHtml(item.recommendation)}</div>
+              <div class="advice-rec">Fix: ${escapeHtml(item.recommendation)}</div>
               ${item.codeExample ? `<div class="code-block">${escapeHtml(item.codeExample)}</div>` : ""}
             </div>
           `,
@@ -751,7 +749,6 @@ function buildCrawlErrorBanner(crawlError: string, isBlocked?: boolean): string 
   const bg = isBlocked ? "#fefce8" : "#fef2f2";
   const border = isBlocked ? "#f59e0b" : "#ef4444";
   const color = isBlocked ? "#78350f" : "#991b1b";
-  const icon = isBlocked ? "🚫" : "⚠️";
   const title = isBlocked ? "This site blocked our crawler" : "Could not fully crawl this site";
   const detail = isBlocked
     ? "The website actively rejected requests (likely Cloudflare / WAF bot protection). Results below may be incomplete."
@@ -759,7 +756,7 @@ function buildCrawlErrorBanner(crawlError: string, isBlocked?: boolean): string 
 
   return `
     <div style="background:${bg};border-left:4px solid ${border};padding:12px 16px;border-radius:0 8px 8px 0;margin-bottom:20px;color:${color};">
-      <strong style="font-size:10pt;">${icon} ${title}</strong>
+      <strong style="font-size:10pt;">${title}</strong>
       <p style="font-size:9pt;margin-top:4px;">${detail}</p>
     </div>
   `;
