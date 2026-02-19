@@ -76,6 +76,29 @@ export function ResultsView({
         )}
       </div>
 
+      {/* Block / crawl-error banner */}
+      {result.crawlError && (
+        <div className={`rounded-xl border px-4 py-3 text-sm flex gap-3 items-start ${
+          result.isBlocked
+            ? 'bg-yellow-50 border-yellow-300 text-yellow-800 dark:bg-yellow-900/20 dark:border-yellow-700 dark:text-yellow-300'
+            : 'bg-red-50 border-red-300 text-red-800 dark:bg-red-900/20 dark:border-red-700 dark:text-red-300'
+        }`}>
+          <span className='text-lg leading-none mt-0.5'>{result.isBlocked ? '🚫' : '⚠️'}</span>
+          <div>
+            <p className='font-semibold mb-0.5'>
+              {result.isBlocked
+                ? 'This site blocked our crawler'
+                : 'Could not fully crawl this site'}
+            </p>
+            <p className='text-xs opacity-80'>
+              {result.isBlocked
+                ? 'The website actively rejected our requests (likely Cloudflare or a WAF protecting against bots). Results below may be incomplete or empty.'
+                : `Crawl error: ${result.crawlError}`}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Summary stats */}
       <div className='grid grid-cols-2 sm:grid-cols-5 gap-2 md:gap-4 animate-slide-up [animation-delay:100ms]'>
         <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>

@@ -6,6 +6,7 @@ import { extractLinks } from "./parser.js";
 import { fetchRobotsTxt, fetchSitemap } from "./robots.js";
 import { ContentCheckReport, CrawlOptions, CrawlResult, UIAdviceReport } from "./types.js";
 import { analyzeUI } from "./ui-advisor.js";
+import { isBlockError } from "./fetcher.js";
 import { isHtmlUrl, isSameRootDomain, isSubdomain, normalizeUrl } from "./url.js";
 
 export async function crawl(startUrl: string, options: CrawlOptions): Promise<CrawlResult> {
@@ -25,6 +26,8 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
   let contentReport: ContentCheckReport | null = null;
   let uiAdviceReport: UIAdviceReport | null = null;
   let sitemapUrlsFound = 0;
+  let crawlError: string | undefined;
+  let isBlocked = false;
 
   const normalizedStartUrl = normalizeUrl(startUrl);
 
@@ -72,9 +75,13 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
       internalQueued: queue.length,
     });
   } catch (err) {
+    const msg = (err as Error).message;
+    crawlError = msg;
+    isBlocked = isBlockError(err);
     logger.warn("[crawler] Failed to fetch start URL", {
       url: normalizedStartUrl,
-      err: (err as Error).message,
+      err: msg,
+      isBlocked,
     });
   }
 
@@ -218,5 +225,7 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
     contentReport,
     uiAdviceReport,
     linkReport: checkLinkResult,
+    crawlError,
+    isBlocked: isBlocked || undefined,
   };
 }

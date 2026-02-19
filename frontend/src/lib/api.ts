@@ -65,6 +65,10 @@ export interface CrawlResult {
     quickWins?: string[];
     advice: UIAdviceItem[];
   };
+  /** Error message when the start URL could not be fetched */
+  crawlError?: string;
+  /** True when the site actively blocked the crawler */
+  isBlocked?: boolean;
 }
 
 // -- API request/response types --

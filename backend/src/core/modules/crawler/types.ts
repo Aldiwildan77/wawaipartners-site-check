@@ -79,6 +79,10 @@ export interface CrawlResult {
   contentReport: ContentCheckReport | null;
   uiAdviceReport: UIAdviceReport | null;
   linkReport: LinkReport;
+  /** Set when the start URL could not be fetched (blocked, unreachable, etc.) */
+  crawlError?: string;
+  /** True when the site actively blocked the crawler (4xx rate-limit/firewall response) */
+  isBlocked?: boolean;
 }
 
 export interface LinkReport {

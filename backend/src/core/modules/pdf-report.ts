@@ -426,6 +426,9 @@ function buildReportContent(
       ${checks.map((c) => `<span class="check-badge">${c.replace(/_/g, " ").toUpperCase()}</span>`).join("")}
     </div>
 
+    <!-- Crawl error banner (if any) -->
+    ${result.crawlError ? buildCrawlErrorBanner(result.crawlError, result.isBlocked) : ""}
+
     <!-- Summary stat cards -->
     ${summaryCards}
 
@@ -741,6 +744,25 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
   }
 
   return sections.join("\n");
+}
+
+/** Banner shown when the start URL could not be crawled */
+function buildCrawlErrorBanner(crawlError: string, isBlocked?: boolean): string {
+  const bg = isBlocked ? "#fefce8" : "#fef2f2";
+  const border = isBlocked ? "#f59e0b" : "#ef4444";
+  const color = isBlocked ? "#78350f" : "#991b1b";
+  const icon = isBlocked ? "🚫" : "⚠️";
+  const title = isBlocked ? "This site blocked our crawler" : "Could not fully crawl this site";
+  const detail = isBlocked
+    ? "The website actively rejected requests (likely Cloudflare / WAF bot protection). Results below may be incomplete."
+    : `Crawl error: ${escapeHtml(crawlError)}`;
+
+  return `
+    <div style="background:${bg};border-left:4px solid ${border};padding:12px 16px;border-radius:0 8px 8px 0;margin-bottom:20px;color:${color};">
+      <strong style="font-size:10pt;">${icon} ${title}</strong>
+      <p style="font-size:9pt;margin-top:4px;">${detail}</p>
+    </div>
+  `;
 }
 
 /** HTML-escape a string for safe embedding */
