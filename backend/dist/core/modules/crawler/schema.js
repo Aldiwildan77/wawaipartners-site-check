@@ -46,6 +46,7 @@ export const uiAdviceItemSchema = z.object({
     issue: z.string(),
     detail: z.string(),
     recommendation: z.string(),
+    codeExample: z.string().optional(),
 });
 export const uiAdviceReportSchema = z.object({
     url: z.string().url(),
