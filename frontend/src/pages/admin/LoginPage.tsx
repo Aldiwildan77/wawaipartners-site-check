@@ -66,6 +66,7 @@ export function LoginPage() {
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         body: JSON.stringify({ email, code }),
       });
 
@@ -75,7 +76,6 @@ export function LoginPage() {
         throw new Error(data.message || 'Failed to verify code');
       }
 
-      localStorage.setItem('adminToken', data.token);
       navigate('/admin');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');

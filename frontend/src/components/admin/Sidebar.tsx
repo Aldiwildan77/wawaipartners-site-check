@@ -33,21 +33,15 @@ export function Sidebar() {
   };
 
   const handleLogout = async () => {
-    const token = localStorage.getItem('adminToken');
-    if (token) {
-      try {
-        await fetch('/api/admin/logout', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-      } catch (err) {
-        console.error('Logout error:', err);
-      }
+    try {
+      await fetch('/api/admin/logout', {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch (err) {
+      console.error('Logout error:', err);
     }
 
-    localStorage.removeItem('adminToken');
     navigate('/admin/login');
   };
 

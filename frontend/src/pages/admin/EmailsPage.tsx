@@ -24,12 +24,6 @@ export function EmailsPage() {
   const exportButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem('adminToken');
-    if (!token) {
-      navigate('/admin/login');
-      return;
-    }
-
     // Read cursor from URL query params
     const cursorFromUrl = searchParams.get('cursor');
     const pageFromUrl = searchParams.get('page');
@@ -46,12 +40,6 @@ export function EmailsPage() {
   }, [navigate, searchParams]);
 
   const fetchEmails = async (cursor?: string, isNext: boolean = true) => {
-    const token = localStorage.getItem('adminToken');
-    if (!token) {
-      navigate('/admin/login');
-      return;
-    }
-
     try {
       setLoading(true);
       const url = new URL('/api/admin/emails', window.location.origin);
@@ -61,13 +49,10 @@ export function EmailsPage() {
       }
 
       const response = await fetch(url.toString(), {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
       });
 
       if (response.status === 401) {
-        localStorage.removeItem('adminToken');
         navigate('/admin/login');
         return;
       }
@@ -135,12 +120,6 @@ export function EmailsPage() {
       return;
     }
 
-    const token = localStorage.getItem('adminToken');
-    if (!token) {
-      navigate('/admin/login');
-      return;
-    }
-
     try {
       setExporting(true);
       const url = new URL('/api/admin/emails/export', window.location.origin);
@@ -148,13 +127,10 @@ export function EmailsPage() {
       url.searchParams.set('endDate', endDate);
 
       const response = await fetch(url.toString(), {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
       });
 
       if (response.status === 401) {
-        localStorage.removeItem('adminToken');
         navigate('/admin/login');
         return;
       }

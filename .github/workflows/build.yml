@@ -45,6 +45,12 @@ jobs:
           cd backend
           pnpm build
 
+      - name: Prepare prod node_modules
+        working-directory: backend
+        env:
+          PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: true
+        run: pnpm install --prod --frozen-lockfile
+
       ##################################################
       # Frontend Build
       ##################################################
@@ -70,6 +76,7 @@ jobs:
           cp -r backend/dist deploy-temp/backend/
           cp backend/package.json deploy-temp/backend/
           cp backend/pnpm-lock.yaml deploy-temp/backend/
+          cp -r backend/node_modules deploy-temp/backend/
 
           # Frontend artifacts (at root for Cloudways)
           cp -r frontend/dist/* deploy-temp/

@@ -1,3 +1,4 @@
+import "@fastify/cookie";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
@@ -6,19 +7,32 @@ import { totpManager } from "../infrastructure/auth/totp.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { Mailer } from "../infrastructure/mailer/mailer.js";
 
+const COOKIE_NAME = "admin_session";
+
+function cookieOptions(
+  maxAge = 24 * 60 * 60 /* 24 h in seconds */,
+): Parameters<FastifyReply["setCookie"]>[2] {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/",
+    maxAge,
+  };
+}
+
 /**
- * Middleware to verify admin authentication
+ * Middleware to verify admin authentication via HttpOnly cookie
  */
 async function verifyAdminAuth(request: FastifyRequest, reply: FastifyReply) {
-  const authHeader = request.headers.authorization;
+  const token = request.cookies[COOKIE_NAME];
 
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  if (!token) {
     return reply.status(401).send({
-      message: "Unauthorized: Missing or invalid authorization header",
+      message: "Unauthorized: Missing session cookie",
     });
   }
 
-  const token = authHeader.substring(7); // Remove "Bearer " prefix
   const email = totpManager.verifySession(token);
 
   if (!email) {
@@ -141,7 +155,6 @@ class AdminHandler {
           }),
           response: {
             200: z.object({
-              token: z.string(),
               message: z.string(),
             }),
             401: z.object({
@@ -165,8 +178,8 @@ class AdminHandler {
             });
           }
 
+          reply.setCookie(COOKIE_NAME, token, cookieOptions());
           return reply.status(200).send({
-            token,
             message: "Login successful",
           });
         } catch (err) {
@@ -204,11 +217,12 @@ class AdminHandler {
         preHandler: verifyAdminAuth,
       },
       async (req, reply) => {
-        const authHeader = req.headers.authorization;
-        const token = authHeader!.substring(7);
+        const token = req.cookies[COOKIE_NAME];
+        if (token) {
+          totpManager.invalidateSession(token);
+        }
 
-        totpManager.invalidateSession(token);
-
+        reply.clearCookie(COOKIE_NAME, { path: "/" });
         return reply.status(200).send({
           message: "Logged out successfully",
         });
@@ -231,7 +245,6 @@ class AdminHandler {
           summary: "Refresh session token",
           response: {
             200: z.object({
-              token: z.string(),
               message: z.string(),
             }),
             401: z.object({
@@ -242,19 +255,19 @@ class AdminHandler {
         preHandler: verifyAdminAuth,
       },
       async (req, reply) => {
-        const authHeader = req.headers.authorization;
-        const token = authHeader!.substring(7);
+        const token = req.cookies[COOKIE_NAME]!;
 
-        const newToken = totpManager.refreshSession(token);
+        const refreshed = totpManager.refreshSession(token);
 
-        if (!newToken) {
+        if (!refreshed) {
           return reply.status(401).send({
             message: "Failed to refresh session",
           });
         }
 
+        // Re-set cookie to extend the maxAge from now
+        reply.setCookie(COOKIE_NAME, token, cookieOptions());
         return reply.status(200).send({
-          token: newToken,
           message: "Session refreshed successfully",
         });
       },

@@ -1,56 +1,40 @@
 /**
- * Refresh the admin session token
- * Returns the new token if successful, null otherwise
+ * Refresh the admin session cookie.
+ * Returns true if the server confirmed the session is still valid, false otherwise.
  */
-export async function refreshAdminToken(): Promise<string | null> {
-  const token = localStorage.getItem('adminToken');
-  if (!token) {
-    return null;
-  }
-
+export async function refreshAdminToken(): Promise<boolean> {
   try {
     const response = await fetch('/api/admin/refresh', {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      credentials: 'include',
     });
-
-    if (!response.ok) {
-      return null;
-    }
-
-    const data = await response.json();
-    const newToken = data.token;
-
-    // Update token in localStorage
-    localStorage.setItem('adminToken', newToken);
-
-    return newToken;
+    return response.ok;
   } catch (err) {
     console.error('Failed to refresh token:', err);
-    return null;
+    return false;
   }
 }
 
 /**
- * Start automatic token refresh
- * Refreshes the token every hour to keep the session alive
+ * Start automatic token refresh.
+ * Refreshes immediately on mount (catches sessions close to expiry after page reload),
+ * then every 30 minutes to keep the 24-hour session alive.
  */
 export function startTokenRefresh(): () => void {
-  // Refresh every hour (24 hour expiry, so refresh well before expiration)
-  const REFRESH_INTERVAL = 60 * 60 * 1000; // 1 hour
+  const REFRESH_INTERVAL = 30 * 60 * 1000; // 30 minutes
 
-  const intervalId = setInterval(async () => {
-    const newToken = await refreshAdminToken();
-    if (!newToken) {
-      // If refresh fails, stop the interval and redirect to login
+  const refresh = async () => {
+    const ok = await refreshAdminToken();
+    if (!ok) {
       clearInterval(intervalId);
-      localStorage.removeItem('adminToken');
       window.location.href = '/admin/login';
     }
-  }, REFRESH_INTERVAL);
+  };
 
-  // Return cleanup function
+  // Refresh immediately on mount so a near-expiry session is extended right away
+  refresh();
+
+  const intervalId = setInterval(refresh, REFRESH_INTERVAL);
+
   return () => clearInterval(intervalId);
 }

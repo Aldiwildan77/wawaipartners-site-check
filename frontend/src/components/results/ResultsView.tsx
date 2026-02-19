@@ -13,7 +13,9 @@ interface ResultsViewProps {
   result: CrawlResult;
   checks: string[];
   completedAt: string;
-  onReset: () => void;
+  onReset?: () => void;
+  className?: string;
+  onPdf?: () => void;
 }
 
 export function ResultsView({
@@ -22,6 +24,8 @@ export function ResultsView({
   checks,
   completedAt,
   onReset,
+  className,
+  onPdf,
 }: ResultsViewProps) {
   const [expandedSections, setExpandedSections] = useState<
     Record<string, boolean>
@@ -63,7 +67,7 @@ export function ResultsView({
     : '';
 
   return (
-    <div className='w-full max-w-full md:max-w-6xl py-8 md:py-12 space-y-6 md:space-y-8 animate-fade-in px-4'>
+    <div className={className ?? 'w-full max-w-full md:max-w-6xl py-8 md:py-12 space-y-6 md:space-y-8 animate-fade-in px-4'}>
       {/* Header */}
       <div className='relative mb-6 md:mb-8 animate-slide-down flex items-start'>
         <div className=''>
@@ -85,26 +89,51 @@ export function ResultsView({
             </p>
           )}
         </div>
-        <button
-          onClick={() => setShowRawJson((v) => !v)}
-          className='absolute right-0 top-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
-          title='Toggle raw JSON'
-        >
-          <svg
-            width='13'
-            height='13'
-            viewBox='0 0 24 24'
-            fill='none'
-            stroke='currentColor'
-            strokeWidth='2'
-            strokeLinecap='round'
-            strokeLinejoin='round'
+        <div className='absolute right-0 top-0 flex items-center gap-1.5'>
+          {onPdf && (
+            <button
+              onClick={onPdf}
+              className='flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
+              title='Export as PDF'
+            >
+              <svg
+                width='13'
+                height='13'
+                viewBox='0 0 24 24'
+                fill='none'
+                stroke='currentColor'
+                strokeWidth='2'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+              >
+                <polyline points='6 9 6 2 18 2 18 9' />
+                <path d='M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2' />
+                <rect x='6' y='14' width='12' height='8' />
+              </svg>
+              PDF
+            </button>
+          )}
+          <button
+            onClick={() => setShowRawJson((v) => !v)}
+            className='flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
+            title='Toggle raw JSON'
           >
-            <polyline points='16 18 22 12 16 6' />
-            <polyline points='8 6 2 12 8 18' />
-          </svg>
-          {showRawJson ? 'Hide' : 'Raw'}
-        </button>
+            <svg
+              width='13'
+              height='13'
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              strokeWidth='2'
+              strokeLinecap='round'
+              strokeLinejoin='round'
+            >
+              <polyline points='16 18 22 12 16 6' />
+              <polyline points='8 6 2 12 8 18' />
+            </svg>
+            {showRawJson ? 'Hide' : 'Raw'}
+          </button>
+        </div>
       </div>
 
       {/* Raw JSON viewer */}
@@ -420,12 +449,14 @@ export function ResultsView({
         )}
       </div>
 
-      <button
-        onClick={onReset}
-        className='w-full h-10 px-5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-sm md:text-base transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-sm cursor-pointer'
-      >
-        Start New Scan
-      </button>
+      {onReset && (
+        <button
+          onClick={onReset}
+          className='w-full h-10 px-5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-sm md:text-base transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-sm cursor-pointer'
+        >
+          Start New Scan
+        </button>
+      )}
     </div>
   );
 }
