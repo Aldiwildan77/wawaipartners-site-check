@@ -16,7 +16,51 @@ const BROWSER_HEADERS = {
   "Accept-Language": "en-US,en;q=0.5",
 };
 
+/**
+ * Domains that reliably block automated HTTP requests but are always
+ * considered valid/live links. Skip the network check and count as OK.
+ */
+const WHITELISTED_DOMAINS = new Set([
+  "facebook.com",
+  "www.facebook.com",
+  "fb.com",
+  "www.fb.com",
+  "instagram.com",
+  "www.instagram.com",
+  "twitter.com",
+  "www.twitter.com",
+  "x.com",
+  "www.x.com",
+  "linkedin.com",
+  "www.linkedin.com",
+  "tiktok.com",
+  "www.tiktok.com",
+  "wa.me",
+  "api.whatsapp.com",
+  "whatsapp.com",
+  "www.whatsapp.com",
+  "youtube.com",
+  "www.youtube.com",
+  "youtu.be",
+  "pinterest.com",
+  "www.pinterest.com",
+]);
+
+function isWhitelisted(url: string): boolean {
+  try {
+    const { hostname } = new URL(url);
+    return WHITELISTED_DOMAINS.has(hostname);
+  } catch {
+    return false;
+  }
+}
+
 export async function checkLinkStatus(url: string, timeoutMs: number) {
+  // Skip network check for platforms that always block bots
+  if (isWhitelisted(url)) {
+    return { url, status: 200 };
+  }
+
   // Try HEAD first (fast, no body download); fall back to GET if server rejects HEAD
   for (const method of ["HEAD", "GET"] as const) {
     try {
