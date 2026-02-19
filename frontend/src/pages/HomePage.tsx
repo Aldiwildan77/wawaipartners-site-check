@@ -20,12 +20,7 @@ import {
 } from '../lib/api';
 import { isValidEmail } from '../utils/validation';
 
-type AppState =
-  | 'idle'
-  | 'scanning'
-  | 'email-gate'
-  | 'complete'
-  | 'error';
+type AppState = 'idle' | 'scanning' | 'email-gate' | 'complete' | 'error';
 
 const AVAILABLE_CHECKS = [
   {
@@ -110,7 +105,7 @@ export function HomePage() {
     setSelectedChecks((prev) =>
       prev.includes(checkId)
         ? prev.filter((id) => id !== checkId)
-        : [...prev, checkId],
+        : [...prev, checkId]
     );
   };
 
@@ -125,7 +120,7 @@ export function HomePage() {
       if (protocol !== 'http' && protocol !== 'https') {
         setState('error');
         setError(
-          `Invalid protocol "${protocol}://". Only HTTP and HTTPS are supported.`,
+          `Invalid protocol "${protocol}://". Only HTTP and HTTPS are supported.`
         );
         return;
       }
@@ -195,7 +190,7 @@ export function HomePage() {
         setEmailError(
           err instanceof Error
             ? err.message
-            : 'Something went wrong. Please try again.',
+            : 'Something went wrong. Please try again.'
         );
       }
     } finally {
@@ -312,7 +307,7 @@ export function HomePage() {
                   navigate(`/result/${toastScanId}`);
                   setShowToast(false);
                 }}
-                className='w-full h-11 px-5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-sm md:text-base transition-opacity shadow-sm'
+                className='w-full h-11 px-5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-sm md:text-base transition-opacity shadow-sm cursor-pointer'
               >
                 View Live Progress
               </button>
@@ -321,7 +316,7 @@ export function HomePage() {
                   setShowToast(false);
                   setToastScanId(null);
                 }}
-                className='w-full h-11 px-5 bg-background hover:bg-border border border-border text-text-primary rounded-lg font-semibold text-sm md:text-base transition-colors'
+                className='w-full h-11 px-5 bg-background hover:bg-border border border-border text-text-primary rounded-lg font-semibold text-sm md:text-base transition-colors cursor-pointer'
               >
                 Scan Another Website
               </button>
