@@ -249,7 +249,7 @@ class AdminHandler {
             const { limit, cursor } = req.query;
             try {
                 const result = await this.adminService.getSubmissions(limit, cursor);
-                return reply.status(200).type('application/json').send(result);
+                return reply.status(200).type("application/json").send(result);
             }
             catch (err) {
                 logger.error("[AdminHandler] Error fetching submissions", err);
@@ -298,7 +298,7 @@ class AdminHandler {
             const { id } = req.params;
             try {
                 const submission = await this.adminService.getSubmissionById(id);
-                return reply.status(200).type('application/json').send(submission);
+                return reply.status(200).type("application/json").send(submission);
             }
             catch (err) {
                 if (err instanceof Error && err.message === "Submission not found") {
@@ -349,7 +349,7 @@ class AdminHandler {
             const { limit, cursor } = req.query;
             try {
                 const result = await this.adminService.getUniqueEmails(limit, cursor);
-                return reply.status(200).type('application/json').send(result);
+                return reply.status(200).type("application/json").send(result);
             }
             catch (err) {
                 logger.error("[AdminHandler] Error fetching unique emails", err);
@@ -397,7 +397,7 @@ class AdminHandler {
             const { startDate, endDate } = req.query;
             try {
                 const result = await this.adminService.exportSubmissions(startDate, endDate);
-                return reply.status(200).type('application/json').send(result);
+                return reply.status(200).type("application/json").send(result);
             }
             catch (err) {
                 logger.error("[AdminHandler] Error exporting submissions", err);
@@ -442,7 +442,7 @@ class AdminHandler {
             const { startDate, endDate } = req.query;
             try {
                 const result = await this.adminService.exportEmails(startDate, endDate);
-                return reply.status(200).type('application/json').send(result);
+                return reply.status(200).type("application/json").send(result);
             }
             catch (err) {
                 logger.error("[AdminHandler] Error exporting emails", err);

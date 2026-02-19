@@ -277,29 +277,41 @@ function buildChecksSections(result) {
     // Link Checker
     if (result.linkReport) {
         const linkReport = result.linkReport;
-        const totalBroken = linkReport.broken.length + linkReport.serverError.length + linkReport.failed.length;
+        const totalBroken = linkReport.broken.length +
+            linkReport.serverError.length +
+            linkReport.blocked.length +
+            linkReport.failed.length;
+        const renderLinkList = (links, label, badgeClass) => links.length === 0
+            ? ""
+            : `
+        <p><strong>${label} (${links.length}):</strong></p>
+        <ul>
+          ${links
+                .map((link) => `
+            <li>
+              <strong><a href="${link.url}" target="_blank">${link.url}</a></strong>
+              — <span class="badge ${badgeClass}">${link.httpCode} ${link.httpCodeText || ""}</span>
+              ${link.foundOn ? `<br><em style="color: #6b7280; font-size: 9pt;">Found on: <a href="${link.foundOn}" target="_blank">${link.foundOn}</a></em>` : ""}
+            </li>
+          `)
+                .join("")}
+        </ul>
+      `;
         sections.push(`
       <div class="section ${totalBroken > 0 ? "has-issues" : ""}">
-        <h3>Link Checker</h3>
+        <h3>🔗 Link Checker</h3>
         <p><strong>Total Links:</strong> ${linkReport.total}</p>
         <p><strong>Working:</strong> <span class="badge badge-success">${linkReport.ok}</span></p>
-        <p><strong>Broken:</strong> <span class="badge ${totalBroken > 0 ? "badge-error" : "badge-success"}">${totalBroken}</span></p>
+        <p><strong>Issues:</strong> <span class="badge ${totalBroken > 0 ? "badge-error" : "badge-success"}">${totalBroken}</span></p>
 
-        ${linkReport.broken.length > 0
+        ${totalBroken > 0
             ? `
-          <p><strong>Broken Links (${linkReport.broken.length}):</strong></p>
-          <ul>
-            ${linkReport.broken
-                .map((link) => `
-              <li>
-                <strong><a href="${link.url}" target="_blank">${link.url}</a></strong> - ${link.httpCode} ${link.httpCodeText || ""}
-                ${link.foundOn ? `<br><em style="color: #6b7280; font-size: 9pt;">Found on: <a href="${link.foundOn}" target="_blank">${link.foundOn}</a></em>` : ""}
-              </li>
-            `)
-                .join("")}
-          </ul>
+          ${renderLinkList(linkReport.broken, "Broken Links (404/410)", "badge-error")}
+          ${renderLinkList(linkReport.serverError, "Server Errors (5xx)", "badge-error")}
+          ${renderLinkList(linkReport.blocked, "Blocked / Forbidden (401/403)", "badge-warning")}
+          ${renderLinkList(linkReport.failed, "Connection Failed (timeout/network)", "badge-warning")}
         `
-            : `<p class="success-msg">All links are working correctly!</p>`}
+            : `<p class="success-msg">✓ All links are working correctly!</p>`}
       </div>
     `);
     }

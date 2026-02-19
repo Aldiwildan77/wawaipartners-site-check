@@ -1,35 +1,33 @@
 import { STATUS_CODES } from "http";
-import { constants } from "http2";
 import pLimit from "p-limit";
 import { fetch } from "undici";
+const BROWSER_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.5",
+};
 export async function checkLinkStatus(url, timeoutMs) {
-    try {
-        const response = await fetch(url, {
-            method: "GET",
-            signal: AbortSignal.timeout(timeoutMs),
-            redirect: "follow",
-        });
-        const categoryMap = {
-            [constants.HTTP_STATUS_OK]: "ok",
-            [constants.HTTP_STATUS_NOT_FOUND]: "broken",
-            [constants.HTTP_STATUS_FORBIDDEN]: "blocked",
-            [constants.HTTP_STATUS_TOO_MANY_REQUESTS]: "ok", // Rate limit means site is reachable
-            [constants.HTTP_STATUS_INTERNAL_SERVER_ERROR]: "server_error",
-            999: "blocked",
-        };
-        return {
-            url,
-            status: response.status,
-            category: categoryMap[response.status] || null,
-        };
+    // Try HEAD first (fast, no body download); fall back to GET if server rejects HEAD
+    for (const method of ["HEAD", "GET"]) {
+        try {
+            const response = await fetch(url, {
+                method,
+                headers: BROWSER_HEADERS,
+                signal: AbortSignal.timeout(timeoutMs),
+                redirect: "follow",
+            });
+            // 405 Method Not Allowed → HEAD rejected, retry with GET
+            if (method === "HEAD" && response.status === 405)
+                continue;
+            return { url, status: response.status };
+        }
+        catch {
+            if (method === "HEAD")
+                continue; // network error on HEAD → try GET
+            return { url, status: 0 };
+        }
     }
-    catch {
-        return {
-            url,
-            status: 0,
-            category: "failed",
-        };
-    }
+    return { url, status: 0 };
 }
 export async function checkLinks(links, timeoutMs) {
     const limit = pLimit(5);
@@ -47,8 +45,8 @@ export async function checkLinks(links, timeoutMs) {
     };
     for (const r of results) {
         const { url, status, foundOn } = r;
-        // 2xx/3xx are OK, and 429 (rate limit) means site is reachable
-        if ((status >= 200 && status < 400) || status === 429) {
+        // 2xx/3xx are OK, 429 (rate limit) and 999 (LinkedIn bot-block) mean site is reachable
+        if ((status >= 200 && status < 400) || status === 429 || status === 999) {
             report.ok++;
             continue;
         }
@@ -73,7 +71,7 @@ export async function checkLinks(links, timeoutMs) {
             continue;
         }
         // Common bot-block responses
-        if (status === 401 || status === 403 || status === 999) {
+        if (status === 401 || status === 403) {
             report.blocked.push({
                 url,
                 httpCode: status,
