@@ -5,6 +5,7 @@ import { env } from "../config/index.js";
 import { AdminService } from "../core/modules/admin.js";
 import { ScanService } from "../core/modules/scan.js";
 import { AdminHandler } from "../handlers/admin.js";
+import { TOTPManager } from "../infrastructure/auth/totp.js";
 import { ScanHandler } from "../handlers/scan.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { Mailer } from "../infrastructure/mailer/mailer.js";
@@ -123,7 +124,8 @@ async function startApiServer() {
     app.decorate("emailRateLimiter", emailRateLimiter);
     // Register HTTP handlers
     const scan = new ScanHandler(scanService, app, scanRateLimiter, emailRateLimiter);
-    const admin = new AdminHandler(adminService, mailer, app, env.ADMIN_EMAILS);
+    const totp = new TOTPManager(redis);
+    const admin = new AdminHandler(adminService, mailer, app, env.ADMIN_EMAILS, totp);
     await app.register(scan.handleScan.bind(scan));
     await app.register(scan.handleGetScanStatus.bind(scan));
     await app.register(scan.handleGetScanResult.bind(scan));

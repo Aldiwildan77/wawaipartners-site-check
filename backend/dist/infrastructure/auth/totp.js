@@ -1,137 +1,73 @@
 import { randomInt } from "crypto";
+const CODE_TTL_S = 5 * 60; // 5 minutes
+const SESSION_TTL_S = 24 * 60 * 60; // 24 hours
 /**
- * Simple TOTP manager for admin authentication
- * In production, consider using Redis for distributed systems
+ * Redis-backed TOTP manager for admin authentication.
+ * Stores OTP codes and session tokens in Redis so they are shared
+ * across all processes / PM2 instances.
  */
 export class TOTPManager {
-    codes = new Map();
-    sessions = new Map();
-    CODE_LENGTH = 6;
-    CODE_EXPIRY_MS = 5 * 60 * 1000; // 5 minutes
-    SESSION_EXPIRY_MS = 24 * 60 * 60 * 1000; // 24 hours
+    redis;
+    constructor(redis) {
+        this.redis = redis;
+    }
+    otpKey(email) {
+        return `admin:otp:${email.trim().toLowerCase()}`;
+    }
+    sessionKey(token) {
+        return `admin:session:${token}`;
+    }
     /**
-     * Generate a new TOTP code for the given email
+     * Generate a new 6-digit OTP for the given email and store it in Redis.
      */
-    generateCode(email) {
-        const normalizedEmail = email.trim().toLowerCase();
-        // Generate 6-digit code
+    async generateCode(email) {
         const code = randomInt(100000, 999999).toString();
-        const expiresAt = Date.now() + this.CODE_EXPIRY_MS;
-        // Store code (overwrite any existing code for this email)
-        this.codes.set(normalizedEmail, {
-            code,
-            email: normalizedEmail,
-            expiresAt,
-        });
-        // Clean up expired codes
-        this.cleanupExpiredCodes();
+        await this.redis.set(this.otpKey(email), code, CODE_TTL_S);
         return code;
     }
     /**
-     * Verify a TOTP code for the given email
-     * Returns a session token if valid, null otherwise
+     * Verify a OTP code. Returns a session token on success, null otherwise.
      */
-    verifyCode(email, code) {
-        const normalizedEmail = email.trim().toLowerCase();
-        const normalizedCode = code.trim();
-        const storedCode = this.codes.get(normalizedEmail);
-        if (!storedCode) {
+    async verifyCode(email, code) {
+        const key = this.otpKey(email);
+        const stored = await this.redis.get(key);
+        if (!stored || stored !== code.trim()) {
             return null;
         }
-        // Check if code has expired
-        if (Date.now() > storedCode.expiresAt) {
-            this.codes.delete(normalizedEmail);
-            return null;
-        }
-        // Check if code matches
-        if (storedCode.code !== normalizedCode) {
-            return null;
-        }
-        // Code is valid, delete it and create a session
-        this.codes.delete(normalizedEmail);
-        // Generate session token
+        // Consume the code (one-time use)
+        await this.redis.del(key);
+        // Create session
         const token = this.generateSessionToken();
-        const expiresAt = Date.now() + this.SESSION_EXPIRY_MS;
-        this.sessions.set(token, {
-            email,
-            token,
-            expiresAt,
-        });
-        // Clean up expired sessions
-        this.cleanupExpiredSessions();
+        await this.redis.set(this.sessionKey(token), email.trim().toLowerCase(), SESSION_TTL_S);
         return token;
     }
     /**
-     * Verify a session token
-     * Returns the email if valid, null otherwise
+     * Verify a session token. Returns the email if valid, null otherwise.
      */
-    verifySession(token) {
-        const session = this.sessions.get(token);
-        if (!session) {
-            return null;
-        }
-        // Check if session has expired
-        if (Date.now() > session.expiresAt) {
-            this.sessions.delete(token);
-            return null;
-        }
-        return session.email;
+    async verifySession(token) {
+        return this.redis.get(this.sessionKey(token));
     }
     /**
-     * Invalidate a session token (logout)
+     * Invalidate a session token (logout).
      */
-    invalidateSession(token) {
-        this.sessions.delete(token);
+    async invalidateSession(token) {
+        await this.redis.del(this.sessionKey(token));
     }
     /**
-     * Refresh a session token by extending its expiry in-place.
-     * The same token remains valid — no rotation — so parallel requests
-     * using the existing token are not broken.
-     * Returns the same token if successful, null if the session doesn't exist or is expired.
+     * Extend a session's TTL without rotating the token.
+     * Returns the token if successful, null if the session does not exist.
      */
-    refreshSession(token) {
-        const session = this.sessions.get(token);
-        if (!session) {
+    async refreshSession(token) {
+        const key = this.sessionKey(token);
+        const email = await this.redis.get(key);
+        if (!email)
             return null;
-        }
-        // Check if session has expired
-        if (Date.now() > session.expiresAt) {
-            this.sessions.delete(token);
-            return null;
-        }
-        // Extend expiry in-place, keeping the same token
-        session.expiresAt = Date.now() + this.SESSION_EXPIRY_MS;
+        await this.redis.expire(key, SESSION_TTL_S);
         return token;
     }
-    /**
-     * Generate a random session token
-     */
     generateSessionToken() {
         const array = new Uint8Array(32);
         crypto.getRandomValues(array);
         return Array.from(array, (byte) => byte.toString(16).padStart(2, "0")).join("");
     }
-    /**
-     * Clean up expired codes
-     */
-    cleanupExpiredCodes() {
-        const now = Date.now();
-        for (const [email, code] of this.codes.entries()) {
-            if (now > code.expiresAt) {
-                this.codes.delete(email);
-            }
-        }
-    }
-    /**
-     * Clean up expired sessions
-     */
-    cleanupExpiredSessions() {
-        const now = Date.now();
-        for (const [token, session] of this.sessions.entries()) {
-            if (now > session.expiresAt) {
-                this.sessions.delete(token);
-            }
-        }
-    }
 }
-export const totpManager = new TOTPManager();

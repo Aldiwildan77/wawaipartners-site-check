@@ -1,6 +1,5 @@
 import "@fastify/cookie";
 import { z } from "zod";
-import { totpManager } from "../infrastructure/auth/totp.js";
 import { logger } from "../infrastructure/logger/index.js";
 const COOKIE_NAME = "admin_session";
 function cookieOptions(maxAge = 24 * 60 * 60 /* 24 h in seconds */) {
@@ -12,36 +11,37 @@ function cookieOptions(maxAge = 24 * 60 * 60 /* 24 h in seconds */) {
         maxAge,
     };
 }
-/**
- * Middleware to verify admin authentication via HttpOnly cookie
- */
-async function verifyAdminAuth(request, reply) {
-    const token = request.cookies[COOKIE_NAME];
-    if (!token) {
-        return reply.status(401).send({
-            message: "Unauthorized: Missing session cookie",
-        });
-    }
-    const email = totpManager.verifySession(token);
-    if (!email) {
-        return reply.status(401).send({
-            message: "Unauthorized: Invalid or expired session",
-        });
-    }
-    // Add email to request object for use in handlers
-    request.adminEmail = email;
-}
 class AdminHandler {
     adminService;
     mailer;
     app;
     allowedAdminEmails;
-    constructor(adminService, mailer, app, allowedAdminEmails) {
+    totp;
+    constructor(adminService, mailer, app, allowedAdminEmails, totp) {
         this.adminService = adminService;
         this.mailer = mailer;
         this.app = app;
         this.allowedAdminEmails = new Set(allowedAdminEmails);
+        this.totp = totp;
     }
+    /**
+     * Middleware to verify admin authentication via HttpOnly cookie
+     */
+    verifyAdminAuth = async (request, reply) => {
+        const token = request.cookies[COOKIE_NAME];
+        if (!token) {
+            return reply.status(401).send({
+                message: "Unauthorized: Missing session cookie",
+            });
+        }
+        const email = await this.totp.verifySession(token);
+        if (!email) {
+            return reply.status(401).send({
+                message: "Unauthorized: Invalid or expired session",
+            });
+        }
+        request.adminEmail = email;
+    };
     /**
      * POST /api/admin/login
      * Send TOTP code to admin email
@@ -77,7 +77,7 @@ class AdminHandler {
             }
             try {
                 // Generate TOTP code
-                const code = totpManager.generateCode(email);
+                const code = await this.totp.generateCode(email);
                 // Send email with TOTP code
                 await this.mailer.sendEmail({
                     to: email,
@@ -135,7 +135,7 @@ class AdminHandler {
         }, async (req, reply) => {
             const { email, code } = req.body;
             try {
-                const token = totpManager.verifyCode(email, code);
+                const token = await this.totp.verifyCode(email, code);
                 if (!token) {
                     return reply.status(401).send({
                         message: "Invalid or expired code",
@@ -173,11 +173,11 @@ class AdminHandler {
                     }),
                 },
             },
-            preHandler: verifyAdminAuth,
+            preHandler: this.verifyAdminAuth,
         }, async (req, reply) => {
             const token = req.cookies[COOKIE_NAME];
             if (token) {
-                totpManager.invalidateSession(token);
+                await this.totp.invalidateSession(token);
             }
             reply.clearCookie(COOKIE_NAME, { path: "/" });
             return reply.status(200).send({
@@ -204,10 +204,10 @@ class AdminHandler {
                     }),
                 },
             },
-            preHandler: verifyAdminAuth,
+            preHandler: this.verifyAdminAuth,
         }, async (req, reply) => {
             const token = req.cookies[COOKIE_NAME];
-            const refreshed = totpManager.refreshSession(token);
+            const refreshed = await this.totp.refreshSession(token);
             if (!refreshed) {
                 return reply.status(401).send({
                     message: "Failed to refresh session",
@@ -254,7 +254,7 @@ class AdminHandler {
                     }),
                 },
             },
-            preHandler: verifyAdminAuth,
+            preHandler: this.verifyAdminAuth,
         }, async (req, reply) => {
             const { limit, cursor } = req.query;
             try {
@@ -303,7 +303,7 @@ class AdminHandler {
                     }),
                 },
             },
-            preHandler: verifyAdminAuth,
+            preHandler: this.verifyAdminAuth,
         }, async (req, reply) => {
             const { id } = req.params;
             try {
@@ -354,7 +354,7 @@ class AdminHandler {
                     }),
                 },
             },
-            preHandler: verifyAdminAuth,
+            preHandler: this.verifyAdminAuth,
         }, async (req, reply) => {
             const { limit, cursor } = req.query;
             try {
@@ -402,7 +402,7 @@ class AdminHandler {
                     }),
                 },
             },
-            preHandler: verifyAdminAuth,
+            preHandler: this.verifyAdminAuth,
         }, async (req, reply) => {
             const { startDate, endDate } = req.query;
             try {
@@ -447,7 +447,7 @@ class AdminHandler {
                     }),
                 },
             },
-            preHandler: verifyAdminAuth,
+            preHandler: this.verifyAdminAuth,
         }, async (req, reply) => {
             const { startDate, endDate } = req.query;
             try {
