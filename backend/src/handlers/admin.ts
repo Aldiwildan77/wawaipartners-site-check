@@ -3,8 +3,9 @@ import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { AdminService } from "../core/modules/admin.js";
-import { getAIUsage } from "../core/modules/ai-usage.js";
+import { AIUsageService } from "../core/modules/ai-usage.js";
 import { TOTPManager } from "../infrastructure/auth/totp.js";
+import { RedisClient } from "../infrastructure/redis/redis-client.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { Mailer } from "../infrastructure/mailer/mailer.js";
 
@@ -28,7 +29,7 @@ class AdminHandler {
   private app: FastifyInstance;
   private allowedAdminEmails: Set<string>;
   private totp: TOTPManager;
-  private openrouterApiKey: string;
+  private aiUsageService: AIUsageService;
 
   constructor(
     adminService: AdminService,
@@ -36,14 +37,14 @@ class AdminHandler {
     app: FastifyInstance,
     allowedAdminEmails: string[],
     totp: TOTPManager,
-    openrouterApiKey: string,
+    aiUsageService: AIUsageService,
   ) {
     this.adminService = adminService;
     this.mailer = mailer;
     this.app = app;
     this.allowedAdminEmails = new Set(allowedAdminEmails);
     this.totp = totp;
-    this.openrouterApiKey = openrouterApiKey;
+    this.aiUsageService = aiUsageService;
   }
 
   /**
@@ -620,7 +621,7 @@ class AdminHandler {
       },
       async (req, reply) => {
         try {
-          const result = await getAIUsage(this.openrouterApiKey, req.query.date);
+          const result = await this.aiUsageService.getAIUsage(req.query.date);
           return reply.status(200).type("application/json").send(result);
         } catch (err) {
           const message = err instanceof Error ? err.message : "Error fetching AI usage data";

@@ -245,13 +245,13 @@ export function SubmissionsPage() {
           <button
             ref={exportButtonRef}
             onClick={() => setShowExportModal(!showExportModal)}
-            className='px-4 py-2 text-black rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-background'
+            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-background'
           >
             <IoDownloadOutline className='w-4 h-4' />
           </button>
           <button
             onClick={() => fetchSubmissions()}
-            className='px-4 py-2 text-black rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-background'
+            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-background'
           >
             <IoRefreshCircleOutline className='w-4 h-4' />
           </button>

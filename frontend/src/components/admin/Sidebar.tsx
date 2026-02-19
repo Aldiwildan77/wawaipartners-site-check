@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useTheme } from '../../hooks/useTheme';
 
 interface SidebarItem {
   name: string;
@@ -22,6 +23,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   const isActive = (path: string) => {
     if (path === '/admin') {
@@ -97,13 +99,13 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       {/* Sidebar */}
       <aside
         className={`
-          fixed lg:static inset-y-0 left-0 z-50
+          fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50
           w-64 ${isCollapsed ? 'lg:w-16' : 'lg:w-64'}
+          h-screen
           bg-surface border-r border-border
           flex flex-col
           transition-all duration-300 ease-in-out
           ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-          lg:min-h-screen
         `}
       >
         {/* Header */}
@@ -180,7 +182,55 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         </nav>
 
         {/* Footer */}
-        <div className='px-3 py-3 border-t border-border shrink-0'>
+        <div className='px-3 py-3 border-t border-border shrink-0 space-y-0.5'>
+          {/* Theme toggle */}
+          <div className='relative group'>
+            <button
+              onClick={toggleTheme}
+              className={`
+                w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium
+                text-text-secondary hover:bg-background hover:text-text-primary
+                transition-all duration-150
+                ${isCollapsed ? 'lg:justify-center lg:px-2' : ''}
+              `}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            >
+              {theme === 'dark' ? (
+                <svg className='w-4 h-4 shrink-0 text-yellow-400' fill='none' stroke='currentColor' strokeWidth={2} strokeLinecap='round' strokeLinejoin='round' viewBox='0 0 24 24'>
+                  <circle cx='12' cy='12' r='5' />
+                  <line x1='12' y1='1' x2='12' y2='3' />
+                  <line x1='12' y1='21' x2='12' y2='23' />
+                  <line x1='4.22' y1='4.22' x2='5.64' y2='5.64' />
+                  <line x1='18.36' y1='18.36' x2='19.78' y2='19.78' />
+                  <line x1='1' y1='12' x2='3' y2='12' />
+                  <line x1='21' y1='12' x2='23' y2='12' />
+                  <line x1='4.22' y1='19.78' x2='5.64' y2='18.36' />
+                  <line x1='18.36' y1='5.64' x2='19.78' y2='4.22' />
+                </svg>
+              ) : (
+                <svg className='w-4 h-4 shrink-0' fill='none' stroke='currentColor' strokeWidth={2} strokeLinecap='round' strokeLinejoin='round' viewBox='0 0 24 24'>
+                  <path d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z' />
+                </svg>
+              )}
+              <span className={`${isCollapsed ? 'lg:hidden' : ''}`}>
+                {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              </span>
+            </button>
+
+            {/* Tooltip — only in collapsed desktop mode */}
+            <div className={`
+              pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50
+              px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap
+              bg-gray-900 text-white
+              opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0
+              transition-all duration-150
+              ${isCollapsed ? 'hidden lg:block' : 'hidden'}
+            `}>
+              {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              <div className='absolute right-full top-1/2 -translate-y-1/2 w-0 h-0 border-[5px] border-transparent border-r-gray-900' />
+            </div>
+          </div>
+
           <div className='relative group'>
             <button
               onClick={handleLogout}
