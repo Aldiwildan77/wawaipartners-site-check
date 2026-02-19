@@ -155,8 +155,6 @@ If no significant issues are found, return {"issues": []}.`;
         estimated_input_tokens: Math.ceil(strippedHtml.length / 4),
         url,
     });
-    logger.debug("[content-checker] LLM system prompt", { system_prompt: systemPrompt });
-    logger.debug("[content-checker] LLM user prompt", { user_prompt: userPrompt });
     const llmStart = Date.now();
     try {
         const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -214,7 +212,6 @@ If no significant issues are found, return {"issues": []}.`;
             });
             return [];
         }
-        logger.debug("[content-checker] LLM raw response content", { content });
         // Parse JSON response
         const jsonMatch = content.match(/\{[\s\S]*\}/);
         if (!jsonMatch) {
