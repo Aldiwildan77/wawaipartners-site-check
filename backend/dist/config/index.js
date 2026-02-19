@@ -6,6 +6,7 @@ const envSchema = z.object({
     PORT: z.string().transform(Number).default(3000),
     TIMEZONE: z.string().default("UTC"),
     OPENROUTER_API_KEY: z.string().min(1),
+    OPENROUTER_MANAGEMENT_KEY: z.string().optional(),
     LLM_MODEL: z.string().default("x-ai/grok-4.1-fast"),
     LLM_MAX_TOKENS: z.string().transform(Number).default(30000),
     LLM_TEMPERATURE: z.string().default("0.3").transform(Number),

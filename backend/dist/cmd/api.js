@@ -125,7 +125,7 @@ async function startApiServer() {
     // Register HTTP handlers
     const scan = new ScanHandler(scanService, app, scanRateLimiter, emailRateLimiter);
     const totp = new TOTPManager(redis);
-    const admin = new AdminHandler(adminService, mailer, app, env.ADMIN_EMAILS, totp);
+    const admin = new AdminHandler(adminService, mailer, app, env.ADMIN_EMAILS, totp, env.OPENROUTER_MANAGEMENT_KEY ?? env.OPENROUTER_API_KEY);
     await app.register(scan.handleScan.bind(scan));
     await app.register(scan.handleGetScanStatus.bind(scan));
     await app.register(scan.handleGetScanResult.bind(scan));
@@ -142,6 +142,7 @@ async function startApiServer() {
         await app.register(admin.handleGetUniqueEmails.bind(admin));
         await app.register(admin.handleExportSubmissions.bind(admin));
         await app.register(admin.handleExportEmails.bind(admin));
+        await app.register(admin.handleGetAIUsage.bind(admin));
     }
     // Graceful shutdown
     const gracefulShutdown = async (signal) => {
