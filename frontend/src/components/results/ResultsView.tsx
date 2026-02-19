@@ -32,6 +32,15 @@ export function ResultsView({
     content_checker: false,
     ui_advice: false,
   });
+  const [showRawJson, setShowRawJson] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(JSON.stringify(result, null, 2)).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
 
   const toggleSection = (section: string) => {
     setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
@@ -56,34 +65,110 @@ export function ResultsView({
   return (
     <div className='w-full max-w-full md:max-w-6xl py-8 md:py-12 space-y-6 md:space-y-8 animate-fade-in px-4'>
       {/* Header */}
-      <div className='text-center mb-6 md:mb-8 animate-slide-down'>
-        <h2 className='text-lg md:text-2xl font-semibold text-text-primary mb-2'>
-          Quality Check Results
-        </h2>
-        <p className='text-xs md:text-sm text-text-secondary break-all px-2'>
-          {url}
-          {result.emails && result.emails.length > 0 && (
-            <span className='ml-2 text-xs text-text-secondary'>
-              • {result.emails.length} email
-              {result.emails.length !== 1 ? 's' : ''} found
-            </span>
-          )}
-        </p>
-        {formattedDate && (
-          <p className='text-[10px] md:text-xs text-text-secondary mt-1'>
-            Scanned on {formattedDate}
+      <div className='relative mb-6 md:mb-8 animate-slide-down flex items-start'>
+        <div className=''>
+          <h2 className='text-lg md:text-2xl font-semibold text-text-primary mb-2'>
+            Quality Check Results
+          </h2>
+          <p className='text-xs md:text-sm text-text-secondary break-all'>
+            {url}
+            {result.emails && result.emails.length > 0 && (
+              <span className='ml-2 text-xs text-text-secondary'>
+                • {result.emails.length} email
+                {result.emails.length !== 1 ? 's' : ''} found
+              </span>
+            )}
           </p>
-        )}
+          {formattedDate && (
+            <p className='text-[10px] md:text-xs text-text-secondary mt-1'>
+              Scanned on {formattedDate}
+            </p>
+          )}
+        </div>
+        <button
+          onClick={() => setShowRawJson((v) => !v)}
+          className='absolute right-0 top-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
+          title='Toggle raw JSON'
+        >
+          <svg
+            width='13'
+            height='13'
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='currentColor'
+            strokeWidth='2'
+            strokeLinecap='round'
+            strokeLinejoin='round'
+          >
+            <polyline points='16 18 22 12 16 6' />
+            <polyline points='8 6 2 12 8 18' />
+          </svg>
+          {showRawJson ? 'Hide' : 'Raw'}
+        </button>
       </div>
+
+      {/* Raw JSON viewer */}
+      {showRawJson && (
+        <div className='rounded-xl border border-border bg-[#1a1a1a] overflow-auto max-h-[60vh] animate-scale-in'>
+          <div className='flex justify-end px-3 pt-2.5'>
+            <button
+              onClick={handleCopy}
+              className='flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors bg-white/10 hover:bg-white/20 text-green-300'
+            >
+              {copied ? (
+                <>
+                  <svg
+                    width='12'
+                    height='12'
+                    viewBox='0 0 24 24'
+                    fill='none'
+                    stroke='currentColor'
+                    strokeWidth='2.5'
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                  >
+                    <polyline points='20 6 9 17 4 12' />
+                  </svg>
+                  Copied!
+                </>
+              ) : (
+                <>
+                  <svg
+                    width='12'
+                    height='12'
+                    viewBox='0 0 24 24'
+                    fill='none'
+                    stroke='currentColor'
+                    strokeWidth='2'
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                  >
+                    <rect x='9' y='9' width='13' height='13' rx='2' ry='2' />
+                    <path d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1' />
+                  </svg>
+                  Copy
+                </>
+              )}
+            </button>
+          </div>
+          <pre className='px-4 pb-4 pt-2 text-[11px] leading-relaxed text-green-400 font-mono whitespace-pre'>
+            {JSON.stringify(result, null, 2)}
+          </pre>
+        </div>
+      )}
 
       {/* Block / crawl-error banner */}
       {result.crawlError && (
-        <div className={`rounded-xl border px-4 py-3 text-sm flex gap-3 items-start ${
-          result.isBlocked
-            ? 'bg-yellow-50 border-yellow-300 text-yellow-800 dark:bg-yellow-900/20 dark:border-yellow-700 dark:text-yellow-300'
-            : 'bg-red-50 border-red-300 text-red-800 dark:bg-red-900/20 dark:border-red-700 dark:text-red-300'
-        }`}>
-          <span className='text-lg leading-none mt-0.5'>{result.isBlocked ? '🚫' : '⚠️'}</span>
+        <div
+          className={`rounded-xl border px-4 py-3 text-sm flex gap-3 items-start ${
+            result.isBlocked
+              ? 'bg-yellow-50 border-yellow-300 text-yellow-800 dark:bg-yellow-900/20 dark:border-yellow-700 dark:text-yellow-300'
+              : 'bg-red-50 border-red-300 text-red-800 dark:bg-red-900/20 dark:border-red-700 dark:text-red-300'
+          }`}
+        >
+          <span className='text-lg leading-none mt-0.5'>
+            {result.isBlocked ? '🚫' : '⚠️'}
+          </span>
           <div>
             <p className='font-semibold mb-0.5'>
               {result.isBlocked
