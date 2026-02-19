@@ -13,13 +13,14 @@ export class TOTPManager {
      * Generate a new TOTP code for the given email
      */
     generateCode(email) {
+        const normalizedEmail = email.trim().toLowerCase();
         // Generate 6-digit code
         const code = randomInt(100000, 999999).toString();
         const expiresAt = Date.now() + this.CODE_EXPIRY_MS;
         // Store code (overwrite any existing code for this email)
-        this.codes.set(email, {
+        this.codes.set(normalizedEmail, {
             code,
-            email,
+            email: normalizedEmail,
             expiresAt,
         });
         // Clean up expired codes
@@ -31,21 +32,23 @@ export class TOTPManager {
      * Returns a session token if valid, null otherwise
      */
     verifyCode(email, code) {
-        const storedCode = this.codes.get(email);
+        const normalizedEmail = email.trim().toLowerCase();
+        const normalizedCode = code.trim();
+        const storedCode = this.codes.get(normalizedEmail);
         if (!storedCode) {
             return null;
         }
         // Check if code has expired
         if (Date.now() > storedCode.expiresAt) {
-            this.codes.delete(email);
+            this.codes.delete(normalizedEmail);
             return null;
         }
         // Check if code matches
-        if (storedCode.code !== code) {
+        if (storedCode.code !== normalizedCode) {
             return null;
         }
         // Code is valid, delete it and create a session
-        this.codes.delete(email);
+        this.codes.delete(normalizedEmail);
         // Generate session token
         const token = this.generateSessionToken();
         const expiresAt = Date.now() + this.SESSION_EXPIRY_MS;
@@ -81,8 +84,10 @@ export class TOTPManager {
         this.sessions.delete(token);
     }
     /**
-     * Refresh a session token by extending its expiry
-     * Returns a new token if successful, null otherwise
+     * Refresh a session token by extending its expiry in-place.
+     * The same token remains valid — no rotation — so parallel requests
+     * using the existing token are not broken.
+     * Returns the same token if successful, null if the session doesn't exist or is expired.
      */
     refreshSession(token) {
         const session = this.sessions.get(token);
@@ -94,18 +99,9 @@ export class TOTPManager {
             this.sessions.delete(token);
             return null;
         }
-        // Generate new session token
-        const newToken = this.generateSessionToken();
-        const expiresAt = Date.now() + this.SESSION_EXPIRY_MS;
-        // Delete old session
-        this.sessions.delete(token);
-        // Create new session with extended expiry
-        this.sessions.set(newToken, {
-            email: session.email,
-            token: newToken,
-            expiresAt,
-        });
-        return newToken;
+        // Extend expiry in-place, keeping the same token
+        session.expiresAt = Date.now() + this.SESSION_EXPIRY_MS;
+        return token;
     }
     /**
      * Generate a random session token
