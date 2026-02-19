@@ -3,6 +3,7 @@ import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { AdminService } from "../core/modules/admin.js";
+import { getAIUsage } from "../core/modules/ai-usage.js";
 import { TOTPManager } from "../infrastructure/auth/totp.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { Mailer } from "../infrastructure/mailer/mailer.js";
@@ -27,6 +28,7 @@ class AdminHandler {
   private app: FastifyInstance;
   private allowedAdminEmails: Set<string>;
   private totp: TOTPManager;
+  private openrouterApiKey: string;
 
   constructor(
     adminService: AdminService,
@@ -34,12 +36,14 @@ class AdminHandler {
     app: FastifyInstance,
     allowedAdminEmails: string[],
     totp: TOTPManager,
+    openrouterApiKey: string,
   ) {
     this.adminService = adminService;
     this.mailer = mailer;
     this.app = app;
     this.allowedAdminEmails = new Set(allowedAdminEmails);
     this.totp = totp;
+    this.openrouterApiKey = openrouterApiKey;
   }
 
   /**
@@ -557,6 +561,71 @@ class AdminHandler {
           return reply.status(500).send({
             message: "Error exporting emails",
           });
+        }
+      },
+    );
+  }
+  /**
+   * GET /api/admin/ai-usage
+   * Get AI/LLM usage stats from OpenRouter
+   */
+  async handleGetAIUsage() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.get(
+      "/api/admin/ai-usage",
+      {
+        schema: {
+          tags: ["Admin"],
+          summary: "Get AI/LLM usage stats from OpenRouter (admin only)",
+          querystring: z.object({
+            date: z
+              .string()
+              .regex(/^\d{4}-\d{2}-\d{2}$/, "date must be YYYY-MM-DD")
+              .optional(),
+          }),
+          response: {
+            200: z.object({
+              credits: z.object({
+                totalCredits: z.number(),
+                totalUsage: z.number(),
+                remaining: z.number(),
+              }),
+              activity: z.array(
+                z.object({
+                  date: z.string(),
+                  model: z.string(),
+                  requests: z.number(),
+                  promptTokens: z.number(),
+                  completionTokens: z.number(),
+                  reasoningTokens: z.number(),
+                  costUsd: z.number(),
+                }),
+              ),
+              summary: z.object({
+                totalRequests: z.number(),
+                totalTokens: z.number(),
+                totalCostUsd: z.number(),
+              }),
+            }),
+            401: z.object({
+              message: z.string(),
+            }),
+            500: z.object({
+              message: z.string(),
+            }),
+          },
+        },
+        preHandler: this.verifyAdminAuth,
+      },
+      async (req, reply) => {
+        try {
+          const result = await getAIUsage(this.openrouterApiKey, req.query.date);
+          return reply.status(200).type("application/json").send(result);
+        } catch (err) {
+          const message = err instanceof Error ? err.message : "Error fetching AI usage data";
+          logger.error("[AdminHandler] Error fetching AI usage", err as Error);
+          return reply.status(500).send({ message });
         }
       },
     );

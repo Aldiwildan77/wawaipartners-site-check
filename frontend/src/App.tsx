@@ -5,6 +5,7 @@ import { AdminLayout } from './pages/admin/AdminLayout';
 import { SubmissionsPage } from './pages/admin/SubmissionsPage';
 import { SubmissionDetailPage } from './pages/admin/SubmissionDetailPage';
 import { EmailsPage } from './pages/admin/EmailsPage';
+import { AIUsagePage } from './pages/admin/AIUsagePage';
 import { LoginPage } from './pages/admin/LoginPage';
 import './index.css';
 
@@ -18,6 +19,7 @@ function App() {
         <Route index element={<SubmissionsPage />} />
         <Route path="submissions/:id" element={<SubmissionDetailPage />} />
         <Route path="emails" element={<EmailsPage />} />
+        <Route path="ai-usage" element={<AIUsagePage />} />
       </Route>
     </Routes>
   );
