@@ -43,6 +43,7 @@ export async function crawl(startUrl, options) {
             uiAdviceReport = await analyzeUI(html, normalizedStartUrl);
         }
         pages.push({ url: normalizedStartUrl, html, links });
+        options.onProgress?.(visited.size, options.maxPages);
         // Add discovered same-domain links to the traversal queue
         for (const link of links) {
             try {
@@ -138,6 +139,7 @@ export async function crawl(startUrl, options) {
                 html,
                 links,
             });
+            options.onProgress?.(visited.size, options.maxPages);
             for (const link of links) {
                 try {
                     const normalized = normalizeUrl(link);
