@@ -21,6 +21,7 @@ export interface UIAdviceItem {
   issue: string;
   detail: string;
   recommendation: string;
+  codeExample?: string;
 }
 
 export interface UIAdviceReport {
@@ -36,172 +37,6 @@ export interface UIAdviceReport {
 }
 
 /**
- * Extract rich UI-relevant context from HTML, including visible text and layout signals
- */
-function extractUIContext(html: string, url: string): string {
-  const $ = cheerio.load(html);
-
-  // --- Structural signals ---
-  const hasViewport = $('meta[name="viewport"]').length > 0;
-  const viewportContent = $('meta[name="viewport"]').attr("content") || "none";
-  const title = $("title").text().trim().substring(0, 120);
-  const metaDesc =
-    $('meta[name="description"]').attr("content")?.trim().substring(0, 200) || "none";
-
-  // --- Layout signals ---
-  const usesTableLayout =
-    $("table").length > 3 &&
-    ($("table td[width]").length > 0 || $("table[width]").length > 0 || $("center").length > 2);
-  const hasFlexbox =
-    html.includes("display: flex") || html.includes("display:flex") || html.includes("flexbox");
-  const hasGrid = html.includes("display: grid") || html.includes("display:grid");
-  const hasInlineStyles = $("[style]").length;
-  const hasMediaQueries = html.includes("@media");
-  const hasExternalCSS = $('link[rel="stylesheet"]').length;
-
-  // --- Heading structure ---
-  const h1Texts = $("h1")
-    .map((_, el) => $(el).text().trim())
-    .get()
-    .slice(0, 3);
-  const h2Texts = $("h2")
-    .map((_, el) => $(el).text().trim())
-    .get()
-    .slice(0, 5);
-  const h3Texts = $("h3")
-    .map((_, el) => $(el).text().trim())
-    .get()
-    .slice(0, 4);
-
-  // --- Navigation ---
-  const navLinks = $("nav a, header a, #nav a, #menu a, .nav a, .menu a")
-    .map((_, el) => $(el).text().trim())
-    .get()
-    .filter(Boolean)
-    .slice(0, 12);
-
-  // --- Visible body text (first ~1500 chars) ---
-  $("script, style, noscript, head").remove();
-  const bodyText = $("body").text().replace(/\s+/g, " ").trim().substring(0, 1500);
-
-  // --- Images ---
-  const totalImages = $("img").length;
-  const imagesWithAlt = $("img[alt]").length;
-  const imagesWithSrc = $("img[src]").length;
-  const lazyImages = $("img[loading='lazy']").length;
-
-  // --- Forms ---
-  const forms = $("form").length;
-  const inputs = $("input, textarea, select").length;
-  const labels = $("label").length;
-
-  // --- CTAs and contact signals ---
-  const buttons = $("button, input[type='submit'], a.btn, .btn, .button, .cta").length;
-  const phonePattern = /(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/g;
-  const emailPattern = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-  const fullText = $("body").text();
-  const phoneNumbers = fullText.match(phonePattern) || [];
-  const emails = fullText.match(emailPattern) || [];
-
-  // --- Trust signals ---
-  const hasTestimonials =
-    html.toLowerCase().includes("testimonial") ||
-    html.toLowerCase().includes("review") ||
-    html.toLowerCase().includes("rating");
-  const hasSocialLinks =
-    $('a[href*="facebook"], a[href*="twitter"], a[href*="instagram"], a[href*="linkedin"]').length >
-    0;
-  const hasCopyright = html.toLowerCase().includes("copyright") || html.toLowerCase().includes("©");
-  const hasSSL = url.startsWith("https://");
-
-  // --- Semantic structure ---
-  const semanticTags = {
-    header: $("header").length > 0,
-    footer: $("footer").length > 0,
-    main: $("main").length > 0,
-    nav: $("nav").length > 0,
-    article: $("article").length > 0,
-    section: $("section").length > 0,
-    aside: $("aside").length > 0,
-  };
-
-  // --- Footer text sample ---
-  const footerText = $("footer").text().replace(/\s+/g, " ").trim().substring(0, 300);
-
-  // --- Hero / above-the-fold detection ---
-  const hasHeroImage =
-    $("img").first().length > 0 ||
-    html.toLowerCase().includes("hero") ||
-    html.toLowerCase().includes("banner");
-  const hasSlider =
-    html.toLowerCase().includes("slider") ||
-    html.toLowerCase().includes("carousel") ||
-    html.toLowerCase().includes("swiper");
-
-  const context = {
-    url,
-    title,
-    metaDescription: metaDesc,
-    layout: {
-      usesTableLayout,
-      hasFlexbox,
-      hasGrid,
-      hasMediaQueries,
-      hasExternalCSS,
-      inlineStyleCount: hasInlineStyles,
-      hasHeroImage,
-      hasSlider,
-    },
-    responsive: {
-      hasViewportMeta: hasViewport,
-      viewportContent,
-    },
-    headings: {
-      h1Count: $("h1").length,
-      h1Text: h1Texts,
-      h2Count: $("h2").length,
-      h2Text: h2Texts,
-      h3Count: $("h3").length,
-      h3Text: h3Texts,
-    },
-    navigation: {
-      hasNavElement: $("nav").length > 0,
-      navLinkCount: navLinks.length,
-      navLinks,
-    },
-    images: {
-      total: totalImages,
-      withAlt: imagesWithAlt,
-      withoutAlt: totalImages - imagesWithAlt,
-      withSrc: imagesWithSrc,
-      lazyLoaded: lazyImages,
-    },
-    forms: {
-      count: forms,
-      inputs,
-      labels,
-      hasLabelsForAllInputs: labels >= inputs,
-    },
-    cta: {
-      buttonCount: buttons,
-      phoneNumbers: [...new Set(phoneNumbers)].slice(0, 3),
-      emailAddresses: [...new Set(emails)].slice(0, 3),
-    },
-    trust: {
-      hasTestimonials,
-      hasSocialLinks,
-      hasCopyright,
-      hasSSL,
-    },
-    semanticHTML: semanticTags,
-    footerSample: footerText,
-    bodyTextSample: bodyText,
-  };
-
-  return JSON.stringify(context, null, 2);
-}
-
-/**
  * Calculate dynamic max_tokens based on input content length
  */
 function calculateMaxTokens(contentLength: number): number {
@@ -214,22 +49,27 @@ function calculateMaxTokens(contentLength: number): number {
  * Use OpenRouter API to generate detailed UI/UX advice
  */
 async function generateUIAdviceWithAI(
-  context: string,
+  html: string,
   url: string,
 ): Promise<{
   advice: UIAdviceItem[];
   quickWins: string[];
   executiveSummary: string;
 }> {
+  // Strip scripts/styles, keep full HTML structure
+  const $stripped = cheerio.load(html);
+  $stripped("script, style, noscript, svg").remove();
+  const strippedHtml = $stripped.html()?.substring(0, 80000) ?? "";
+
   const systemPrompt = `You are a senior UI/UX consultant and web design expert with 15+ years of experience reviewing websites across industries. You give direct, specific, actionable feedback — not generic advice. You write like a real expert who has seen thousands of sites.
 
 Your reviews are balanced: you acknowledge what works well before diving into issues. You tailor feedback to the site's industry and audience. You always produce valid JSON output and nothing else.`;
 
-  const userPrompt = `Analyze the following extracted data from the website at ${url}:
+  const userPrompt = `Analyze the following HTML from the website at ${url}. Scripts and styles have been stripped; all visible content, structure, and attributes are preserved.
 
-<site_data>
-${context}
-</site_data>
+<site_html>
+${strippedHtml}
+</site_html>
 
 Try to infer the industry and target audience from the site content, and tailor your feedback accordingly.
 
@@ -245,10 +85,11 @@ Provide a thorough, expert-level review covering these areas (only include secti
 8. **CTA & Contact** — Is it easy to take the next step? Are calls-to-action prominent?
 9. **Performance signals** — Lazy loading, external resources, image optimization clues.
 
-For each issue found, write a detailed, specific paragraph explaining:
-- What exactly is wrong and why it matters for this type of site
+For each issue found, provide:
+- A detailed explanation of what is wrong and why it matters for this specific site
 - The real-world impact on users and conversions
 - Concrete steps to fix it
+- A code example showing exactly what to change — include the BEFORE snippet from the actual page HTML and the AFTER corrected version
 
 Return ONLY a JSON object (no markdown fences, no extra text) with this exact shape:
 
@@ -264,8 +105,9 @@ Return ONLY a JSON object (no markdown fences, no extra text) with this exact sh
       "category": "layout",
       "severity": "high",
       "issue": "Short title of the problem",
-      "detail": "2-4 sentence paragraph explaining the specific problem, its impact, and why it matters for this site's industry and audience. Be specific — reference actual content from the site where possible.",
-      "recommendation": "Concrete, actionable steps to fix this. Be specific — mention specific technologies, patterns, or techniques where relevant."
+      "detail": "2-4 sentence paragraph explaining the specific problem, its impact, and why it matters for this site's industry and audience. Reference actual elements or text from the site.",
+      "recommendation": "Concrete, actionable steps to fix this. Be specific — mention exact selectors, attributes, or techniques.",
+      "codeExample": "// BEFORE (from the page):\n<img src=\"logo.png\">\n\n// AFTER (fixed):\n<img src=\"logo.png\" alt=\"Acme Corp - Commercial Construction\">"
     }
   ]
 }
@@ -278,7 +120,24 @@ Rules:
 - Include 3–6 quick wins
 - The executiveSummary should be honest, direct, and balanced — not generic
 - Reference actual site data (title, headings, nav links, body text) when relevant to make feedback specific
+- codeExample MUST be included for every advice item. Use real HTML/CSS/JS snippets from the page — show a BEFORE and AFTER. For CSS fixes, show the CSS rule. For missing attributes, show the corrected element. Use \\n for line breaks within the JSON string.
 - Output valid JSON only — no markdown, no explanation outside the JSON`;
+
+  const maxTokens = calculateMaxTokens(strippedHtml.length);
+
+  logger.info("[ui-advisor] LLM call starting", {
+    model: env.LLM_MODEL,
+    temperature: env.LLM_TEMPERATURE,
+    max_tokens: maxTokens,
+    reasoning_effort: env.LLM_REASONING_EFFORT,
+    input_chars: strippedHtml.length,
+    estimated_input_tokens: Math.ceil(strippedHtml.length / 4),
+    url,
+  });
+  logger.debug("[ui-advisor] LLM system prompt", { system_prompt: systemPrompt });
+  logger.debug("[ui-advisor] LLM user prompt", { user_prompt: userPrompt });
+
+  const llmStart = Date.now();
 
   try {
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -302,34 +161,68 @@ Rules:
           },
         ],
         temperature: env.LLM_TEMPERATURE,
-        max_tokens: calculateMaxTokens(context.length),
+        max_tokens: maxTokens,
         ...(env.LLM_REASONING_EFFORT !== "none" && {
           reasoning: { effort: env.LLM_REASONING_EFFORT },
         }),
       }),
     });
 
+    const llmDuration = Date.now() - llmStart;
+
     if (!response.ok) {
-      logger.error("[ui-advisor] OpenRouter API error", { status: response.status });
+      const errorBody = await response.text().catch(() => "(unreadable)");
+      logger.error("[ui-advisor] OpenRouter API error", {
+        status: response.status,
+        duration_ms: llmDuration,
+        body: errorBody,
+      });
       return { advice: [], quickWins: [], executiveSummary: "" };
     }
 
+    logger.info("[ui-advisor] LLM response received", {
+      status: response.status,
+      duration_ms: llmDuration,
+    });
+
     const data = (await response.json()) as any;
+
+    logger.info("[ui-advisor] LLM token usage", {
+      model: data.model,
+      prompt_tokens: data.usage?.prompt_tokens,
+      completion_tokens: data.usage?.completion_tokens,
+      total_tokens: data.usage?.total_tokens,
+    });
+
     const content = data.choices?.[0]?.message?.content;
 
     if (!content) {
+      logger.warn("[ui-advisor] LLM returned empty content", {
+        finish_reason: data.choices?.[0]?.finish_reason,
+      });
       return { advice: [], quickWins: [], executiveSummary: "" };
     }
+
+    logger.debug("[ui-advisor] LLM raw response content", { content });
 
     // Parse JSON response — strip markdown code fences if present
     const jsonMatch =
       content.match(/```(?:json)?\s*([\s\S]*?)```/) || content.match(/(\{[\s\S]*\})/);
     if (!jsonMatch) {
+      logger.warn("[ui-advisor] LLM response did not contain valid JSON", {
+        content_preview: content.substring(0, 300),
+      });
       return { advice: [], quickWins: [], executiveSummary: "" };
     }
 
     const raw = jsonMatch[1] || jsonMatch[0];
     const result = JSON.parse(raw);
+
+    logger.info("[ui-advisor] LLM parsed result", {
+      advice_count: result.advice?.length ?? 0,
+      quick_wins_count: result.quickWins?.length ?? 0,
+      has_executive_summary: Boolean(result.executiveSummary),
+    });
 
     return {
       advice: result.advice || [],
@@ -337,7 +230,12 @@ Rules:
       executiveSummary: result.executiveSummary || "",
     };
   } catch (err) {
-    logger.error("[ui-advisor] Error calling OpenRouter", err as Error);
+    const llmDuration = Date.now() - llmStart;
+    logger.error("[ui-advisor] Error calling OpenRouter", {
+      error: err instanceof Error ? err.message : String(err),
+      stack: err instanceof Error ? err.stack : undefined,
+      duration_ms: llmDuration,
+    });
     return { advice: [], quickWins: [], executiveSummary: "" };
   }
 }
@@ -358,12 +256,25 @@ function performQuickUIChecks(html: string): UIAdviceItem[] {
       detail:
         "Without a viewport meta tag, mobile browsers render the page at desktop width and scale it down, making text tiny and the site nearly unusable on phones. This is a fundamental mobile requirement.",
       recommendation:
-        "Add <meta name='viewport' content='width=device-width, initial-scale=1'> inside <head> immediately.",
+        "Add the viewport meta tag inside <head> immediately.",
+      codeExample:
+        "<!-- BEFORE: missing from <head> -->\n\n<!-- AFTER: add this line inside <head> -->\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
     });
   }
 
   const imagesWithoutAlt = $("img:not([alt])").length;
   if (imagesWithoutAlt > 0) {
+    // Collect up to 3 example src values for illustration
+    const exampleSrcs: string[] = [];
+    $("img:not([alt])").each((_, el) => {
+      if (exampleSrcs.length < 3) {
+        const src = $(el).attr("src") || "image.png";
+        exampleSrcs.push(src.split("/").pop() || src);
+      }
+    });
+    const examples = exampleSrcs
+      .map((src) => `<img src="${src}">  →  <img src="${src}" alt="Describe the image here">`)
+      .join("\n");
     advice.push({
       device: "general",
       category: "accessibility",
@@ -372,11 +283,16 @@ function performQuickUIChecks(html: string): UIAdviceItem[] {
       detail: `${imagesWithoutAlt} image(s) have no alt text, making them invisible to screen readers and failing WCAG 2.1 accessibility standards. Search engines also use alt text to understand image content.`,
       recommendation:
         "Add descriptive alt text to every <img>. For decorative images use alt=''. For content images describe what the image shows.",
+      codeExample: `<!-- BEFORE (found on page): -->\n${exampleSrcs.map((src) => `<img src="${src}">`).join("\n")}\n\n<!-- AFTER (add meaningful alt text): -->\n${examples}`,
     });
   }
 
   const h1Count = $("h1").length;
   if (h1Count > 1) {
+    const h1Texts = $("h1")
+      .map((_, el) => `<h1>${$(el).text().trim().substring(0, 60)}</h1>`)
+      .get()
+      .join("\n");
     advice.push({
       device: "general",
       category: "accessibility",
@@ -386,6 +302,7 @@ function performQuickUIChecks(html: string): UIAdviceItem[] {
         "Having multiple H1 tags confuses both search engines (which use the H1 to understand the page topic) and screen reader users who rely on heading structure to navigate.",
       recommendation:
         "Use exactly one H1 per page — typically the main page title or hero headline. Convert the others to H2 or H3.",
+      codeExample: `<!-- BEFORE: ${h1Count} H1s found on page -->\n${h1Texts}\n\n<!-- AFTER: keep only the primary H1, demote others -->\n${$("h1").first().text().trim().substring(0, 60) ? `<h1>${$("h1").first().text().trim().substring(0, 60)}</h1>` : "<h1>Main Page Title</h1>"}\n<!-- remaining headings should use <h2> or <h3> -->`,
     });
   } else if (h1Count === 0) {
     advice.push({
@@ -397,6 +314,8 @@ function performQuickUIChecks(html: string): UIAdviceItem[] {
         "A missing H1 tag means the page has no clear primary topic signal for search engines or assistive technologies. It also weakens the visual hierarchy for sighted users.",
       recommendation:
         "Add one H1 heading that clearly states the page's main topic or value proposition.",
+      codeExample:
+        "<!-- BEFORE: no H1 on page -->\n\n<!-- AFTER: add a single H1 as the primary page heading -->\n<h1>Your Main Page Title or Value Proposition</h1>",
     });
   }
 
@@ -405,6 +324,9 @@ function performQuickUIChecks(html: string): UIAdviceItem[] {
   ).length;
   const labels = $("label").length;
   if (inputs > 0 && labels < inputs) {
+    const exampleInput = $("input[type='text'], input[type='email']").first();
+    const exampleId = exampleInput.attr("id") || "email";
+    const examplePlaceholder = exampleInput.attr("placeholder") || "Enter your email";
     advice.push({
       device: "general",
       category: "accessibility",
@@ -414,6 +336,8 @@ function performQuickUIChecks(html: string): UIAdviceItem[] {
         "Form fields without visible <label> elements are inaccessible to screen reader users and fail WCAG 2.1 Level A. Placeholder text alone is not a substitute — it disappears when the user starts typing.",
       recommendation:
         "Add a <label for='inputId'> for every form input. If you must hide them visually, use a visually-hidden CSS class rather than removing them from the DOM.",
+      codeExample:
+        `<!-- BEFORE: input with no label -->\n<input type="email" id="${exampleId}" placeholder="${examplePlaceholder}">\n\n<!-- AFTER: paired label + input -->\n<label for="${exampleId}">${examplePlaceholder.replace(/enter\s*/i, "") || "Email address"}</label>\n<input type="email" id="${exampleId}" placeholder="${examplePlaceholder}">`,
     });
   }
 
@@ -425,8 +349,7 @@ function performQuickUIChecks(html: string): UIAdviceItem[] {
  */
 export async function analyzeUI(html: string, url: string): Promise<UIAdviceReport> {
   const quickAdvice = performQuickUIChecks(html);
-  const context = extractUIContext(html, url);
-  const aiResult = await generateUIAdviceWithAI(context, url);
+  const aiResult = await generateUIAdviceWithAI(html, url);
 
   logger.info("[ui-advisor] Quick checks found", { count: quickAdvice.length });
   logger.info("[ui-advisor] AI generated advice", { count: aiResult.advice.length });

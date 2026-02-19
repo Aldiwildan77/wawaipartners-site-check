@@ -1,0 +1,178 @@
+{
+  "contentCheck": {
+    "totalIssues": 6,
+    "hasPlaceholder": true,
+    "summary": "Found 6 issues: 3 high, 2 medium, 1 low severity.",
+    "issues": [
+      {
+        "type": "placeholder",
+        "severity": "high",
+        "message": "Email link href uses template placeholder email instead of actual company email",
+        "context": "mailto:contact@mysite.com",
+        "suggestion": "Change href to mailto:info@arisebuilt.com",
+        "location": "footer a[href='mailto:contact@mysite.com']"
+      },
+      {
+        "type": "placeholder",
+        "severity": "high",
+        "message": "Phone link href uses placeholder number instead of actual company phone",
+        "context": "tel:123-456-7890",
+        "suggestion": "Change href to tel:2544810228",
+        "location": "footer a[href='tel:123-456-7890']"
+      },
+      {
+        "type": "quality",
+        "severity": "high",
+        "message": "Heading text is incomplete — appears to be a truncated or unfinished sentence",
+        "context": "Bridging the Gap Between the",
+        "suggestion": "Complete the heading, e.g. 'Bridging the Gap Between the Field and the Boardroom'",
+        "location": "main section h3"
+      },
+      {
+        "type": "placeholder",
+        "severity": "medium",
+        "message": "Footer Home link points to a third-party demo site (websitedemos.net), not the live site",
+        "context": "href='https://websitedemos.net/roofing-agency-08/'",
+        "suggestion": "Change href to https://arisebuilt.com/ or remove the link",
+        "location": "footer nav a[href*='websitedemos.net']"
+      },
+      {
+        "type": "quality",
+        "severity": "medium",
+        "message": "Testimonial attribution uses an unusual spelling that may be a typo",
+        "context": "Peney Patton",
+        "suggestion": "Verify spelling — likely 'Penny Patton'",
+        "location": "main section.testimonials"
+      },
+      {
+        "type": "grammar",
+        "severity": "low",
+        "message": "Comma missing after introductory participial phrase, making the sentence harder to parse",
+        "context": "Delivering trusted expertise in vertical and horizontal construction...our team",
+        "suggestion": "Add a comma after 'project management': '...project management, our team has decades...' — already present but the whole sentence is a run-on; consider splitting into two sentences",
+        "location": "main section.specialties > p"
+      }
+    ]
+  },
+  "uiAdvice": {
+    "executiveSummary": "Arise Construction's homepage communicates a clear value proposition — on-time, on-budget commercial construction in Central Texas — and the trust signals (testimonials, HUB certification, named contacts) add credibility. However, broken template links in the footer (placeholder mailto and tel hrefs, a demo-site Home link) are actively damaging trust and functionality. Several UX and visual design gaps, including an incomplete heading, no project count or stats section, and a weak mobile CTA strategy, leave conversion opportunities on the table.",
+    "quickWins": [
+      "Fix the footer email href from 'mailto:contact@mysite.com' to 'mailto:info@arisebuilt.com' immediately — this breaks all email contact attempts",
+      "Fix the footer phone href from 'tel:123-456-7890' to 'tel:2544810228' so mobile users can tap-to-call",
+      "Remove or correct the footer 'Home' link pointing to websitedemos.net — it exposes the site's WordPress demo origin to any user who hovers it",
+      "Complete the truncated H3 heading 'Bridging the Gap Between the' which currently reads as a broken sentence",
+      "Add descriptive alt text to all decorative and content images (logo, specialty thumbnails, project photos) for accessibility and SEO"
+    ],
+    "totalAdvice": 13,
+    "desktopIssues": 3,
+    "mobileIssues": 4,
+    "tabletIssues": 0,
+    "summary": "Found 13 UX recommendations: 4 high priority, 6 medium, 3 low.",
+    "advice": [
+      {
+        "device": "general",
+        "category": "trust",
+        "severity": "high",
+        "issue": "Placeholder contact hrefs destroy trust and function",
+        "detail": "The footer email link uses 'mailto:contact@mysite.com' and the phone uses 'tel:123-456-7890' — both are WordPress demo placeholders. Any visitor who clicks the email link will compose a message to a stranger's inbox, and tap-to-call on mobile will dial a wrong number. For a construction company whose entire pitch is built on reliability, this is a conversion-killing contradiction.",
+        "recommendation": "Update the email anchor href to 'mailto:info@arisebuilt.com' and the phone anchor href to 'tel:2544810228'. Audit all other pages for the same issue."
+      },
+      {
+        "device": "general",
+        "category": "trust",
+        "severity": "high",
+        "issue": "Footer 'Home' link routes to a third-party demo site",
+        "detail": "The bottom footer nav contains a 'Home' link pointing to 'https://websitedemos.net/roofing-agency-08/', which is the WordPress theme demo the site was built from. Any user or crawler following this link leaves arisebuilt.com entirely. This also exposes to prospects that the site is based on a generic roofing template, undermining the brand.",
+        "recommendation": "Change the href to 'https://arisebuilt.com/' or remove the redundant Home link from the footer entirely."
+      },
+      {
+        "device": "general",
+        "category": "content",
+        "severity": "high",
+        "issue": "Incomplete H3 heading 'Bridging the Gap Between the'",
+        "detail": "A prominent section heading reads 'Bridging the Gap Between the' with no conclusion. This appears to be a forgotten template edit. It signals carelessness to prospects — exactly the opposite of the precision and professionalism Arise markets itself on.",
+        "recommendation": "Complete the heading with the intended contrast, such as 'Bridging the Gap Between the Field and the C-Suite' or 'Bridging the Gap Between Vision and Execution.'"
+      },
+      {
+        "device": "mobile",
+        "category": "cta",
+        "severity": "high",
+        "issue": "Floating 'Book A Call' button duplicates but doesn't replace the primary CTA strategy",
+        "detail": "Two 'Book A Call' anchor links appear at the bottom of the HTML with href='#', meaning they lead nowhere. On mobile these likely render as a sticky floating button. A non-functional CTA on mobile is worse than no CTA — it erodes trust when tapped repeatedly with no result.",
+        "recommendation": "Wire the 'Book A Call' button to either the contact page URL or a calendar booking tool (Calendly, etc.). Ensure the href is not '#'."
+      },
+      {
+        "device": "general",
+        "category": "accessibility",
+        "severity": "medium",
+        "issue": "Multiple images missing descriptive alt text",
+        "detail": "The hero logo, specialty category images (Untitled-design-9.png, 3.png, 7.png, 9.png), Texas flag graphic, and footer images all have empty or missing alt attributes. This fails WCAG 2.1 AA, harms SEO, and leaves screen reader users with no context for visual content that communicates core services.",
+        "recommendation": "Add descriptive alt text to all meaningful images: e.g., alt='Arise Construction logo', alt='Renewable energy construction project', alt='Healthcare facility construction'. Decorative images should have alt=''."
+      },
+      {
+        "device": "general",
+        "category": "trust",
+        "severity": "medium",
+        "issue": "Only two testimonials with no star ratings, dates, or verification",
+        "detail": "The 'What are the locals saying?' section has two quotes, which is thin social proof for a B2B construction company targeting owners, investors, and operators. There are no star ratings, project types, or dates, making it harder to evaluate recency and relevance. Competitors with more robust case studies will win on credibility.",
+        "recommendation": "Add 4–6 testimonials with the client's role/company, project type, and approximate completion date. Consider embedding Google Reviews or adding a star rating display to provide third-party verification."
+      },
+      {
+        "device": "general",
+        "category": "layout",
+        "severity": "medium",
+        "issue": "No quantified proof points or stats section",
+        "detail": "The site makes claims about decades of experience and on-time delivery but provides no numbers — no project count, no years in business, no dollar value of projects completed, no on-time delivery rate. In commercial construction, data-driven credibility matters enormously to owners and investors evaluating contractors.",
+        "recommendation": "Add a stats bar near the hero or above the testimonials: e.g., '47 Projects Completed | $28M in Construction Value | 100% On-Time Delivery Rate | Est. 2018'. These numbers dramatically increase trust."
+      },
+      {
+        "device": "mobile",
+        "category": "navigation",
+        "severity": "medium",
+        "issue": "Navigation order differs between desktop and mobile menus",
+        "detail": "The desktop nav is ordered Specialties → Projects → About Us, while the mobile nav reorders to Specialties → About Us → Projects → Contact Us. Inconsistent navigation order creates cognitive friction for users switching between devices and violates the principle of least surprise.",
+        "recommendation": "Standardize navigation order across both desktop and mobile: Specialties → Projects → About Us → Contact Us."
+      },
+      {
+        "device": "mobile",
+        "category": "responsive",
+        "severity": "medium",
+        "issue": "Specialty card images use generic filenames suggesting unoptimized uploads",
+        "detail": "Images like '3.png', '7.png', '9.png' are clearly auto-named uploads with no compression or WebP conversion evident. On mobile connections, large unoptimized PNGs will slow page load significantly, increasing bounce rates among the contractor's target audience who may be reviewing the site on job sites with variable connectivity.",
+        "recommendation": "Rename and compress all images, convert to WebP format with PNG fallbacks, and implement lazy loading (loading='lazy') on all below-fold images."
+      },
+      {
+        "device": "desktop",
+        "category": "ux",
+        "severity": "medium",
+        "issue": "'Our Specialties' section only shows 4 of 6 specialties without clear indication more exist",
+        "detail": "The homepage specialty grid displays Renewable Energy, Healthcare, Commercial, and Industrial + Manufacturing but omits Real Estate Development and Schools + Universities (both listed in the nav). The 'View All Services' link is easy to miss. Visitors interested in those two verticals may assume Arise doesn't serve them.",
+        "recommendation": "Either show all 6 specialties in the grid or add a visible '+2 more' indicator alongside the 'View All Services' CTA to signal additional offerings."
+      },
+      {
+        "device": "general",
+        "category": "visual_design",
+        "severity": "low",
+        "issue": "Inconsistent nav capitalization between desktop and mobile",
+        "detail": "Desktop nav items are ALL CAPS (SPECIALTIES, PROJECTS, ABOUT US) while mobile nav items use title case (Specialties, About Us, Projects). This inconsistency is small but signals that the two menus were styled separately without a unified design system.",
+        "recommendation": "Standardize capitalization style across both nav instances. ALL CAPS for nav labels is acceptable in construction/industrial branding; apply it consistently to mobile as well via CSS text-transform."
+      },
+      {
+        "device": "desktop",
+        "category": "layout",
+        "severity": "low",
+        "issue": "Hero section lacks a supporting image or video of actual construction work",
+        "detail": "The hero is text-only (aside from a Texas state flag graphic), which is a missed opportunity for a construction company. Prospects in this industry respond strongly to visual evidence of completed work. A background image or video of a real Arise project would immediately communicate capability.",
+        "recommendation": "Add a high-quality hero background image or short looping video of a completed Arise project. Ensure text contrast meets WCAG AA (4.5:1 ratio) against the background."
+      },
+      {
+        "device": "mobile",
+        "category": "performance",
+        "severity": "low",
+        "issue": "Two separate navigation menus are loaded in the DOM simultaneously",
+        "detail": "The HTML contains two full duplicate nav blocks (desktop and mobile versions) both loaded at page start. While this is a common WordPress pattern, it doubles the DOM size of the navigation and can cause confusion for screen readers that encounter two identical menu structures.",
+        "recommendation": "Use CSS to show/hide nav versions rather than duplicating full HTML, or implement a single responsive nav component. Add aria-hidden='true' to whichever nav is currently hidden."
+      }
+    ]
+  }
+}

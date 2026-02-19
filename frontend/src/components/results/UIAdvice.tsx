@@ -7,6 +7,8 @@ interface UIAdviceProps {
     mobileIssues: number;
     tabletIssues: number;
     summary: string;
+    executiveSummary?: string;
+    quickWins?: string[];
     advice: UIAdviceItem[];
   };
 }
@@ -50,6 +52,15 @@ export function UIAdvice({ report }: UIAdviceProps) {
           </h3>
           <p className='text-sm md:text-base text-text-secondary mb-4'>{report.summary}</p>
 
+          {report.executiveSummary && (
+            <div className='bg-primary/5 border border-primary/20 rounded-lg px-4 py-3 mb-4'>
+              <p className='text-xs font-semibold text-primary uppercase tracking-wide mb-1'>
+                Executive Summary
+              </p>
+              <p className='text-sm text-text-primary'>{report.executiveSummary}</p>
+            </div>
+          )}
+
           <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4'>
             <div className='bg-background px-4 py-3 rounded-lg'>
               <div className='text-sm text-text-secondary'>Desktop</div>
@@ -70,6 +81,19 @@ export function UIAdvice({ report }: UIAdviceProps) {
               </div>
             </div>
           </div>
+
+          {report.quickWins && report.quickWins.length > 0 && (
+            <div className='bg-green-500/5 border border-green-500/20 rounded-lg px-4 py-3 mb-4'>
+              <p className='text-xs font-semibold text-green-600 dark:text-green-400 uppercase tracking-wide mb-2'>
+                Quick Wins
+              </p>
+              <ol className='space-y-1 list-decimal list-inside'>
+                {report.quickWins.map((win, idx) => (
+                  <li key={idx} className='text-sm text-text-primary'>{win}</li>
+                ))}
+              </ol>
+            </div>
+          )}
 
           {report.advice.length > 0 && (
             <div className='space-y-2'>
@@ -113,10 +137,20 @@ export function UIAdvice({ report }: UIAdviceProps) {
                             {item.issue}
                           </p>
                         )}
+                        {item.detail && (
+                          <p className='text-sm text-text-secondary mb-1'>
+                            {item.detail}
+                          </p>
+                        )}
                         {item.recommendation && (
-                          <p className='text-sm text-text-secondary'>
+                          <p className='text-sm text-text-secondary mb-2'>
                             💡 {item.recommendation}
                           </p>
+                        )}
+                        {item.codeExample && (
+                          <pre className='text-xs font-mono bg-black/80 text-green-400 rounded-md px-3 py-2.5 overflow-x-auto whitespace-pre-wrap break-all mt-1'>
+                            {item.codeExample}
+                          </pre>
                         )}
                       </div>
                     </div>

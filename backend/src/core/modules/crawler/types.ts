@@ -48,6 +48,7 @@ export interface UIAdviceItem {
   issue: string;
   detail: string;
   recommendation: string;
+  codeExample?: string;
 }
 
 export interface UIAdviceReport {

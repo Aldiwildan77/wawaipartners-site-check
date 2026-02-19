@@ -3,6 +3,8 @@ interface PageCounterProps {
   pages: string[];
   subdomainPageCount: number;
   subdomainPages: string[];
+  sitemapUrlsFound?: number;
+  sitemapOnlyPages?: string[];
 }
 
 export function PageCounter({
@@ -10,6 +12,8 @@ export function PageCounter({
   pages,
   subdomainPageCount,
   subdomainPages,
+  sitemapUrlsFound,
+  sitemapOnlyPages,
 }: PageCounterProps) {
   return (
     <div className='bg-surface rounded-xl border border-border p-4 md:p-6'>
@@ -22,7 +26,7 @@ export function PageCounter({
             Page Counter
           </h3>
 
-          <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4'>
+          <div className='grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4'>
             <div className='bg-background px-4 py-3 rounded-lg'>
               <div className='text-sm text-text-secondary'>Total Pages</div>
               <div className='text-2xl font-semibold text-text-primary'>
@@ -36,6 +40,14 @@ export function PageCounter({
                 </div>
                 <div className='text-2xl font-semibold text-text-primary'>
                   {subdomainPageCount}
+                </div>
+              </div>
+            )}
+            {sitemapUrlsFound != null && sitemapUrlsFound > 0 && (
+              <div className='bg-background px-4 py-3 rounded-lg'>
+                <div className='text-sm text-text-secondary'>Sitemap URLs</div>
+                <div className='text-2xl font-semibold text-text-primary'>
+                  {sitemapUrlsFound}
                 </div>
               </div>
             )}
@@ -70,6 +82,31 @@ export function PageCounter({
               </h4>
               <div className='space-y-1 max-h-60 overflow-y-auto'>
                 {subdomainPages.map((page, idx) => (
+                  <div key={idx} className='bg-background px-3 py-2 rounded-lg'>
+                    <a
+                      href={page}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-sm text-primary hover:underline break-all block cursor-pointer'
+                    >
+                      {page}
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {sitemapOnlyPages && sitemapOnlyPages.length > 0 && (
+            <div className='space-y-2 mt-4'>
+              <h4 className='text-sm font-medium text-text-primary'>
+                Sitemap-only Pages ({sitemapOnlyPages.length}):
+              </h4>
+              <p className='text-xs text-text-secondary'>
+                These URLs appear in the sitemap but were not crawled.
+              </p>
+              <div className='space-y-1 max-h-60 overflow-y-auto'>
+                {sitemapOnlyPages.map((page, idx) => (
                   <div key={idx} className='bg-background px-3 py-2 rounded-lg'>
                     <a
                       href={page}

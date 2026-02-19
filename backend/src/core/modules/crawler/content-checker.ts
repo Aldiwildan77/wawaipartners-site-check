@@ -4,7 +4,7 @@ import { env } from "../../../config/index.js";
 import { logger } from "../../../infrastructure/logger/index.js";
 
 export interface ContentIssue {
-  type: "spelling" | "grammar" | "placeholder";
+  type: "spelling" | "grammar" | "placeholder" | "quality";
   severity: "low" | "medium" | "high";
   message: string;
   context?: string;
@@ -128,58 +128,72 @@ function calculateMaxTokens(contentLength: number): number {
  * Use OpenRouter API to check content quality
  */
 async function checkContentWithAI(html: string, url: string): Promise<ContentIssue[]> {
-  const structuredText = extractStructuredText(html);
-  if (!structuredText || structuredText.trim().length < 50) {
+  // Strip scripts/styles, keep full HTML structure
+  const $stripped = cheerio.load(html);
+  $stripped("script, style, noscript, svg").remove();
+  const strippedHtml = $stripped.html()?.substring(0, env.CONTENT_TEXT_LIMIT) ?? "";
+
+  if (!strippedHtml || strippedHtml.trim().length < 50) {
     return [];
   }
 
-  const systemPrompt = `You are an expert content quality checker and proofreader for websites. You detect spelling errors, grammar issues, capitalization problems, awkward phrasing, and unprofessional content. You are thorough and precise — you always include the correction for each issue you find. You always produce valid JSON output and nothing else.`;
+  const systemPrompt = `You are an expert content quality checker, proofreader, and web auditor with 15+ years of experience. You detect spelling errors, grammar issues, capitalization problems, awkward phrasing, unprofessional content, and placeholder/template remnants. You are thorough and precise — you always include the correction for each issue you find. You always produce valid JSON output and nothing else.`;
 
-  const userPrompt = `Analyze the following website text from ${url}. Each line is formatted as [HTML location]: text content.
+  const userPrompt = `Analyze the following HTML content from ${url}. Scripts and styles have been stripped; all visible content, structure, and attributes (including href, src, alt) are preserved.
 
-Text to analyze:
+HTML:
 """
-${structuredText}
+${strippedHtml}
 """
 
-Identify all content quality issues:
+Identify ALL content quality issues across these categories:
 1. **Spelling errors** — misspelled words, typos
-2. **Grammar issues** — subject-verb agreement, tense inconsistency, sentence fragments
+2. **Grammar issues** — subject-verb agreement, tense inconsistency, sentence fragments, run-on sentences
 3. **Capitalization problems** — inconsistent capitalization, improper title case, all-caps abuse
-4. **Awkward phrasing** — unclear sentences, run-on sentences, redundant wording
-5. **Unprofessional content** — overly casual tone, vague claims, filler text
+4. **Awkward phrasing / quality** — unclear sentences, redundant wording, incomplete sentences, vague claims, unprofessional tone
+5. **Placeholder content** — Lorem Ipsum text, [placeholder] brackets, {{template variables}}, XXX patterns, AND smart placeholders such as:
+   - Generic template email addresses in href attributes (e.g. mailto:contact@mysite.com, mailto:email@example.com, mailto:info@yourcompany.com)
+   - Default/fake phone numbers in href or visible text (e.g. tel:123-456-7890, tel:000-000-0000, (123) 456-7890)
+   - Links pointing to theme demo or template sites (e.g. href containing "websitedemos.net", "themeforest.net", "demo.", "themename", "wptheme")
+   - Obviously unfinished or truncated text (headings or sentences that end mid-thought)
 
-Return ONLY a JSON object (no markdown fences, no extra text) with an array of issues. Each issue should have:
-- type: "spelling" | "grammar" | "quality"
-- severity: "low" | "medium" | "high"
-- message: brief description of the issue
-- context: the problematic text snippet (max 50 chars)
-- suggestion: the corrected version of the problematic text
-- location: the HTML path where the issue was found (from the [location] prefix)
+Return ONLY a JSON object (no markdown fences, no extra text) with this exact shape:
 
-If no significant issues are found, return {"issues": []}.
-
-Example:
 {
   "issues": [
     {
-      "type": "spelling",
-      "severity": "medium",
-      "message": "Misspelled word 'occured' should be 'occurred'",
-      "context": "an error occured",
-      "suggestion": "an error occurred",
-      "location": "main > section.hero > p"
-    },
-    {
-      "type": "grammar",
-      "severity": "low",
-      "message": "Inconsistent capitalization: 'our Services' should be 'our services' or 'Our Services'",
-      "context": "learn about our Services",
-      "suggestion": "learn about our services",
-      "location": "main > section.about > p"
+      "type": "spelling" | "grammar" | "placeholder" | "quality",
+      "severity": "high" | "medium" | "low",
+      "message": "Brief description of the issue",
+      "context": "The exact problematic text snippet (max 50 chars)",
+      "suggestion": "The corrected or recommended replacement",
+      "location": "CSS selector or tag path where it appears (e.g. footer a[href='mailto:contact@mysite.com'])"
     }
   ]
-}`;
+}
+
+Severity guide:
+- high: broken functionality (wrong contact info, demo links, incomplete headings) or content that damages trust
+- medium: grammar/spelling errors visible to users, awkward phrasing in prominent areas
+- low: minor polish issues, style inconsistencies
+
+If no significant issues are found, return {"issues": []}.`;
+
+  const maxTokens = calculateMaxTokens(strippedHtml.length);
+
+  logger.info("[content-checker] LLM call starting", {
+    model: env.LLM_MODEL,
+    temperature: env.LLM_TEMPERATURE,
+    max_tokens: maxTokens,
+    reasoning_effort: env.LLM_REASONING_EFFORT,
+    input_chars: strippedHtml.length,
+    estimated_input_tokens: Math.ceil(strippedHtml.length / 4),
+    url,
+  });
+  logger.debug("[content-checker] LLM system prompt", { system_prompt: systemPrompt });
+  logger.debug("[content-checker] LLM user prompt", { user_prompt: userPrompt });
+
+  const llmStart = Date.now();
 
   try {
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -203,35 +217,69 @@ Example:
           },
         ],
         temperature: env.LLM_TEMPERATURE,
-        max_tokens: calculateMaxTokens(structuredText.length),
+        max_tokens: maxTokens,
         ...(env.LLM_REASONING_EFFORT !== "none" && {
           reasoning: { effort: env.LLM_REASONING_EFFORT },
         }),
       }),
     });
 
+    const llmDuration = Date.now() - llmStart;
+
     if (!response.ok) {
-      logger.error("[content-checker] OpenRouter API error", { status: response.status });
+      const errorBody = await response.text().catch(() => "(unreadable)");
+      logger.error("[content-checker] OpenRouter API error", {
+        status: response.status,
+        duration_ms: llmDuration,
+        body: errorBody,
+      });
       return [];
     }
 
+    logger.info("[content-checker] LLM response received", {
+      status: response.status,
+      duration_ms: llmDuration,
+    });
+
     const data = (await response.json()) as any;
+
+    logger.info("[content-checker] LLM token usage", {
+      model: data.model,
+      prompt_tokens: data.usage?.prompt_tokens,
+      completion_tokens: data.usage?.completion_tokens,
+      total_tokens: data.usage?.total_tokens,
+    });
+
     const content = data.choices?.[0]?.message?.content;
 
     if (!content) {
+      logger.warn("[content-checker] LLM returned empty content", {
+        finish_reason: data.choices?.[0]?.finish_reason,
+      });
       return [];
     }
+
+    logger.debug("[content-checker] LLM raw response content", { content });
 
     // Parse JSON response
     const jsonMatch = content.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
+      logger.warn("[content-checker] LLM response did not contain valid JSON", {
+        content_preview: content.substring(0, 300),
+      });
       return [];
     }
 
     const result = JSON.parse(jsonMatch[0]);
+    logger.info("[content-checker] LLM parsed result", { issues_found: result.issues?.length ?? 0 });
     return result.issues || [];
   } catch (err) {
-    logger.error("[content-checker] Error calling OpenRouter", err as Error);
+    const llmDuration = Date.now() - llmStart;
+    logger.error("[content-checker] Error calling OpenRouter", {
+      error: err instanceof Error ? err.message : String(err),
+      stack: err instanceof Error ? err.stack : undefined,
+      duration_ms: llmDuration,
+    });
     return [];
   }
 }
@@ -248,8 +296,15 @@ export async function checkContent(html: string, url: string): Promise<ContentCh
   // Check content quality with AI (slower, API call)
   const aiIssues = await checkContentWithAI(html, url);
 
-  // Combine all issues
-  const allIssues = [...placeholderIssues, ...aiIssues];
+  // Combine all issues (deduplicate by context to avoid regex + AI double-reporting the same thing)
+  const seenContexts = new Set(placeholderIssues.map((i) => i.context?.toLowerCase()));
+  const filteredAiIssues = aiIssues.filter(
+    (i) => !i.context || !seenContexts.has(i.context.toLowerCase()),
+  );
+  const allIssues = [...placeholderIssues, ...filteredAiIssues];
+
+  const hasPlaceholder =
+    allIssues.some((i) => i.type === "placeholder");
 
   // Generate summary
   let summary = "No significant issues found.";
@@ -265,7 +320,7 @@ export async function checkContent(html: string, url: string): Promise<ContentCh
     url,
     issues: allIssues,
     totalIssues: allIssues.length,
-    hasPlaceholder: placeholderIssues.length > 0,
+    hasPlaceholder,
     summary,
   };
 }

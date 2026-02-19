@@ -62,6 +62,11 @@ export function ResultsView({
         </h2>
         <p className='text-xs md:text-sm text-text-secondary break-all px-2'>
           {url}
+          {result.emails && result.emails.length > 0 && (
+            <span className='ml-2 text-xs text-text-secondary'>
+              • {result.emails.length} email{result.emails.length !== 1 ? 's' : ''} found
+            </span>
+          )}
         </p>
         {formattedDate && (
           <p className='text-[10px] md:text-xs text-text-secondary mt-1'>
@@ -71,7 +76,7 @@ export function ResultsView({
       </div>
 
       {/* Summary stats */}
-      <div className='grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-4 animate-slide-up [animation-delay:100ms]'>
+      <div className='grid grid-cols-2 sm:grid-cols-5 gap-2 md:gap-4 animate-slide-up [animation-delay:100ms]'>
         <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
           <div className='text-lg md:text-xl font-bold text-primary'>
             {result.pageCount}
@@ -99,11 +104,21 @@ export function ResultsView({
           </div>
         </div>
         <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
+          <div
+            className={`text-lg md:text-xl font-bold ${(result.contentReport?.totalIssues || 0) > 0 ? 'text-yellow-500' : 'text-green-500'}`}
+          >
+            {result.contentReport?.totalIssues || 0}
+          </div>
+          <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
+            Content Issues
+          </div>
+        </div>
+        <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
           <div className='text-lg md:text-xl font-bold text-primary'>
             {result.uiAdviceReport?.totalAdvice || 0}
           </div>
           <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
-            Tips
+            UI Tips
           </div>
         </div>
       </div>
@@ -143,6 +158,8 @@ export function ResultsView({
                   }
                   subdomainPageCount={result.subdomainPageCount}
                   subdomainPages={result.subdomainPageUrls || []}
+                  sitemapUrlsFound={result.sitemapUrlsFound}
+                  sitemapOnlyPages={result.sitemapOnlyPages}
                 />
               </div>
             )}

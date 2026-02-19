@@ -9,6 +9,7 @@ export interface LinkItem {
   url: string;
   httpCode: number;
   httpCodeText?: string;
+  foundOn?: string;
 }
 
 export interface ContentIssue {
@@ -26,6 +27,8 @@ export interface UIAdviceItem {
   severity: string;
   issue: string;
   recommendation: string;
+  detail?: string;
+  codeExample?: string;
 }
 
 export interface CrawlResult {
@@ -35,6 +38,8 @@ export interface CrawlResult {
   pages?: Array<{ url: string }>;
   pageUrls?: string[];
   subdomainPageUrls?: string[];
+  sitemapUrlsFound?: number;
+  sitemapOnlyPages?: string[];
   emails?: string[];
   linkReport: {
     total: number;
@@ -56,6 +61,8 @@ export interface CrawlResult {
     mobileIssues: number;
     tabletIssues: number;
     summary: string;
+    executiveSummary?: string;
+    quickWins?: string[];
     advice: UIAdviceItem[];
   };
 }

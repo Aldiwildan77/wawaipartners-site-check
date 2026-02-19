@@ -9,17 +9,37 @@ interface ContentCheckerProps {
   };
 }
 
+const TYPE_LABEL: Record<string, string> = {
+  spelling: 'Spelling Error',
+  grammar: 'Grammar Issue',
+  placeholder: 'Placeholder Content',
+  quality: 'Content Quality',
+};
+
+const TYPE_BADGE: Record<string, string> = {
+  spelling: 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30',
+  grammar: 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/30',
+  placeholder: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/30',
+  quality: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/30',
+};
+
+const SEVERITY_BADGE: Record<string, string> = {
+  high: 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30',
+  medium: 'bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border border-yellow-500/30',
+  low: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30',
+};
+
 export function ContentChecker({ report }: ContentCheckerProps) {
-  const getSeverityColor = (severity?: string) => {
+  const getSeverityBorder = (severity?: string) => {
     switch (severity) {
       case 'high':
-        return 'bg-red-500/10 text-red-500 border-red-500/20';
+        return 'border-red-500/20 bg-red-500/5';
       case 'medium':
-        return 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20';
+        return 'border-yellow-500/20 bg-yellow-500/5';
       case 'low':
-        return 'bg-blue-500/10 text-blue-500 border-blue-500/20';
+        return 'border-blue-500/20 bg-blue-500/5';
       default:
-        return 'bg-gray-500/10 text-gray-500 border-gray-500/20';
+        return 'border-border bg-background';
     }
   };
 
@@ -43,14 +63,38 @@ export function ContentChecker({ report }: ContentCheckerProps) {
             </div>
           )}
 
-          {report.totalIssues > 0 && (
-            <div className='bg-background px-4 py-3 rounded-lg mb-4 inline-block'>
-              <div className='text-sm text-text-secondary'>Total Issues</div>
-              <div className='text-2xl font-semibold text-text-primary'>
-                {report.totalIssues}
+          {report.totalIssues > 0 && (() => {
+            const high = report.issues.filter((i) => i.severity === 'high').length;
+            const medium = report.issues.filter((i) => i.severity === 'medium').length;
+            const low = report.issues.filter((i) => i.severity === 'low').length;
+            return (
+              <div className='flex flex-wrap items-center gap-3 mb-4'>
+                <div className='bg-background px-4 py-3 rounded-lg'>
+                  <div className='text-sm text-text-secondary'>Total Issues</div>
+                  <div className='text-2xl font-semibold text-text-primary'>
+                    {report.totalIssues}
+                  </div>
+                </div>
+                <div className='flex items-center gap-2 text-sm'>
+                  {high > 0 && (
+                    <span className='bg-red-500/10 text-red-500 px-2 py-1 rounded text-xs font-semibold'>
+                      High {high}
+                    </span>
+                  )}
+                  {medium > 0 && (
+                    <span className='bg-yellow-500/10 text-yellow-500 px-2 py-1 rounded text-xs font-semibold'>
+                      Medium {medium}
+                    </span>
+                  )}
+                  {low > 0 && (
+                    <span className='bg-blue-500/10 text-blue-500 px-2 py-1 rounded text-xs font-semibold'>
+                      Low {low}
+                    </span>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {report.issues.length > 0 && (
             <div className='space-y-2'>
@@ -61,36 +105,33 @@ export function ContentChecker({ report }: ContentCheckerProps) {
                 {report.issues.map((issue, idx) => (
                   <div
                     key={idx}
-                    className={`px-4 py-3 rounded-lg border ${getSeverityColor(issue.severity)}`}
+                    className={`px-4 py-3 rounded-lg border ${getSeverityBorder(issue.severity)}`}
                   >
-                    <div className='flex items-start gap-2 mb-1'>
-                      <span className='text-xs font-semibold uppercase'>
-                        {issue.type}
+                    <div className='flex flex-wrap items-center gap-1.5 mb-2'>
+                      <span className={`text-xs font-semibold px-2 py-0.5 rounded ${TYPE_BADGE[issue.type] ?? 'bg-gray-500/10 text-gray-500 border border-gray-500/30'}`}>
+                        {TYPE_LABEL[issue.type] ?? issue.type}
                       </span>
                       {issue.severity && (
-                        <>
-                          <span className='text-xs'>•</span>
-                          <span className='text-xs capitalize'>
-                            {issue.severity} severity
-                          </span>
-                        </>
+                        <span className={`text-xs font-semibold px-2 py-0.5 rounded capitalize ${SEVERITY_BADGE[issue.severity] ?? 'bg-gray-500/10 text-gray-500 border border-gray-500/30'}`}>
+                          {issue.severity} severity
+                        </span>
                       )}
                     </div>
                     {issue.message && (
-                      <p className='text-sm font-medium mb-1'>{issue.message}</p>
+                      <p className='text-sm font-medium text-text-primary mb-1'>{issue.message}</p>
                     )}
                     {issue.context && (
-                      <p className='text-sm text-text-secondary italic'>
+                      <p className='text-sm text-text-secondary italic mb-1'>
                         "{issue.context}"
                       </p>
                     )}
                     {issue.suggestion && (
                       <p className='text-sm text-green-600 dark:text-green-400 mt-1'>
-                        Suggestion: "{issue.suggestion}"
+                        Suggestion: {issue.suggestion}
                       </p>
                     )}
                     {issue.location && (
-                      <p className='text-xs text-text-secondary mt-1 font-mono'>
+                      <p className='text-xs text-text-secondary mt-1 font-mono break-all'>
                         Location: {issue.location}
                       </p>
                     )}

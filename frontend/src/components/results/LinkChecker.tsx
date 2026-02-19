@@ -103,6 +103,11 @@ export function LinkChecker({ report }: LinkCheckerProps) {
                         {TYPE_LABELS[issue.type]}
                       </span>
                     </div>
+                    {issue.foundOn && (
+                      <p className='text-xs text-text-secondary font-mono mt-1 break-all'>
+                        Found on: {issue.foundOn}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
