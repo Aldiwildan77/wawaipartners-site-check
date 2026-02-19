@@ -1,39 +1,105 @@
+import puppeteer from "puppeteer";
 import { fetch } from "undici";
 import { logger } from "../../../infrastructure/logger/index.js";
+/** HTTP status codes that indicate the server is actively blocking us */
+const BLOCK_CODES = new Set([401, 403, 407, 429, 503]);
 export async function fetchHtml(url, timeoutMs) {
-    const signal = AbortSignal.timeout(timeoutMs);
+    // --- Fast path: plain HTTP fetch via undici ---
     try {
-        const response = await fetch(url, {
-            signal,
-            headers: {
-                // High-quality headers to avoid bot detection
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-                "Accept-Language": "en-US,en;q=0.5",
-            },
-            // redirect: "follow" is the default for fetch
-        });
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status} ${response.statusText}`);
-        }
-        const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
-        if (!contentType.includes("text/html") && contentType !== "") {
-            throw new Error(`Not HTML (content-type: ${contentType})`);
-        }
-        const html = await response.text();
-        if (html.length === 0) {
-            throw new Error("Received empty response body from server.");
-        }
-        logger.info("[fetcher] HTML successfully fetched", {
-            url: response.url,
-            length: html.length,
-        });
+        const html = await fetchWithUndici(url, timeoutMs);
         return html;
     }
-    catch (error) {
-        if (error.name === "TimeoutError") {
-            throw new Error(`Request timed out after ${timeoutMs}ms`, { cause: error });
-        }
-        throw error;
+    catch (err) {
+        const msg = err?.message ?? String(err);
+        logger.warn("[fetcher] undici fetch failed, trying Puppeteer fallback", { url, err: msg });
     }
+    // --- Fallback: headless Chrome (handles JS challenges and some WAFs) ---
+    return fetchWithPuppeteer(url, timeoutMs);
+}
+async function fetchWithUndici(url, timeoutMs) {
+    const signal = AbortSignal.timeout(timeoutMs);
+    const response = await fetch(url, {
+        signal,
+        headers: {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.5",
+        },
+    });
+    if (!response.ok) {
+        const err = new Error(`HTTP ${response.status} ${response.statusText}`);
+        err.httpStatus = response.status;
+        throw err;
+    }
+    const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
+    if (!contentType.includes("text/html") && contentType !== "") {
+        throw new Error(`Not HTML (content-type: ${contentType})`);
+    }
+    const html = await response.text();
+    if (html.length === 0) {
+        throw new Error("Received empty response body from server.");
+    }
+    logger.info("[fetcher] HTML fetched via undici", { url: response.url, length: html.length });
+    return html;
+}
+async function fetchWithPuppeteer(url, timeoutMs) {
+    let browser = null;
+    try {
+        browser = await puppeteer.launch({
+            headless: true,
+            args: [
+                "--no-sandbox",
+                "--disable-setuid-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-gpu",
+                "--disable-blink-features=AutomationControlled",
+            ],
+        });
+        const page = await browser.newPage();
+        // Mimic a real browser as closely as possible
+        await page.setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
+        await page.setExtraHTTPHeaders({
+            "Accept-Language": "en-US,en;q=0.9",
+        });
+        // Hide the headless flag from navigator.webdriver checks
+        await page.evaluateOnNewDocument(() => {
+            Object.defineProperty(navigator, "webdriver", { get: () => undefined });
+        });
+        const response = await page.goto(url, {
+            waitUntil: "networkidle2",
+            timeout: timeoutMs,
+        });
+        if (response && !response.ok()) {
+            const status = response.status();
+            const err = new Error(`HTTP ${status} (Puppeteer)`);
+            err.httpStatus = status;
+            throw err;
+        }
+        // Wait a moment for any JS-rendered content to settle
+        await new Promise((r) => setTimeout(r, 800));
+        const html = await page.content();
+        logger.info("[fetcher] HTML fetched via Puppeteer", { url, length: html.length });
+        return html;
+    }
+    finally {
+        await browser?.close();
+    }
+}
+/**
+ * Check if an error looks like an active block (rate-limit / firewall / auth wall).
+ * Used by the crawler to set `isBlocked` on the result.
+ */
+export function isBlockError(err) {
+    const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
+    const status = err?.httpStatus;
+    if (status && BLOCK_CODES.has(status))
+        return true;
+    return (msg.includes("403") ||
+        msg.includes("429") ||
+        msg.includes("401") ||
+        msg.includes("503") ||
+        msg.includes("blocked") ||
+        msg.includes("forbidden") ||
+        msg.includes("too many requests") ||
+        msg.includes("rate limit"));
 }

@@ -5,6 +5,7 @@ import { checkLinks } from "./link.js";
 import { extractLinks } from "./parser.js";
 import { fetchRobotsTxt, fetchSitemap } from "./robots.js";
 import { analyzeUI } from "./ui-advisor.js";
+import { isBlockError } from "./fetcher.js";
 import { isHtmlUrl, isSameRootDomain, isSubdomain, normalizeUrl } from "./url.js";
 export async function crawl(startUrl, options) {
     const base = new URL(startUrl);
@@ -21,6 +22,8 @@ export async function crawl(startUrl, options) {
     let contentReport = null;
     let uiAdviceReport = null;
     let sitemapUrlsFound = 0;
+    let crawlError;
+    let isBlocked = false;
     const normalizedStartUrl = normalizeUrl(startUrl);
     const queue = [];
     // --- Phase 1: Crawl the start URL first and discover links from it ---
@@ -63,9 +66,13 @@ export async function crawl(startUrl, options) {
         });
     }
     catch (err) {
+        const msg = err.message;
+        crawlError = msg;
+        isBlocked = isBlockError(err);
         logger.warn("[crawler] Failed to fetch start URL", {
             url: normalizedStartUrl,
-            err: err.message,
+            err: msg,
+            isBlocked,
         });
     }
     // --- Phase 2: Supplement with robots.txt and sitemap discovery ---
@@ -191,5 +198,7 @@ export async function crawl(startUrl, options) {
         contentReport,
         uiAdviceReport,
         linkReport: checkLinkResult,
+        crawlError,
+        isBlocked: isBlocked || undefined,
     };
 }
