@@ -87,8 +87,8 @@ export function ScanForm({
                   urlError
                     ? 'border-red-500 focus:ring-red-500/50'
                     : urlValid && url.length > 0
-                      ? 'border-green-500 focus:ring-green-500/50'
-                      : 'border-border focus:ring-primary/50'
+                    ? 'border-green-500 focus:ring-green-500/50'
+                    : 'border-border focus:ring-primary/50'
                 }`}
               />
               {url.length > 0 && (
@@ -152,8 +152,8 @@ export function ScanForm({
                   emailError
                     ? 'border-red-500 focus:ring-red-500/50'
                     : emailValid && email.length > 0
-                      ? 'border-green-500 focus:ring-green-500/50'
-                      : 'border-border focus:ring-primary/50'
+                    ? 'border-green-500 focus:ring-green-500/50'
+                    : 'border-border focus:ring-primary/50'
                 }`}
               />
               {email.length > 0 && (
@@ -202,8 +202,7 @@ export function ScanForm({
             {/* Check Selection */}
             <div className='space-y-2 pt-1'>
               <p className='text-xs text-text-secondary px-1'>
-                Select checks to run{' '}
-                <span className='text-red-400'>*</span>
+                Select checks to run <span className='text-red-400'>*</span>
               </p>
               <div className='flex flex-wrap gap-2'>
                 {availableChecks.map((check) => {
@@ -238,7 +237,7 @@ export function ScanForm({
             <button
               onClick={handleSubmit}
               disabled={!isFormValid}
-              className='w-full h-10 px-5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-sm md:text-base transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-sm mt-1'
+              className='w-full h-10 px-5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-sm md:text-base transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-sm mt-1 cursor-pointer'
             >
               Scan Now
             </button>

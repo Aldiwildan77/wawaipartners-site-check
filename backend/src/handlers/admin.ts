@@ -1,10 +1,10 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { z } from "zod";
 import { ZodTypeProvider } from "fastify-type-provider-zod";
-import { totpManager } from "../infrastructure/auth/totp.js";
+import { z } from "zod";
 import { AdminService } from "../core/modules/admin.js";
-import { Mailer } from "../infrastructure/mailer/mailer.js";
+import { totpManager } from "../infrastructure/auth/totp.js";
 import { logger } from "../infrastructure/logger/index.js";
+import { Mailer } from "../infrastructure/mailer/mailer.js";
 
 /**
  * Middleware to verify admin authentication
@@ -308,7 +308,7 @@ class AdminHandler {
         try {
           const result = await this.adminService.getSubmissions(limit, cursor);
 
-          return reply.status(200).type('application/json').send(result);
+          return reply.status(200).type("application/json").send(result);
         } catch (err) {
           logger.error("[AdminHandler] Error fetching submissions", err as Error);
           return reply.status(500).send({
@@ -364,7 +364,7 @@ class AdminHandler {
         try {
           const submission = await this.adminService.getSubmissionById(id);
 
-          return reply.status(200).type('application/json').send(submission);
+          return reply.status(200).type("application/json").send(submission);
         } catch (err) {
           if (err instanceof Error && err.message === "Submission not found") {
             return reply.status(404).send({
@@ -425,7 +425,7 @@ class AdminHandler {
         try {
           const result = await this.adminService.getUniqueEmails(limit, cursor);
 
-          return reply.status(200).type('application/json').send(result);
+          return reply.status(200).type("application/json").send(result);
         } catch (err) {
           logger.error("[AdminHandler] Error fetching unique emails", err as Error);
           return reply.status(500).send({
@@ -482,7 +482,7 @@ class AdminHandler {
         try {
           const result = await this.adminService.exportSubmissions(startDate, endDate);
 
-          return reply.status(200).type('application/json').send(result);
+          return reply.status(200).type("application/json").send(result);
         } catch (err) {
           logger.error("[AdminHandler] Error exporting submissions", err as Error);
           return reply.status(500).send({
@@ -536,7 +536,7 @@ class AdminHandler {
         try {
           const result = await this.adminService.exportEmails(startDate, endDate);
 
-          return reply.status(200).type('application/json').send(result);
+          return reply.status(200).type("application/json").send(result);
         } catch (err) {
           logger.error("[AdminHandler] Error exporting emails", err as Error);
           return reply.status(500).send({
