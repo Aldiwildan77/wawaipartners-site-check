@@ -3,6 +3,7 @@ import { createPool } from "mysql2";
 import { app } from "../app.js";
 import { env } from "../config/index.js";
 import { AdminService } from "../core/modules/admin.js";
+import { AIUsageService } from "../core/modules/ai-usage.js";
 import { ScanService } from "../core/modules/scan.js";
 import { AdminHandler } from "../handlers/admin.js";
 import { TOTPManager } from "../infrastructure/auth/totp.js";
@@ -125,7 +126,11 @@ async function startApiServer() {
     // Register HTTP handlers
     const scan = new ScanHandler(scanService, app, scanRateLimiter, emailRateLimiter);
     const totp = new TOTPManager(redis);
-    const admin = new AdminHandler(adminService, mailer, app, env.ADMIN_EMAILS, totp, env.OPENROUTER_MANAGEMENT_KEY ?? env.OPENROUTER_API_KEY);
+    const aiUsageService = new AIUsageService({
+        apiKey: env.OPENROUTER_MANAGEMENT_KEY ?? env.OPENROUTER_API_KEY,
+        cache: redis,
+    });
+    const admin = new AdminHandler(adminService, mailer, app, env.ADMIN_EMAILS, totp, aiUsageService);
     await app.register(scan.handleScan.bind(scan));
     await app.register(scan.handleGetScanStatus.bind(scan));
     await app.register(scan.handleGetScanResult.bind(scan));

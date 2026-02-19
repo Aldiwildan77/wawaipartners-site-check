@@ -1,6 +1,5 @@
 import "@fastify/cookie";
 import { z } from "zod";
-import { getAIUsage } from "../core/modules/ai-usage.js";
 import { logger } from "../infrastructure/logger/index.js";
 const COOKIE_NAME = "admin_session";
 function cookieOptions(maxAge = 24 * 60 * 60 /* 24 h in seconds */) {
@@ -18,14 +17,14 @@ class AdminHandler {
     app;
     allowedAdminEmails;
     totp;
-    openrouterApiKey;
-    constructor(adminService, mailer, app, allowedAdminEmails, totp, openrouterApiKey) {
+    aiUsageService;
+    constructor(adminService, mailer, app, allowedAdminEmails, totp, aiUsageService) {
         this.adminService = adminService;
         this.mailer = mailer;
         this.app = app;
         this.allowedAdminEmails = new Set(allowedAdminEmails);
         this.totp = totp;
-        this.openrouterApiKey = openrouterApiKey;
+        this.aiUsageService = aiUsageService;
     }
     /**
      * Middleware to verify admin authentication via HttpOnly cookie
@@ -514,7 +513,7 @@ class AdminHandler {
             preHandler: this.verifyAdminAuth,
         }, async (req, reply) => {
             try {
-                const result = await getAIUsage(this.openrouterApiKey, req.query.date);
+                const result = await this.aiUsageService.getAIUsage(req.query.date);
                 return reply.status(200).type("application/json").send(result);
             }
             catch (err) {
