@@ -70,6 +70,35 @@ export class ScanService {
         if (!scanResult) {
             return null;
         }
+        const rawResult = scanResult.result
+            ? JSON.parse(scanResult.result)
+            : null;
+        const safeUrls = (arr) => Array.isArray(arr)
+            ? arr.filter((u) => {
+                try {
+                    new URL(u);
+                    return true;
+                }
+                catch {
+                    return false;
+                }
+            })
+            : [];
+        const safeEmails = (arr) => Array.isArray(arr)
+            ? arr.filter((e) => typeof e === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
+            : [];
+        const normalizedResult = rawResult
+            ? {
+                ...rawResult,
+                subdomainPageCount: rawResult.subdomainPageCount ?? 0,
+                subdomainPageUrls: safeUrls(rawResult.subdomainPageUrls),
+                pageUrls: safeUrls(rawResult.pageUrls),
+                emails: safeEmails(rawResult.emails),
+                sitemapOnlyPages: rawResult.sitemapOnlyPages
+                    ? safeUrls(rawResult.sitemapOnlyPages)
+                    : undefined,
+            }
+            : null;
         const result = {
             serial: scanResult.serial,
             url: scanResult.url,
@@ -79,7 +108,7 @@ export class ScanService {
                 ? scanResult.completed_at.toISOString()
                 : new Date().toISOString(),
             checks: JSON.parse(scanResult.checks),
-            result: scanResult.result ? JSON.parse(scanResult.result) : null,
+            result: normalizedResult,
         };
         return result;
     }

@@ -1,8 +1,9 @@
 import { z } from "zod";
 export const linkItemSchema = z.object({
-    url: z.string().url(),
+    url: z.string(),
     httpCode: z.number().optional(),
     httpCodeText: z.string().optional(),
+    foundOn: z.string().optional(),
 });
 export const linkReportSchema = z.object({
     total: z.number(),
@@ -61,7 +62,7 @@ export const uiAdviceReportSchema = z.object({
 });
 export const crawledPageSchema = z.object({
     url: z.string().url(),
-    links: z.array(z.string().url()),
+    links: z.array(z.string()),
 });
 export const crawlResultSchema = z.object({
     pages: z.array(crawledPageSchema),
@@ -70,7 +71,7 @@ export const crawlResultSchema = z.object({
     pageUrls: z.array(z.string().url()),
     subdomainPageCount: z.number(),
     subdomainPageUrls: z.array(z.string().url()),
-    emails: z.array(z.string().email()),
+    emails: z.array(z.string()),
     sitemapUrlsFound: z.number().optional(),
     sitemapOnlyPages: z.array(z.string().url()).optional(),
     contentReport: contentCheckReportSchema.nullable(),
