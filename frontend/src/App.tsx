@@ -6,6 +6,8 @@ import { SubmissionsPage } from './pages/admin/SubmissionsPage';
 import { SubmissionDetailPage } from './pages/admin/SubmissionDetailPage';
 import { EmailsPage } from './pages/admin/EmailsPage';
 import { AIUsagePage } from './pages/admin/AIUsagePage';
+import { QueuesPage } from './pages/admin/QueuesPage';
+import { QueueJobDetailPage } from './pages/admin/QueueJobDetailPage';
 import { LoginPage } from './pages/admin/LoginPage';
 import './index.css';
 
@@ -20,6 +22,8 @@ function App() {
         <Route path="submissions/:id" element={<SubmissionDetailPage />} />
         <Route path="emails" element={<EmailsPage />} />
         <Route path="ai-usage" element={<AIUsagePage />} />
+        <Route path="queues" element={<QueuesPage />} />
+        <Route path="queues/:queueName/jobs/:jobId" element={<QueueJobDetailPage />} />
       </Route>
     </Routes>
   );

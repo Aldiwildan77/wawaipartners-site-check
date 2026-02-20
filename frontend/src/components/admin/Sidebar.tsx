@@ -17,6 +17,7 @@ const sidebarItems: SidebarItem[] = [
   { name: 'Submissions', path: '/admin', icon: '📋' },
   { name: 'Emails', path: '/admin/emails', icon: '📧' },
   { name: 'AI Usage', path: '/admin/ai-usage', icon: '🤖' },
+  { name: 'Queues', path: '/admin/queues', icon: '⚙️' },
 ];
 
 export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {

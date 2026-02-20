@@ -16,6 +16,7 @@ interface ResultsViewProps {
   onReset?: () => void;
   className?: string;
   onPdf?: () => void;
+  onQueue?: () => void;
 }
 
 export function ResultsView({
@@ -26,6 +27,7 @@ export function ResultsView({
   onReset,
   className,
   onPdf,
+  onQueue,
 }: ResultsViewProps) {
   const [expandedSections, setExpandedSections] = useState<
     Record<string, boolean>
@@ -97,6 +99,29 @@ export function ResultsView({
           )}
         </div>
         <div className='absolute right-0 top-0 flex items-center gap-1.5'>
+          {onQueue && (
+            <button
+              onClick={onQueue}
+              className='flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
+              title='View in Queue'
+            >
+              <svg
+                width='13'
+                height='13'
+                viewBox='0 0 24 24'
+                fill='none'
+                stroke='currentColor'
+                strokeWidth='2'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+              >
+                <circle cx='12' cy='12' r='3' />
+                <path d='M19.07 4.93a10 10 0 0 1 0 14.14' />
+                <path d='M4.93 4.93a10 10 0 0 0 0 14.14' />
+              </svg>
+              <span className='hidden sm:inline'>Queue</span>
+            </button>
+          )}
           {onPdf && (
             <button
               onClick={onPdf}
@@ -117,7 +142,7 @@ export function ResultsView({
                 <path d='M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2' />
                 <rect x='6' y='14' width='12' height='8' />
               </svg>
-              PDF
+              <span className='hidden sm:inline'>PDF</span>
             </button>
           )}
           <button

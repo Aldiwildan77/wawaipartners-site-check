@@ -75,8 +75,31 @@ export function SubmissionDetailPage() {
 
   if (loading) {
     return (
-      <div className='flex items-center justify-center h-64'>
-        <div className='text-text-secondary'>Loading submission details...</div>
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between'>
+          <div className='animate-pulse bg-border rounded h-4 w-36' />
+          <div className='animate-pulse bg-border rounded h-4 w-32' />
+        </div>
+        <div className='bg-surface rounded-lg border border-border p-6 space-y-4'>
+          <div className='animate-pulse bg-border rounded h-7 w-48' />
+          <div className='animate-pulse bg-border rounded h-5 w-64' />
+          <div className='grid grid-cols-1 md:grid-cols-2 gap-4 mt-4'>
+            <div className='space-y-2'>
+              <div className='animate-pulse bg-border rounded h-3 w-12' />
+              <div className='animate-pulse bg-border rounded h-4 w-40' />
+            </div>
+            <div className='space-y-2'>
+              <div className='animate-pulse bg-border rounded h-3 w-20' />
+              <div className='animate-pulse bg-border rounded h-4 w-44' />
+            </div>
+            <div className='md:col-span-2 space-y-2'>
+              <div className='animate-pulse bg-border rounded h-3 w-28' />
+              <div className='flex gap-2'>
+                {[1, 2, 3].map((i) => <div key={i} className='animate-pulse bg-border rounded-lg h-7 w-24' />)}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -175,6 +198,7 @@ export function SubmissionDetailPage() {
             completedAt={submission.completedAt}
             className='w-full space-y-6 md:space-y-8 animate-fade-in'
             onPdf={() => setShowPdf(true)}
+            onQueue={() => navigate(`/admin/queues?queue=sitecheck-crawl&scanId=${id}`)}
           />
           {showPdf && (
             <PdfReportModal
@@ -199,7 +223,7 @@ export function SubmissionDetailPage() {
       )}
 
       {submission.status !== 'completed' && (
-        <div className='bg-surface rounded-lg border border-border p-12 text-center space-y-3'>
+        <div className='bg-surface rounded-lg border border-border p-12 text-center space-y-4'>
           <p className='text-text-secondary'>
             {submission.status === 'running'
               ? 'Scan is still in progress...'
@@ -207,14 +231,23 @@ export function SubmissionDetailPage() {
                 ? 'Scan is queued and will start shortly...'
                 : 'The scan ran into an issue — this can happen when the worker restarts. Refresh to check if it recovered, or ask the user to try again.'}
           </p>
-          {submission.status === 'failed' && (
-            <button
-              onClick={fetchSubmissionDetail}
-              className='text-sm text-primary hover:underline'
+          <div className='flex items-center justify-center gap-3'>
+            {submission.status === 'failed' && (
+              <button
+                onClick={fetchSubmissionDetail}
+                className='text-sm text-primary hover:underline'
+              >
+                Refresh
+              </button>
+            )}
+            <Link
+              to={`/admin/queues?queue=sitecheck-crawl&scanId=${id}`}
+              className='inline-flex items-center gap-1.5 px-4 py-2 text-sm bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors'
             >
-              Refresh
-            </button>
-          )}
+              <span>⚙️</span>
+              View in Queue
+            </Link>
+          </div>
         </div>
       )}
     </div>

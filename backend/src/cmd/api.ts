@@ -171,6 +171,9 @@ async function startApiServer() {
     await app.register(admin.handleExportSubmissions.bind(admin));
     await app.register(admin.handleExportEmails.bind(admin));
     await app.register(admin.handleGetAIUsage.bind(admin));
+    await app.register(admin.handleGetQueues.bind(admin));
+    await app.register(admin.handleGetQueueJobs.bind(admin));
+    await app.register(admin.handleGetQueueJob.bind(admin));
   }
 
   // Graceful shutdown

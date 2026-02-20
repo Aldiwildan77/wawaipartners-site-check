@@ -5,9 +5,12 @@ import { z } from "zod";
 import { AdminService } from "../core/modules/admin.js";
 import { AIUsageService } from "../core/modules/ai-usage.js";
 import { TOTPManager } from "../infrastructure/auth/totp.js";
-import { RedisClient } from "../infrastructure/redis/redis-client.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { Mailer } from "../infrastructure/mailer/mailer.js";
+import { queueManager } from "../infrastructure/bullmq/queue-manager.js";
+
+const KNOWN_QUEUES = ["sitecheck-crawl", "sitecheck-email"] as const;
+type KnownQueue = typeof KNOWN_QUEUES[number];
 
 const COOKIE_NAME = "admin_session";
 
@@ -566,6 +569,235 @@ class AdminHandler {
       },
     );
   }
+  /**
+   * GET /api/admin/queues
+   * Get job counts and paused state for all known queues
+   */
+  async handleGetQueues() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.get(
+      "/api/admin/queues",
+      {
+        schema: {
+          tags: ["Admin"],
+          summary: "Get BullMQ queue stats (admin only)",
+          response: {
+            200: z.object({
+              queues: z.array(
+                z.object({
+                  name: z.string(),
+                  counts: z.object({
+                    active: z.number(),
+                    waiting: z.number(),
+                    completed: z.number(),
+                    failed: z.number(),
+                    delayed: z.number(),
+                  }),
+                  isPaused: z.boolean(),
+                }),
+              ),
+            }),
+            401: z.object({ message: z.string() }),
+            500: z.object({ message: z.string() }),
+          },
+        },
+        preHandler: this.verifyAdminAuth,
+      },
+      async (_req, reply) => {
+        try {
+          const queues = await Promise.all(
+            KNOWN_QUEUES.map(async (name) => {
+              const [counts, isPaused] = await Promise.all([
+                queueManager.getJobCounts(name),
+                queueManager.isPaused(name),
+              ]);
+              return {
+                name,
+                counts: {
+                  active: counts.active ?? 0,
+                  waiting: counts.waiting ?? 0,
+                  completed: counts.completed ?? 0,
+                  failed: counts.failed ?? 0,
+                  delayed: counts.delayed ?? 0,
+                },
+                isPaused,
+              };
+            }),
+          );
+
+          return reply.status(200).send({ queues });
+        } catch (err) {
+          logger.error("[AdminHandler] Error fetching queue stats", err as Error);
+          return reply.status(500).send({ message: "Error fetching queue stats" });
+        }
+      },
+    );
+  }
+
+  /**
+   * GET /api/admin/queues/:queueName/jobs
+   * Get jobs for a specific queue filtered by status
+   */
+  async handleGetQueueJobs() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.get(
+      "/api/admin/queues/:queueName/jobs",
+      {
+        schema: {
+          tags: ["Admin"],
+          summary: "Get jobs from a BullMQ queue (admin only)",
+          params: z.object({
+            queueName: z.string(),
+          }),
+          querystring: z.object({
+            status: z.enum(["active", "waiting", "completed", "failed", "delayed"]).optional().default("active"),
+            start: z.coerce.number().min(0).optional().default(0),
+            end: z.coerce.number().min(0).optional().default(49),
+          }),
+          response: {
+            200: z.object({
+              jobs: z.array(
+                z.object({
+                  id: z.string().nullable(),
+                  name: z.string(),
+                  data: z.any(),
+                  progress: z.union([z.number(), z.record(z.string(), z.unknown())]),
+                  attemptsMade: z.number(),
+                  timestamp: z.number(),
+                  processedOn: z.number().nullable(),
+                  finishedOn: z.number().nullable(),
+                  returnvalue: z.any(),
+                  failedReason: z.string().nullable(),
+                  stacktrace: z.array(z.string()).nullable(),
+                }),
+              ),
+            }),
+            400: z.object({ message: z.string() }),
+            401: z.object({ message: z.string() }),
+            500: z.object({ message: z.string() }),
+          },
+        },
+        preHandler: this.verifyAdminAuth,
+      },
+      async (req, reply) => {
+        const { queueName } = req.params;
+
+        if (!KNOWN_QUEUES.includes(queueName as KnownQueue)) {
+          return reply.status(400).send({
+            message: `Unknown queue: "${queueName}". Valid queues: ${KNOWN_QUEUES.join(", ")}`,
+          });
+        }
+
+        const { status, start, end } = req.query;
+
+        try {
+          const rawJobs = await queueManager.getJobs(queueName, status, start, end);
+
+          const jobs = rawJobs.map((job) => ({
+            id: job.id ?? null,
+            name: job.name,
+            data: job.data,
+            progress: job.progress as number | Record<string, unknown>,
+            attemptsMade: job.attemptsMade,
+            timestamp: job.timestamp,
+            processedOn: job.processedOn ?? null,
+            finishedOn: job.finishedOn ?? null,
+            returnvalue: job.returnvalue ?? null,
+            failedReason: job.failedReason ?? null,
+            stacktrace: job.stacktrace?.length ? job.stacktrace : null,
+          }));
+
+          return reply.status(200).send({ jobs });
+        } catch (err) {
+          logger.error("[AdminHandler] Error fetching queue jobs", err as Error);
+          return reply.status(500).send({ message: "Error fetching queue jobs" });
+        }
+      },
+    );
+  }
+
+  /**
+   * GET /api/admin/queues/:queueName/jobs/:jobId
+   * Get a single job by ID
+   */
+  async handleGetQueueJob() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    const jobSchema = z.object({
+      id: z.string().nullable(),
+      name: z.string(),
+      data: z.any(),
+      progress: z.union([z.number(), z.record(z.string(), z.unknown())]),
+      attemptsMade: z.number(),
+      timestamp: z.number(),
+      processedOn: z.number().nullable(),
+      finishedOn: z.number().nullable(),
+      returnvalue: z.any(),
+      failedReason: z.string().nullable(),
+      stacktrace: z.array(z.string()).nullable(),
+    });
+
+    appRouter.get(
+      "/api/admin/queues/:queueName/jobs/:jobId",
+      {
+        schema: {
+          tags: ["Admin"],
+          summary: "Get a single BullMQ job by ID (admin only)",
+          params: z.object({
+            queueName: z.string(),
+            jobId: z.string(),
+          }),
+          response: {
+            200: z.object({ job: jobSchema }),
+            400: z.object({ message: z.string() }),
+            401: z.object({ message: z.string() }),
+            404: z.object({ message: z.string() }),
+            500: z.object({ message: z.string() }),
+          },
+        },
+        preHandler: this.verifyAdminAuth,
+      },
+      async (req, reply) => {
+        const { queueName, jobId } = req.params;
+
+        if (!KNOWN_QUEUES.includes(queueName as KnownQueue)) {
+          return reply.status(400).send({
+            message: `Unknown queue: "${queueName}". Valid queues: ${KNOWN_QUEUES.join(", ")}`,
+          });
+        }
+
+        try {
+          const rawJob = await queueManager.getJob(queueName, jobId);
+
+          if (!rawJob) {
+            return reply.status(404).send({ message: "Job not found" });
+          }
+
+          const job = {
+            id: rawJob.id ?? null,
+            name: rawJob.name,
+            data: rawJob.data,
+            progress: rawJob.progress as number | Record<string, unknown>,
+            attemptsMade: rawJob.attemptsMade,
+            timestamp: rawJob.timestamp,
+            processedOn: rawJob.processedOn ?? null,
+            finishedOn: rawJob.finishedOn ?? null,
+            returnvalue: rawJob.returnvalue ?? null,
+            failedReason: rawJob.failedReason ?? null,
+            stacktrace: rawJob.stacktrace?.length ? rawJob.stacktrace : null,
+          };
+
+          return reply.status(200).send({ job });
+        } catch (err) {
+          logger.error("[AdminHandler] Error fetching queue job", err as Error);
+          return reply.status(500).send({ message: "Error fetching queue job" });
+        }
+      },
+    );
+  }
+
   /**
    * GET /api/admin/ai-usage
    * Get AI/LLM usage stats from OpenRouter

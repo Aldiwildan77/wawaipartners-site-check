@@ -216,15 +216,7 @@ export function SubmissionsPage() {
     });
   };
 
-  if (loading) {
-    return (
-      <div className='flex items-center justify-center h-64'>
-        <div className='text-text-secondary'>Loading submissions...</div>
-      </div>
-    );
-  }
-
-  if (error) {
+  if (error && !loading) {
     return (
       <div className='flex items-center justify-center h-64'>
         <div className='text-red-600 dark:text-red-400'>Error: {error}</div>
@@ -341,7 +333,18 @@ export function SubmissionsPage() {
               </tr>
             </thead>
             <tbody className='divide-y divide-border'>
-              {submissions.length === 0 ? (
+              {loading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <tr key={i} className='border-b border-border'>
+                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded h-3 w-20' /></td>
+                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded h-3 w-40' /></td>
+                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded h-3 w-32' /></td>
+                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded h-5 w-24 rounded-full' /></td>
+                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded h-5 w-16 rounded-full' /></td>
+                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded h-3 w-28' /></td>
+                  </tr>
+                ))
+              ) : submissions.length === 0 ? (
                 <tr>
                   <td
                     colSpan={6}

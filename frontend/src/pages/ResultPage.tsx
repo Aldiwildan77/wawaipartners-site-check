@@ -101,7 +101,7 @@ export function ResultPage() {
           return true;
         }
         return false;
-      } catch (err) {
+      } catch {
         if (cancelled) return true;
         if (pollRef.current) {
           clearInterval(pollRef.current);

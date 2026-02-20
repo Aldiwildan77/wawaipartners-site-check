@@ -103,10 +103,47 @@ export function AIUsagePage() {
         ? `${(n / 1_000).toFixed(1)}K`
         : String(n);
 
-  if (loading) {
+  if (loading && !data) {
     return (
-      <div className='flex items-center justify-center h-64'>
-        <div className='text-text-secondary'>Loading AI usage data...</div>
+      <div className='space-y-6'>
+        <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+          <div className='space-y-2'>
+            <div className='animate-pulse bg-border rounded h-8 w-32' />
+            <div className='animate-pulse bg-border rounded h-4 w-48' />
+          </div>
+          <div className='animate-pulse bg-border rounded h-9 w-24' />
+        </div>
+        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className='bg-surface border border-border rounded-lg p-6 space-y-3'>
+              <div className='animate-pulse bg-border rounded h-3 w-24' />
+              <div className='animate-pulse bg-border rounded h-7 w-16' />
+              <div className='animate-pulse bg-border rounded h-3 w-32' />
+            </div>
+          ))}
+        </div>
+        <div className='bg-surface rounded-lg border border-border overflow-hidden'>
+          <div className='overflow-x-auto'>
+            <table className='w-full'>
+              <thead className='bg-background border-b border-border'>
+                <tr>
+                  {['Date', 'Model', 'Requests', 'Prompt Tokens', 'Completion Tokens', 'Cost'].map((h) => (
+                    <th key={h} className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className='divide-y divide-border'>
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <tr key={i}>
+                    {[20, 32, 16, 20, 20, 14].map((w, j) => (
+                      <td key={j} className='px-6 py-4'><div className={`animate-pulse bg-border rounded h-3 w-${w}`} /></td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     );
   }

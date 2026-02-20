@@ -1,0 +1,245 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { IoRefreshCircleOutline } from 'react-icons/io5';
+
+interface JobDetail {
+  id: string | null;
+  name: string;
+  data: Record<string, unknown>;
+  progress: number | Record<string, unknown>;
+  attemptsMade: number;
+  timestamp: number;
+  processedOn: number | null;
+  finishedOn: number | null;
+  returnvalue: unknown;
+  failedReason: string | null;
+  stacktrace: string[] | null;
+}
+
+function formatTime(ts: number): string {
+  return new Date(ts).toLocaleString();
+}
+
+function formatDuration(processedOn: number | null, finishedOn: number | null): string {
+  if (!processedOn) return '—';
+  const end = finishedOn ?? Date.now();
+  const ms = end - processedOn;
+  if (ms < 1000) return `${ms}ms`;
+  if (ms < 60_000) return `${(ms / 1000).toFixed(2)}s`;
+  return `${(ms / 60_000).toFixed(1)}m`;
+}
+
+function StatusBadge({ job }: { job: JobDetail }) {
+  if (job.failedReason) {
+    return <span className='px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'>failed</span>;
+  }
+  if (job.finishedOn) {
+    return <span className='px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'>completed</span>;
+  }
+  if (job.processedOn) {
+    return <span className='px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'>active</span>;
+  }
+  return <span className='px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'>waiting</span>;
+}
+
+function SkeletonBlock({ className }: { className?: string }) {
+  return <div className={`animate-pulse bg-border rounded ${className ?? ''}`} />;
+}
+
+function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className='flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-4 py-3 border-b border-border last:border-0'>
+      <span className='text-xs font-medium text-text-secondary uppercase tracking-wider sm:w-36 shrink-0'>{label}</span>
+      <div className='text-sm text-text-primary font-mono break-all'>{children}</div>
+    </div>
+  );
+}
+
+export function QueueJobDetailPage() {
+  const { queueName, jobId } = useParams<{ queueName: string; jobId: string }>();
+  const navigate = useNavigate();
+  const [job, setJob] = useState<JobDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchJob = async () => {
+    if (!queueName || !jobId) return;
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/admin/queues/${queueName}/jobs/${jobId}`, {
+        credentials: 'include',
+      });
+      if (res.status === 401) { navigate('/admin/login'); return; }
+      if (res.status === 404) throw new Error('Job not found');
+      if (!res.ok) throw new Error('Failed to fetch job');
+      const data = await res.json();
+      setJob(data.job);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error fetching job');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchJob();
+  }, [queueName, jobId]);
+
+  const progress = typeof job?.progress === 'number' ? job.progress : 0;
+
+  if (loading) {
+    return (
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between'>
+          <SkeletonBlock className='h-4 w-40' />
+          <SkeletonBlock className='h-8 w-20' />
+        </div>
+        <div className='bg-surface border border-border rounded-lg p-6 space-y-4'>
+          <SkeletonBlock className='h-6 w-48' />
+          <SkeletonBlock className='h-4 w-32' />
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className='py-3 border-b border-border flex gap-4'>
+              <SkeletonBlock className='h-3 w-28 shrink-0' />
+              <SkeletonBlock className='h-3 w-48' />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !job) {
+    return (
+      <div className='space-y-6'>
+        <Link to={`/admin/queues`} className='inline-flex items-center text-text-secondary hover:text-text-primary text-sm'>
+          ← Back to Queues
+        </Link>
+        <div className='flex items-center justify-center h-64 text-red-600 dark:text-red-400'>
+          {error ?? 'Job not found'}
+        </div>
+      </div>
+    );
+  }
+
+  const scanId = (job.data?.scanId ?? job.data?.scan_id ?? job.data?.id) as string | undefined;
+
+  return (
+    <div className='space-y-6'>
+      {/* Breadcrumb */}
+      <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3'>
+        <div className='flex items-center gap-2 text-sm text-text-secondary flex-wrap'>
+          <Link to='/admin/queues' className='hover:text-text-primary transition-colors'>Queues</Link>
+          <span>/</span>
+          <Link to={`/admin/queues?queue=${queueName}`} className='hover:text-text-primary transition-colors'>{queueName}</Link>
+          <span>/</span>
+          <span className='font-mono text-text-primary'>{jobId}</span>
+        </div>
+        <button
+          onClick={fetchJob}
+          className='self-start sm:self-auto flex items-center gap-1.5 px-3 py-2 text-sm text-text-primary rounded-lg border border-border bg-transparent hover:bg-background transition-colors'
+        >
+          <IoRefreshCircleOutline className='w-4 h-4' />
+          Refresh
+        </button>
+      </div>
+
+      {/* Header card */}
+      <div className='bg-surface border border-border rounded-lg p-6'>
+        <div className='flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-6'>
+          <div>
+            <h1 className='text-2xl font-bold text-text-primary'>Job Detail</h1>
+            <p className='text-sm text-text-secondary mt-1 font-mono'>{job.name} · {queueName}</p>
+          </div>
+          <StatusBadge job={job} />
+        </div>
+
+        {/* Progress bar */}
+        <div className='mb-6'>
+          <div className='flex justify-between text-xs text-text-secondary mb-1.5'>
+            <span>Progress</span>
+            <span>{Math.round(progress)}%</span>
+          </div>
+          <div className='h-2 bg-border rounded-full overflow-hidden'>
+            <div
+              className='h-full bg-primary rounded-full transition-all duration-500'
+              style={{ width: `${Math.min(progress, 100)}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Meta fields */}
+        <div className='divide-y divide-border'>
+          <FieldRow label='Job ID'>{job.id ?? '—'}</FieldRow>
+          {scanId && (
+            <FieldRow label='Scan ID'>
+              <div className='flex items-center gap-2 flex-wrap'>
+                <span>{scanId}</span>
+                <Link
+                  to={`/admin/submissions/${scanId}`}
+                  className='text-xs text-primary hover:underline'
+                >
+                  View submission →
+                </Link>
+              </div>
+            </FieldRow>
+          )}
+          <FieldRow label='URL'>
+            {(job.data?.url ?? job.data?.targetUrl) as string | undefined ?? '—'}
+          </FieldRow>
+          <FieldRow label='Attempts'>{job.attemptsMade}</FieldRow>
+          <FieldRow label='Created'>{formatTime(job.timestamp)}</FieldRow>
+          <FieldRow label='Started'>{job.processedOn ? formatTime(job.processedOn) : '—'}</FieldRow>
+          <FieldRow label='Finished'>{job.finishedOn ? formatTime(job.finishedOn) : '—'}</FieldRow>
+          <FieldRow label='Duration'>{formatDuration(job.processedOn, job.finishedOn)}</FieldRow>
+        </div>
+      </div>
+
+      {/* Job data */}
+      <div className='bg-surface border border-border rounded-lg overflow-hidden'>
+        <div className='px-6 py-4 border-b border-border'>
+          <h2 className='text-sm font-semibold text-text-primary'>Job Data</h2>
+        </div>
+        <pre className='px-6 py-4 text-xs text-text-primary overflow-x-auto leading-relaxed'>
+          {JSON.stringify(job.data, null, 2)}
+        </pre>
+      </div>
+
+      {/* Return value */}
+      {job.returnvalue != null && (
+        <div className='bg-surface border border-border rounded-lg overflow-hidden'>
+          <div className='px-6 py-4 border-b border-border'>
+            <h2 className='text-sm font-semibold text-green-600 dark:text-green-400'>Return Value</h2>
+          </div>
+          <pre className='px-6 py-4 text-xs text-green-600 dark:text-green-400 overflow-x-auto leading-relaxed'>
+            {JSON.stringify(job.returnvalue, null, 2)}
+          </pre>
+        </div>
+      )}
+
+      {/* Failed reason */}
+      {job.failedReason && (
+        <div className='bg-surface border border-red-200 dark:border-red-800 rounded-lg overflow-hidden'>
+          <div className='px-6 py-4 border-b border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/30'>
+            <h2 className='text-sm font-semibold text-red-600 dark:text-red-400'>Failed Reason</h2>
+          </div>
+          <pre className='px-6 py-4 text-xs text-red-600 dark:text-red-400 overflow-x-auto leading-relaxed whitespace-pre-wrap'>
+            {job.failedReason}
+          </pre>
+        </div>
+      )}
+
+      {/* Stacktrace */}
+      {job.stacktrace && job.stacktrace.length > 0 && (
+        <div className='bg-surface border border-border rounded-lg overflow-hidden'>
+          <div className='px-6 py-4 border-b border-border'>
+            <h2 className='text-sm font-semibold text-red-500'>Stacktrace</h2>
+          </div>
+          <pre className='px-6 py-4 text-xs text-text-secondary overflow-x-auto leading-relaxed whitespace-pre-wrap'>
+            {job.stacktrace.join('\n')}
+          </pre>
+        </div>
+      )}
+    </div>
+  );
+}

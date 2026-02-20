@@ -193,15 +193,7 @@ export function EmailsPage() {
     });
   };
 
-  if (loading) {
-    return (
-      <div className='flex items-center justify-center h-64'>
-        <div className='text-text-secondary'>Loading emails...</div>
-      </div>
-    );
-  }
-
-  if (error) {
+  if (error && !loading) {
     return (
       <div className='flex items-center justify-center h-64'>
         <div className='text-red-600 dark:text-red-400'>Error: {error}</div>
@@ -299,15 +291,19 @@ export function EmailsPage() {
           <p className='text-sm text-text-secondary mb-1'>
             Total Unique Emails
           </p>
-          <p className='text-2xl font-bold text-text-primary'>
-            {emails.length}
-          </p>
+          {loading
+            ? <div className='animate-pulse bg-border rounded h-7 w-16 mt-1' />
+            : <p className='text-2xl font-bold text-text-primary'>{emails.length}</p>
+          }
         </div>
         <div className='bg-surface rounded-lg border border-border p-4'>
           <p className='text-sm text-text-secondary mb-1'>Total Submissions</p>
-          <p className='text-2xl font-bold text-text-primary'>
-            {emails.reduce((sum, item) => sum + item.count, 0)}
-          </p>
+          {loading
+            ? <div className='animate-pulse bg-border rounded h-7 w-16 mt-1' />
+            : <p className='text-2xl font-bold text-text-primary'>
+                {emails.reduce((sum, item) => sum + item.count, 0)}
+              </p>
+          }
         </div>
       </div>
 
@@ -329,7 +325,15 @@ export function EmailsPage() {
               </tr>
             </thead>
             <tbody className='divide-y divide-border'>
-              {emails.length === 0 ? (
+              {loading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <tr key={i} className='border-b border-border'>
+                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded h-3 w-40' /></td>
+                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded-full h-5 w-20' /></td>
+                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded h-3 w-28' /></td>
+                  </tr>
+                ))
+              ) : emails.length === 0 ? (
                 <tr>
                   <td
                     colSpan={3}
