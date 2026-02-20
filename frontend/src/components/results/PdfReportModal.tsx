@@ -349,13 +349,15 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
 
   // ── Page Counter ──────────────────────────────────────────────────────────
   if (result.pageUrls || result.pages) {
-    const totalPages = result.pageCount || result.pages?.length || 0;
-    const allPageUrls = result.pageUrls || result.pages?.map((p) => p.url) || [];
-    const subCount = result.subdomainPageCount || 0;
+    const mainUrls = result.pageUrls || result.pages?.map((p) => p.url) || [];
+    const subUrls = result.subdomainPageUrls || [];
+    const allPageUrls = [...mainUrls, ...subUrls];
+    const totalPages = allPageUrls.length;
+    const subCount = subUrls.length;
     const sitemapCount = result.sitemapUrlsFound || 0;
 
     const statCards = [
-      `<div class="stat-card"><div class="stat-label">Total Pages</div><div class="stat-value stat-blue">${totalPages}</div></div>`,
+      `<div class="stat-card"><div class="stat-label">Total Unique Pages</div><div class="stat-value stat-blue">${totalPages}</div></div>`,
       subCount > 0
         ? `<div class="stat-card"><div class="stat-label">Subdomain Pages</div><div class="stat-value stat-dark">${subCount}</div></div>`
         : '',
@@ -368,23 +370,6 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
 
     const cols = [subCount > 0, sitemapCount > 0].filter(Boolean).length + 1;
     const gridClass = cols >= 3 ? 'stat-grid-3' : 'stat-grid-2';
-
-    const subdomainSection =
-      (result.subdomainPageUrls || []).length > 0
-        ? `
-        <div class="sub-label">Subdomain Pages (${result.subdomainPageUrls!.length})</div>
-        ${result.subdomainPageUrls!.map((u) => `<div class="page-card">${escapeHtml(u)}</div>`).join('')}
-      `
-        : '';
-
-    const sitemapOnlySection =
-      (result.sitemapOnlyPages || []).length > 0
-        ? `
-        <div class="sub-label">Sitemap-only Pages (${result.sitemapOnlyPages!.length})</div>
-        <p style="font-size:8.5pt;color:#6b7280;margin-bottom:8px;">These URLs appear in the sitemap but were not crawled.</p>
-        ${result.sitemapOnlyPages!.map((u) => `<div class="page-card">${escapeHtml(u)}</div>`).join('')}
-      `
-        : '';
 
     sections.push(`
       <div id="section-page-counter" class="section">
@@ -399,11 +384,9 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
         ${
           allPageUrls.length > 0
             ? `<div class="sub-label">All Pages (${allPageUrls.length})</div>
-               ${allPageUrls.map((u) => `<div class="page-card">${escapeHtml(u)}</div>`).join('')}`
+               ${allPageUrls.map((u, i) => `<div class="page-card"><span style="color:#6b7280;margin-right:6px;">${i + 1}.</span>${escapeHtml(u)}</div>`).join('')}`
             : ''
         }
-        ${subdomainSection}
-        ${sitemapOnlySection}
       </div>
     `);
   }

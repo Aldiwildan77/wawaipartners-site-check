@@ -1,3 +1,15 @@
+function Tooltip({ text }: { text: string }) {
+  return (
+    <div className='relative group'>
+      <span className='cursor-default text-text-secondary/50 text-xs leading-none select-none'>ⓘ</span>
+      <div className='absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-10 w-52 rounded-lg bg-surface border border-border px-3 py-2 text-xs text-text-secondary shadow-lg pointer-events-none'>
+        {text}
+        <div className='absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-border' />
+      </div>
+    </div>
+  );
+}
+
 interface PageCounterProps {
   pageCount: number;
   pages: string[];
@@ -8,13 +20,14 @@ interface PageCounterProps {
 }
 
 export function PageCounter({
-  pageCount,
   pages,
   subdomainPageCount,
   subdomainPages,
   sitemapUrlsFound,
   sitemapOnlyPages,
 }: PageCounterProps) {
+  const allPages = [...pages, ...subdomainPages, ...(sitemapOnlyPages ?? [])];
+
   return (
     <div className='bg-surface rounded-xl border border-border p-4 md:p-6'>
       <div className='flex items-start gap-3 md:gap-4'>
@@ -28,15 +41,19 @@ export function PageCounter({
 
           <div className='grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4'>
             <div className='bg-background px-4 py-3 rounded-lg'>
-              <div className='text-sm text-text-secondary'>Total Pages</div>
+              <div className='flex items-center gap-1 text-sm text-text-secondary'>
+                Total Unique Pages
+                <Tooltip text='All unique pages found across the main domain and any subdomains.' />
+              </div>
               <div className='text-2xl font-semibold text-text-primary'>
-                {pageCount}
+                {allPages.length}
               </div>
             </div>
             {subdomainPageCount > 0 && (
               <div className='bg-background px-4 py-3 rounded-lg'>
-                <div className='text-sm text-text-secondary'>
+                <div className='flex items-center gap-1 text-sm text-text-secondary'>
                   Subdomain Pages
+                  <Tooltip text='Pages found on subdomains. Already counted in Total Pages.' />
                 </div>
                 <div className='text-2xl font-semibold text-text-primary'>
                   {subdomainPageCount}
@@ -45,7 +62,10 @@ export function PageCounter({
             )}
             {sitemapUrlsFound != null && sitemapUrlsFound > 0 && (
               <div className='bg-background px-4 py-3 rounded-lg'>
-                <div className='text-sm text-text-secondary'>Sitemap URLs</div>
+                <div className='flex items-center gap-1 text-sm text-text-secondary'>
+                  Sitemap URLs
+                  <Tooltip text='URLs discovered via sitemap.xml. Already included in Total Pages.' />
+                </div>
                 <div className='text-2xl font-semibold text-text-primary'>
                   {sitemapUrlsFound}
                 </div>
@@ -53,66 +73,22 @@ export function PageCounter({
             )}
           </div>
 
-          {pages.length > 0 && (
+          {allPages.length > 0 && (
             <div className='space-y-2'>
               <h4 className='text-sm font-medium text-text-primary'>
-                All Pages:
+                All Pages
               </h4>
               <div className='space-y-1 max-h-80 overflow-y-auto'>
-                {pages.map((page, idx) => (
-                  <div key={idx} className='bg-background px-3 py-2 rounded-lg'>
+                {allPages.map((page, idx) => (
+                  <div key={idx} className='bg-background px-3 py-2 rounded-lg flex items-start gap-2'>
+                    <span className='text-xs text-text-secondary shrink-0 w-6 text-right pt-0.5'>
+                      {idx + 1}.
+                    </span>
                     <a
                       href={page}
                       target='_blank'
                       rel='noopener noreferrer'
-                      className='text-sm text-primary hover:underline break-all block'
-                    >
-                      {page}
-                    </a>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {subdomainPages.length > 0 && (
-            <div className='space-y-2 mt-4'>
-              <h4 className='text-sm font-medium text-text-primary'>
-                Subdomain Pages:
-              </h4>
-              <div className='space-y-1 max-h-60 overflow-y-auto'>
-                {subdomainPages.map((page, idx) => (
-                  <div key={idx} className='bg-background px-3 py-2 rounded-lg'>
-                    <a
-                      href={page}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='text-sm text-primary hover:underline break-all block cursor-pointer'
-                    >
-                      {page}
-                    </a>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {sitemapOnlyPages && sitemapOnlyPages.length > 0 && (
-            <div className='space-y-2 mt-4'>
-              <h4 className='text-sm font-medium text-text-primary'>
-                Sitemap-only Pages ({sitemapOnlyPages.length}):
-              </h4>
-              <p className='text-xs text-text-secondary'>
-                These URLs appear in the sitemap but were not crawled.
-              </p>
-              <div className='space-y-1 max-h-60 overflow-y-auto'>
-                {sitemapOnlyPages.map((page, idx) => (
-                  <div key={idx} className='bg-background px-3 py-2 rounded-lg'>
-                    <a
-                      href={page}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='text-sm text-primary hover:underline break-all block cursor-pointer'
+                      className='text-sm text-primary hover:underline break-all'
                     >
                       {page}
                     </a>

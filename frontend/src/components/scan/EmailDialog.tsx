@@ -21,6 +21,9 @@ export function EmailDialog({ email, onEmailChange, onSubmit, result, url, error
     : 0;
 
   const totalAdvice = result?.uiAdviceReport?.totalAdvice || 0;
+  const totalPages = result
+    ? (result.pages?.length || 0) + (result.subdomainPageCount || 0) + (result.sitemapOnlyPages?.length || 0)
+    : 0;
 
   const healthScore = totalIssues === 0 ? 'great' : totalIssues <= 5 ? 'good' : totalIssues <= 15 ? 'needs-work' : 'critical';
   const healthColors = {
@@ -66,7 +69,7 @@ export function EmailDialog({ email, onEmailChange, onSubmit, result, url, error
           <div className='px-6 py-4 border-b border-border animate-slide-up [animation-delay:100ms]'>
             <div className='grid grid-cols-3 gap-3 text-center'>
               <div className='bg-background rounded-lg py-2.5 px-2 transition-all duration-300 hover:scale-105 animate-slide-up [animation-delay:200ms]'>
-                <div className='text-lg font-bold text-text-primary'>{result.pageCount}</div>
+                <div className='text-lg font-bold text-text-primary'>{totalPages}</div>
                 <div className='text-[10px] text-text-secondary uppercase tracking-wide'>Pages</div>
               </div>
               <div className='bg-background rounded-lg py-2.5 px-2 transition-all duration-300 hover:scale-105 animate-slide-up [animation-delay:300ms]'>

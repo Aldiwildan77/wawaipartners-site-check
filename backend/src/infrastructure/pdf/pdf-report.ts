@@ -500,15 +500,15 @@ function generateOverviewSection(
  * Generate page counter section
  */
 function generatePageCounterSection(result: CrawlResult): string {
-  const { visited, pageCount, subdomainPageCount, pageUrls, sitemapUrlsFound, sitemapOnlyPages, emails } = result;
+  const { subdomainPageCount, pageUrls, subdomainPageUrls, sitemapUrlsFound, emails } = result;
 
+  const allPages = [...(pageUrls || []), ...(subdomainPageUrls || [])];
+  const totalPages = allPages.length;
   const hasSubdomain = subdomainPageCount > 0;
   const hasSitemap = sitemapUrlsFound != null && sitemapUrlsFound > 0;
-  const statsCount = 2 + (hasSubdomain ? 1 : 0) + (hasSitemap ? 1 : 0);
-  const statsClass = statsCount <= 3 ? "stats-grid-3" : "stats-grid-4";
+  const statsCount = 1 + (hasSubdomain ? 1 : 0) + (hasSitemap ? 1 : 0);
+  const statsClass = statsCount >= 3 ? "stats-grid-3" : "stats-grid-2";
 
-  const pageList = pageUrls || [];
-  const sitemapOnly = sitemapOnlyPages || [];
   const emailList = emails || [];
 
   return `
@@ -516,12 +516,8 @@ function generatePageCounterSection(result: CrawlResult): string {
       <h2 class="section-title">Page Counter</h2>
       <div class="stats-grid ${statsClass}">
         <div class="stat-card">
-          <div class="stat-value">${visited}</div>
-          <div class="stat-label">Pages Visited</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">${pageCount}</div>
-          <div class="stat-label">Main Domain Pages</div>
+          <div class="stat-value">${totalPages}</div>
+          <div class="stat-label">Total Unique Pages</div>
         </div>
         ${hasSubdomain ? `
         <div class="stat-card">
@@ -537,22 +533,10 @@ function generatePageCounterSection(result: CrawlResult): string {
         ` : ""}
       </div>
 
-      ${pageList.length > 0 ? `
-        <h3 class="subsection-title">All Pages (${pageList.length})</h3>
+      ${allPages.length > 0 ? `
+        <h3 class="subsection-title">All Pages (${allPages.length})</h3>
         <div class="url-list">
-          ${pageList.map((url, i) => `
-            <div class="url-list-item">
-              <span class="url-list-counter">${i + 1}.</span>${escapeHtml(url)}
-            </div>
-          `).join("")}
-        </div>
-      ` : ""}
-
-      ${sitemapOnly.length > 0 ? `
-        <h3 class="subsection-title">Sitemap-only Pages (${sitemapOnly.length})</h3>
-        <p class="issue-body" style="margin-bottom:8px;">These URLs were found in the sitemap but were not visited during the crawl.</p>
-        <div class="url-list">
-          ${sitemapOnly.map((url, i) => `
+          ${allPages.map((url, i) => `
             <div class="url-list-item">
               <span class="url-list-counter">${i + 1}.</span>${escapeHtml(url)}
             </div>
