@@ -174,6 +174,8 @@ async function startApiServer() {
     // Start server
     await app.listen({ port: env.PORT, host: env.HOST });
     logger.info(`[API] Server listening`, { host: env.HOST, port: env.PORT });
+    if (process.send)
+        process.send('ready'); // signal PM2 wait_ready
     logger.info("[API] Workers are DISABLED - run 'pnpm start:worker' separately");
 }
 startApiServer().catch((err) => {
