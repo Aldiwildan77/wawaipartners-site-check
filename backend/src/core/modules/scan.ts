@@ -103,6 +103,40 @@ export class ScanService {
       return null;
     }
 
+    const rawResult = scanResult.result
+      ? (JSON.parse(scanResult.result) as Record<string, unknown>)
+      : null;
+
+    const safeUrls = (arr: unknown): string[] =>
+      Array.isArray(arr)
+        ? (arr as string[]).filter((u) => {
+            try {
+              new URL(u);
+              return true;
+            } catch {
+              return false;
+            }
+          })
+        : [];
+
+    const safeEmails = (arr: unknown): string[] =>
+      Array.isArray(arr)
+        ? (arr as string[]).filter((e) => typeof e === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
+        : [];
+
+    const normalizedResult: CrawlResult | null = rawResult
+      ? ({
+          ...rawResult,
+          subdomainPageCount: (rawResult.subdomainPageCount as number) ?? 0,
+          subdomainPageUrls: safeUrls(rawResult.subdomainPageUrls),
+          pageUrls: safeUrls(rawResult.pageUrls),
+          emails: safeEmails(rawResult.emails),
+          sitemapOnlyPages: rawResult.sitemapOnlyPages
+            ? safeUrls(rawResult.sitemapOnlyPages)
+            : undefined,
+        } as CrawlResult)
+      : null;
+
     const result: ScanResult = {
       serial: scanResult.serial,
       url: scanResult.url,
@@ -112,7 +146,7 @@ export class ScanService {
         ? scanResult.completed_at.toISOString()
         : new Date().toISOString(),
       checks: JSON.parse(scanResult.checks) as string[],
-      result: scanResult.result ? (JSON.parse(scanResult.result) as CrawlResult) : null,
+      result: normalizedResult,
     };
 
     return result;
