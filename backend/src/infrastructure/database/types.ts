@@ -3,6 +3,7 @@ import { ColumnType, Generated, Insertable, Selectable, Updateable } from "kysel
 export interface Database {
   scan_results: ScanResultsTable;
   scan_result_emails: ScanResultEmailsTable;
+  url_lists: URLListsTable;
 }
 
 export interface ScanResultsTable {
@@ -33,3 +34,13 @@ export interface ScanResultEmailsTable {
 
 export type ScanResultEmail = Selectable<ScanResultEmailsTable>;
 export type NewScanResultEmail = Insertable<ScanResultEmailsTable>;
+
+export interface URLListsTable {
+  id: Generated<number>;
+  type: 'whitelist' | 'blacklist';
+  match_type: 'domain' | 'exact';
+  value: string;
+  note: string | null;
+  created_at: ColumnType<Date, Date | undefined, never>;
+  updated_at: ColumnType<Date, Date | undefined, never>;
+}

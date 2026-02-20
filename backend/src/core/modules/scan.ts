@@ -253,6 +253,46 @@ export class ScanService {
     };
   }
 
+  async createAutoResult(
+    scanId: string,
+    url: string,
+    checks: string[],
+    match: { type: 'whitelist' | 'blacklist'; note: string | null },
+  ): Promise<{ scanId: string; status: string }> {
+    const isWhitelist = match.type === 'whitelist';
+    const status = isWhitelist ? 'completed' as const : 'failed' as const;
+
+    const stubResult: CrawlResult = {
+      pages: [],
+      visited: 0,
+      pageCount: 0,
+      pageUrls: [],
+      subdomainPageCount: 0,
+      subdomainPageUrls: [],
+      emails: [],
+      contentReport: null,
+      uiAdviceReport: null,
+      linkReport: { total: 0, ok: 0, broken: [], serverError: [], blocked: [], failed: [] },
+    };
+
+    await this.repository.create({
+      id: scanId,
+      url,
+      email: '',
+      status,
+      checks,
+    });
+
+    await this.repository.update(scanId, {
+      status,
+      result: stubResult,
+    });
+
+    logger.info("[ScanService] Auto result created", { scanId, type: match.type });
+
+    return { scanId, status };
+  }
+
   async cancelScan(scanId: string): Promise<void> {
     const scan = await this.repository.findById(scanId);
 

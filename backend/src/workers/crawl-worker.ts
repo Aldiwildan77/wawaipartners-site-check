@@ -4,6 +4,7 @@ import { env } from "../config/index.js";
 import { crawl } from "../core/modules/crawler/crawler.js";
 import { CrawlOptions, CrawlResult } from "../core/modules/crawler/types.js";
 import { generateScanReportPdf } from "../core/modules/pdf-report.js";
+import { URLListService } from "../core/modules/url-list.js";
 import { IScanRepository } from "../core/repositories/scan.js";
 import { queueManager } from "../infrastructure/bullmq/index.js";
 import { BaseWorker } from "../infrastructure/bullmq/index.js";
@@ -41,11 +42,13 @@ export class CrawlWorker extends BaseWorker<CrawlJobPayload, CrawlJobResult> {
   private repository: IScanRepository;
   private queueName: string;
   private emailQueueName: string;
+  private urlListService: URLListService;
 
   constructor(
     queueName: string,
     repository: IScanRepository,
     emailQueueName: string,
+    urlListService: URLListService,
     concurrency = 3,
   ) {
     super(queueName, {
@@ -59,6 +62,7 @@ export class CrawlWorker extends BaseWorker<CrawlJobPayload, CrawlJobResult> {
     this.queueName = queueName;
     this.repository = repository;
     this.emailQueueName = emailQueueName;
+    this.urlListService = urlListService;
   }
 
   protected async process(job: Job<CrawlJobPayload>): Promise<CrawlJobResult> {
@@ -75,6 +79,7 @@ export class CrawlWorker extends BaseWorker<CrawlJobPayload, CrawlJobResult> {
       await job.updateProgress(10);
 
       // Prepare crawl options
+      const urlListService = this.urlListService;
       const options: CrawlOptions = {
         maxDepth: 3,
         maxPages,
@@ -84,6 +89,11 @@ export class CrawlWorker extends BaseWorker<CrawlJobPayload, CrawlJobResult> {
         onProgress: (pagesVisited, max) => {
           const crawlPct = 20 + Math.round((pagesVisited / max) * 65);
           job.updateProgress(Math.min(crawlPct, 85)).catch(() => {});
+        },
+        // Whitelist check: skip HTTP check and count as OK if domain is whitelisted
+        isURLWhitelisted: async (url: string) => {
+          const match = await urlListService.checkURL(url);
+          return match?.type === "whitelist";
         },
       };
 

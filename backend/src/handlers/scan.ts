@@ -5,6 +5,7 @@ import { randomUUID } from "crypto";
 import { ZodTypeProvider } from "fastify-type-provider-zod";
 import { crawlResultSchema } from "../core/modules/crawler/schema.js";
 import { ScanService } from "../core/modules/scan.js";
+import { URLListService } from "../core/modules/url-list.js";
 import { createRateLimitHook } from "../infrastructure/rate-limiter/fastify-hook.js";
 import { RateLimiter } from "../infrastructure/rate-limiter/index.js";
 import { logger } from "../infrastructure/logger/index.js";
@@ -14,17 +15,20 @@ class ScanHandler {
   private app: FastifyInstance;
   private scanRateLimiter: RateLimiter;
   private emailRateLimiter: RateLimiter;
+  private urlListService: URLListService;
 
   constructor(
     scanService: ScanService,
     app: FastifyInstance,
     scanRateLimiter: RateLimiter,
     emailRateLimiter: RateLimiter,
+    urlListService: URLListService,
   ) {
     this.scanService = scanService;
     this.app = app;
     this.scanRateLimiter = scanRateLimiter;
     this.emailRateLimiter = emailRateLimiter;
+    this.urlListService = urlListService;
   }
 
   async handleScan() {
@@ -70,6 +74,18 @@ class ScanHandler {
         const scanId = randomUUID();
 
         try {
+          // Check URL against whitelist/blacklist before queuing
+          const listMatch = await this.urlListService.checkURL(url);
+          if (listMatch) {
+            logger.info("[ScanHandler] URL matched list entry, creating auto result", {
+              url,
+              type: listMatch.type,
+              matchType: listMatch.matchType,
+            });
+            const result = await this.scanService.createAutoResult(scanId, url, checks, listMatch);
+            return reply.status(201).send(result);
+          }
+
           const result = await this.scanService.executeScan({
             scanId,
             url,

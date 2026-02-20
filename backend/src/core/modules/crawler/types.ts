@@ -7,6 +7,8 @@ export interface CrawlOptions {
   checks?: CheckType[];
   /** Called after each page is crawled with current counts */
   onProgress?: (pagesVisited: number, maxPages: number) => void;
+  /** Optional external whitelist checker — if returns true, skip HTTP check and count link as OK (status 200) */
+  isURLWhitelisted?: (url: string) => Promise<boolean>;
 }
 
 export interface CrawledPage {

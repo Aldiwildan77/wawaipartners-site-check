@@ -8,6 +8,7 @@ import { EmailsPage } from './pages/admin/EmailsPage';
 import { AIUsagePage } from './pages/admin/AIUsagePage';
 import { QueuesPage } from './pages/admin/QueuesPage';
 import { QueueJobDetailPage } from './pages/admin/QueueJobDetailPage';
+import { URLListPage } from './pages/admin/URLListPage';
 import { LoginPage } from './pages/admin/LoginPage';
 import './index.css';
 
@@ -24,6 +25,7 @@ function App() {
         <Route path="ai-usage" element={<AIUsagePage />} />
         <Route path="queues" element={<QueuesPage />} />
         <Route path="queues/:queueName/jobs/:jobId" element={<QueueJobDetailPage />} />
+        <Route path="url-lists" element={<URLListPage />} />
       </Route>
     </Routes>
   );

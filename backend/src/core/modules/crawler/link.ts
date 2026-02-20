@@ -16,48 +16,13 @@ const BROWSER_HEADERS = {
   "Accept-Language": "en-US,en;q=0.5",
 };
 
-/**
- * Domains that reliably block automated HTTP requests but are always
- * considered valid/live links. Skip the network check and count as OK.
- */
-const WHITELISTED_DOMAINS = new Set([
-  "facebook.com",
-  "www.facebook.com",
-  "fb.com",
-  "www.fb.com",
-  "instagram.com",
-  "www.instagram.com",
-  "twitter.com",
-  "www.twitter.com",
-  "x.com",
-  "www.x.com",
-  "linkedin.com",
-  "www.linkedin.com",
-  "tiktok.com",
-  "www.tiktok.com",
-  "wa.me",
-  "api.whatsapp.com",
-  "whatsapp.com",
-  "www.whatsapp.com",
-  "youtube.com",
-  "www.youtube.com",
-  "youtu.be",
-  "pinterest.com",
-  "www.pinterest.com",
-]);
-
-function isWhitelisted(url: string): boolean {
-  try {
-    const { hostname } = new URL(url);
-    return WHITELISTED_DOMAINS.has(hostname);
-  } catch {
-    return false;
-  }
-}
-
-export async function checkLinkStatus(url: string, timeoutMs: number) {
-  // Skip network check for platforms that always block bots
-  if (isWhitelisted(url)) {
+export async function checkLinkStatus(
+  url: string,
+  timeoutMs: number,
+  isWhitelistedFn?: (url: string) => Promise<boolean>,
+) {
+  // Skip network check if URL is whitelisted (e.g. social platforms that block bots)
+  if (isWhitelistedFn && await isWhitelistedFn(url)) {
     return { url, status: 200 };
   }
 
@@ -87,13 +52,14 @@ export async function checkLinkStatus(url: string, timeoutMs: number) {
 export async function checkLinks(
   links: Array<{ url: string; foundOn: string }>,
   timeoutMs: number,
+  isWhitelistedFn?: (url: string) => Promise<boolean>,
 ): Promise<LinkReport> {
   const limit = pLimit(5);
 
   const results = await Promise.all(
     links.map((link) =>
       limit(async () => {
-        const status = await checkLinkStatus(link.url, timeoutMs);
+        const status = await checkLinkStatus(link.url, timeoutMs, isWhitelistedFn);
         return { ...status, foundOn: link.foundOn };
       }),
     ),
