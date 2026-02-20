@@ -97,7 +97,7 @@ export function ResultPage() {
             pollRef.current = null;
           }
           setScanning(false);
-          setError('Scan failed. The website may be unreachable or took too long to respond.');
+          setError('The scan ran into a hiccup on our end — this sometimes happens when our servers restart. Please try scanning again in a moment.');
           return true;
         }
         return false;
@@ -108,7 +108,7 @@ export function ResultPage() {
           pollRef.current = null;
         }
         setScanning(false);
-        setError(err instanceof Error ? err.message : 'Connection error');
+        setError('We lost connection to our servers. Please refresh the page or try again shortly.');
         return true;
       }
     };
@@ -198,14 +198,24 @@ export function ResultPage() {
             </div>
           </div>
           <h2 className='text-2xl font-bold text-text-primary mb-2 animate-slide-down'>
-            Result Not Found
+            {error ? 'Scan Interrupted' : 'Result Not Found'}
           </h2>
           <p className='text-sm text-text-secondary mb-8 animate-slide-up [animation-delay:100ms]'>
             {error || 'This scan result may have expired or does not exist.'}
           </p>
-          <Button onClick={handleReset} className='animate-slide-up [animation-delay:200ms]'>
-            ← Go Home
-          </Button>
+          <div className='flex flex-col sm:flex-row gap-3 justify-center animate-slide-up [animation-delay:200ms]'>
+            {error && (
+              <button
+                onClick={() => window.location.reload()}
+                className='border border-border text-text-primary hover:bg-surface font-medium py-2.5 px-5 rounded-xl transition-all duration-200 text-sm'
+              >
+                Refresh
+              </button>
+            )}
+            <Button onClick={handleReset}>
+              ← {error ? 'Try Again' : 'Go Home'}
+            </Button>
+          </div>
         </div>
       </div>
     );

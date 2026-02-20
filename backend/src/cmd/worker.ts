@@ -99,6 +99,8 @@ async function startWorkers() {
   process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
   process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 
+  logger.info("[Worker] All workers started");
+  if (process.send) process.send('ready'); // signal PM2 wait_ready
   logger.info("[Worker] Workers running - Press Ctrl+C to stop");
 }
 

@@ -199,14 +199,22 @@ export function SubmissionDetailPage() {
       )}
 
       {submission.status !== 'completed' && (
-        <div className='bg-surface rounded-lg border border-border p-12 text-center'>
+        <div className='bg-surface rounded-lg border border-border p-12 text-center space-y-3'>
           <p className='text-text-secondary'>
             {submission.status === 'running'
               ? 'Scan is still in progress...'
               : submission.status === 'pending'
-                ? 'Scan is pending...'
-                : 'Scan failed'}
+                ? 'Scan is queued and will start shortly...'
+                : 'The scan ran into an issue — this can happen when the worker restarts. Refresh to check if it recovered, or ask the user to try again.'}
           </p>
+          {submission.status === 'failed' && (
+            <button
+              onClick={fetchSubmissionDetail}
+              className='text-sm text-primary hover:underline'
+            >
+              Refresh
+            </button>
+          )}
         </div>
       )}
     </div>
