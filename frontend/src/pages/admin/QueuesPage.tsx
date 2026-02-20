@@ -96,6 +96,57 @@ function extractUrl(data: Record<string, unknown>): string {
   return '—';
 }
 
+// ─── Retry button (inline) ────────────────────────────────────────────────────
+
+function RetryButton({ queueName, jobId, onRetried }: { queueName: string; jobId: string; onRetried: () => void }) {
+  const navigate = useNavigate();
+  const [retrying, setRetrying] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const retry = async () => {
+    setRetrying(true);
+    setMsg(null);
+    try {
+      const res = await fetch(`/api/admin/queues/${queueName}/jobs/${jobId}/retry`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (res.status === 401) { navigate('/admin/login'); return; }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message ?? 'Retry failed');
+      setMsg({ ok: true, text: data.message });
+      setTimeout(onRetried, 1200);
+    } catch (err) {
+      setMsg({ ok: false, text: err instanceof Error ? err.message : 'Retry failed' });
+    } finally {
+      setRetrying(false);
+    }
+  };
+
+  return (
+    <div className='flex items-center gap-3 flex-wrap'>
+      <button
+        onClick={retry}
+        disabled={retrying}
+        className='flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
+      >
+        <svg className={`w-3 h-3 ${retrying ? 'animate-spin' : ''}`} fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' viewBox='0 0 24 24'>
+          {retrying
+            ? <><circle className='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' strokeWidth='4' /><path className='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z' /></>
+            : <><polyline points='1 4 1 10 7 10' /><path d='M3.51 15a9 9 0 1 0 .49-3.5' /></>
+          }
+        </svg>
+        {retrying ? 'Retrying…' : 'Retry Job'}
+      </button>
+      {msg && (
+        <span className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+          {msg.text}
+        </span>
+      )}
+    </div>
+  );
+}
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function QueuesPage() {
@@ -246,7 +297,7 @@ export function QueuesPage() {
           <span>🔍 Filtering by scan ID: <span className='font-mono font-medium'>{scanIdParam}</span></span>
           <button
             onClick={() => navigate('/admin/queues')}
-            className='ml-auto text-xs underline hover:no-underline'
+            className='ml-auto text-xs underline hover:no-underline cursor-pointer'
           >
             Clear filter
           </button>
@@ -289,7 +340,7 @@ export function QueuesPage() {
           <button
             key={q}
             onClick={() => setSelectedQueue(q)}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors border ${
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors border cursor-pointer ${
               selectedQueue === q
                 ? 'bg-primary text-white border-primary'
                 : 'border-border text-text-secondary hover:bg-background hover:text-text-primary'
@@ -308,7 +359,7 @@ export function QueuesPage() {
             <button
               key={status}
               onClick={() => setSelectedStatus(status)}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer ${
                 selectedStatus === status
                   ? 'bg-primary text-white'
                   : 'text-text-secondary hover:bg-background hover:text-text-primary'
@@ -434,6 +485,10 @@ export function QueuesPage() {
                           <tr className='bg-background'>
                             <td colSpan={7} className='px-6 py-4'>
                               <div className='space-y-4'>
+                                {/* Retry button for failed jobs */}
+                                {job.failedReason && job.id && (
+                                  <RetryButton queueName={selectedQueue} jobId={job.id} onRetried={refresh} />
+                                )}
                                 {/* Job data */}
                                 <div>
                                   <p className='text-xs font-medium text-text-secondary uppercase tracking-wider mb-2'>

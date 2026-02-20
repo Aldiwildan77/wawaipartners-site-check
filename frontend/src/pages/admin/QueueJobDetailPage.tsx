@@ -61,6 +61,30 @@ export function QueueJobDetailPage() {
   const [job, setJob] = useState<JobDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [retrying, setRetrying] = useState(false);
+  const [retryMsg, setRetryMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const retryJob = async () => {
+    if (!queueName || !jobId) return;
+    setRetrying(true);
+    setRetryMsg(null);
+    try {
+      const res = await fetch(`/api/admin/queues/${queueName}/jobs/${jobId}/retry`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (res.status === 401) { navigate('/admin/login'); return; }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message ?? 'Retry failed');
+      setRetryMsg({ ok: true, text: data.message });
+      // Re-fetch job state after a short delay
+      setTimeout(() => fetchJob(), 1200);
+    } catch (err) {
+      setRetryMsg({ ok: false, text: err instanceof Error ? err.message : 'Retry failed' });
+    } finally {
+      setRetrying(false);
+    }
+  };
 
   const fetchJob = async () => {
     if (!queueName || !jobId) return;
@@ -135,14 +159,46 @@ export function QueueJobDetailPage() {
           <span>/</span>
           <span className='font-mono text-text-primary'>{jobId}</span>
         </div>
-        <button
-          onClick={fetchJob}
-          className='self-start sm:self-auto flex items-center gap-1.5 px-3 py-2 text-sm text-text-primary rounded-lg border border-border bg-transparent hover:bg-background transition-colors'
-        >
-          <IoRefreshCircleOutline className='w-4 h-4' />
-          Refresh
-        </button>
+        <div className='flex items-center gap-2 self-start sm:self-auto'>
+          {job?.failedReason && (
+            <button
+              onClick={retryJob}
+              disabled={retrying}
+              className='flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+            >
+              {retrying ? (
+                <svg className='w-4 h-4 animate-spin' fill='none' viewBox='0 0 24 24'>
+                  <circle className='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' strokeWidth='4' />
+                  <path className='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z' />
+                </svg>
+              ) : (
+                <svg className='w-4 h-4' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' viewBox='0 0 24 24'>
+                  <polyline points='1 4 1 10 7 10' />
+                  <path d='M3.51 15a9 9 0 1 0 .49-3.5' />
+                </svg>
+              )}
+              {retrying ? 'Retrying…' : 'Retry Job'}
+            </button>
+          )}
+          <button
+            onClick={fetchJob}
+            className='flex items-center gap-1.5 px-3 py-2 text-sm text-text-primary rounded-lg border border-border bg-transparent hover:bg-background transition-colors'
+          >
+            <IoRefreshCircleOutline className='w-4 h-4' />
+            Refresh
+          </button>
+        </div>
       </div>
+
+      {/* Retry feedback */}
+      {retryMsg && (
+        <div className={`px-4 py-3 rounded-lg border text-sm ${retryMsg.ok
+          ? 'border-green-200 bg-green-50 text-green-700 dark:bg-green-950 dark:border-green-800 dark:text-green-400'
+          : 'border-red-200 bg-red-50 text-red-700 dark:bg-red-950 dark:border-red-800 dark:text-red-400'
+        }`}>
+          {retryMsg.text}
+        </div>
+      )}
 
       {/* Header card */}
       <div className='bg-surface border border-border rounded-lg p-6'>
