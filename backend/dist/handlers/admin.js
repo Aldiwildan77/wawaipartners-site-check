@@ -663,6 +663,51 @@ class AdminHandler {
         });
     }
     /**
+     * POST /api/admin/queues/:queueName/jobs/:jobId/retry
+     * Manually retry a failed job
+     */
+    async handleRetryQueueJob() {
+        const appRouter = this.app.withTypeProvider();
+        appRouter.post("/api/admin/queues/:queueName/jobs/:jobId/retry", {
+            schema: {
+                tags: ["Admin"],
+                summary: "Retry a failed BullMQ job (admin only)",
+                params: z.object({
+                    queueName: z.string(),
+                    jobId: z.string(),
+                }),
+                response: {
+                    200: z.object({ message: z.string() }),
+                    400: z.object({ message: z.string() }),
+                    401: z.object({ message: z.string() }),
+                    404: z.object({ message: z.string() }),
+                    500: z.object({ message: z.string() }),
+                },
+            },
+            preHandler: this.verifyAdminAuth,
+        }, async (req, reply) => {
+            const { queueName, jobId } = req.params;
+            if (!KNOWN_QUEUES.includes(queueName)) {
+                return reply.status(400).send({
+                    message: `Unknown queue: "${queueName}". Valid queues: ${KNOWN_QUEUES.join(", ")}`,
+                });
+            }
+            try {
+                const job = await queueManager.getJob(queueName, jobId);
+                if (!job) {
+                    return reply.status(404).send({ message: "Job not found" });
+                }
+                await job.retry("failed");
+                logger.info("[AdminHandler] Job retried", { queueName, jobId });
+                return reply.status(200).send({ message: "Job queued for retry" });
+            }
+            catch (err) {
+                logger.error("[AdminHandler] Error retrying job", err);
+                return reply.status(500).send({ message: "Error retrying job" });
+            }
+        });
+    }
+    /**
      * GET /api/admin/ai-usage
      * Get AI/LLM usage stats from OpenRouter
      */

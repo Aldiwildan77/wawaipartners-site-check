@@ -151,6 +151,7 @@ async function startApiServer() {
         await app.register(admin.handleGetQueues.bind(admin));
         await app.register(admin.handleGetQueueJobs.bind(admin));
         await app.register(admin.handleGetQueueJob.bind(admin));
+        await app.register(admin.handleRetryQueueJob.bind(admin));
     }
     // Graceful shutdown
     const gracefulShutdown = async (signal) => {
