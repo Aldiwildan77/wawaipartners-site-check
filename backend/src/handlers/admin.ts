@@ -699,19 +699,21 @@ class AdminHandler {
         try {
           const rawJobs = await queueManager.getJobs(queueName, status, start, end);
 
-          const jobs = rawJobs.map((job) => ({
-            id: job.id ?? null,
-            name: job.name,
-            data: job.data,
-            progress: job.progress as number | Record<string, unknown>,
-            attemptsMade: job.attemptsMade,
-            timestamp: job.timestamp,
-            processedOn: job.processedOn ?? null,
-            finishedOn: job.finishedOn ?? null,
-            returnvalue: job.returnvalue ?? null,
-            failedReason: job.failedReason ?? null,
-            stacktrace: job.stacktrace?.length ? job.stacktrace : null,
-          }));
+          const jobs = rawJobs
+            .filter((job): job is NonNullable<typeof job> => job != null)
+            .map((job) => ({
+              id: job.id ?? null,
+              name: job.name,
+              data: job.data,
+              progress: job.progress as number | Record<string, unknown>,
+              attemptsMade: job.attemptsMade,
+              timestamp: job.timestamp,
+              processedOn: job.processedOn ?? null,
+              finishedOn: job.finishedOn ?? null,
+              returnvalue: job.returnvalue ?? null,
+              failedReason: job.failedReason ?? null,
+              stacktrace: job.stacktrace?.length ? job.stacktrace : null,
+            }));
 
           return reply.status(200).send({ jobs });
         } catch (err) {
