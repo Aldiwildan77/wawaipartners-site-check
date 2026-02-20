@@ -115,6 +115,11 @@ export class ScanService {
         else {
             logger.info("[ScanService] PDF generation disabled, skipping", { scanId });
         }
+        logger.info("[ScanService] Queuing email job", {
+            scanId,
+            hasPdf: !!pdfBuffer,
+            pdfBytes: pdfBuffer?.length ?? 0,
+        });
         // Queue email job with optional PDF buffer
         const emailPayload = {
             scanId,
