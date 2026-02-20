@@ -5,6 +5,7 @@ import { env } from "../config/index.js";
 import { AdminService } from "../core/modules/admin.js";
 import { AIUsageService } from "../core/modules/ai-usage.js";
 import { ScanService } from "../core/modules/scan.js";
+import { URLListService } from "../core/modules/url-list.js";
 import { AdminHandler } from "../handlers/admin.js";
 import { TOTPManager } from "../infrastructure/auth/totp.js";
 import { ScanHandler } from "../handlers/scan.js";
@@ -14,6 +15,7 @@ import { pdfGenerator } from "../infrastructure/pdf/index.js";
 import { RateLimiter } from "../infrastructure/rate-limiter/rate-limiter.js";
 import { RedisClient } from "../infrastructure/redis/redis-client.js";
 import { ScanRepository } from "../repositories/scan/repository.js";
+import { URLListRepository } from "../repositories/url-list/repository.js";
 // Queue names (must match worker queue names)
 const QUEUE_NAMES = {
     CRAWL: "sitecheck-crawl",
@@ -101,6 +103,7 @@ async function startApiServer() {
     });
     // Repository
     const scanRepository = new ScanRepository(db);
+    const urlListRepository = new URLListRepository(db);
     // Services (for queuing jobs, NOT processing them)
     const scanService = new ScanService({
         mailer,
@@ -114,6 +117,7 @@ async function startApiServer() {
         repository: scanRepository,
         cache: redis,
     });
+    const urlListService = new URLListService({ repository: urlListRepository, cache: redis });
     // Decorate app with services
     app.decorate("scanRepository", scanRepository);
     app.decorate("mailer", mailer);
@@ -124,13 +128,13 @@ async function startApiServer() {
     app.decorate("scanRateLimiter", scanRateLimiter);
     app.decorate("emailRateLimiter", emailRateLimiter);
     // Register HTTP handlers
-    const scan = new ScanHandler(scanService, app, scanRateLimiter, emailRateLimiter);
+    const scan = new ScanHandler(scanService, app, scanRateLimiter, emailRateLimiter, urlListService);
     const totp = new TOTPManager(redis);
     const aiUsageService = new AIUsageService({
         apiKey: env.OPENROUTER_MANAGEMENT_KEY ?? env.OPENROUTER_API_KEY,
         cache: redis,
     });
-    const admin = new AdminHandler(adminService, mailer, app, env.ADMIN_EMAILS, totp, aiUsageService);
+    const admin = new AdminHandler(adminService, mailer, app, env.ADMIN_EMAILS, totp, aiUsageService, urlListService);
     await app.register(scan.handleScan.bind(scan));
     await app.register(scan.handleGetScanStatus.bind(scan));
     await app.register(scan.handleGetScanResult.bind(scan));
@@ -152,6 +156,9 @@ async function startApiServer() {
         await app.register(admin.handleGetQueueJobs.bind(admin));
         await app.register(admin.handleGetQueueJob.bind(admin));
         await app.register(admin.handleRetryQueueJob.bind(admin));
+        await app.register(admin.handleGetURLLists.bind(admin));
+        await app.register(admin.handleCreateURLList.bind(admin));
+        await app.register(admin.handleDeleteURLList.bind(admin));
     }
     // Graceful shutdown
     const gracefulShutdown = async (signal) => {

@@ -196,6 +196,35 @@ export class ScanService {
             progress: scan.status === "completed" ? 100 : undefined,
         };
     }
+    async createAutoResult(scanId, url, checks, match) {
+        const isWhitelist = match.type === 'whitelist';
+        const status = isWhitelist ? 'completed' : 'failed';
+        const stubResult = {
+            pages: [],
+            visited: 0,
+            pageCount: 0,
+            pageUrls: [],
+            subdomainPageCount: 0,
+            subdomainPageUrls: [],
+            emails: [],
+            contentReport: null,
+            uiAdviceReport: null,
+            linkReport: { total: 0, ok: 0, broken: [], serverError: [], blocked: [], failed: [] },
+        };
+        await this.repository.create({
+            id: scanId,
+            url,
+            email: '',
+            status,
+            checks,
+        });
+        await this.repository.update(scanId, {
+            status,
+            result: stubResult,
+        });
+        logger.info("[ScanService] Auto result created", { scanId, type: match.type });
+        return { scanId, status };
+    }
     async cancelScan(scanId) {
         const scan = await this.repository.findById(scanId);
         if (!scan) {

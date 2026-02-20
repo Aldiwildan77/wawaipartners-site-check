@@ -8,11 +8,13 @@ class ScanHandler {
     app;
     scanRateLimiter;
     emailRateLimiter;
-    constructor(scanService, app, scanRateLimiter, emailRateLimiter) {
+    urlListService;
+    constructor(scanService, app, scanRateLimiter, emailRateLimiter, urlListService) {
         this.scanService = scanService;
         this.app = app;
         this.scanRateLimiter = scanRateLimiter;
         this.emailRateLimiter = emailRateLimiter;
+        this.urlListService = urlListService;
     }
     async handleScan() {
         const appRouter = this.app.withTypeProvider();
@@ -52,6 +54,17 @@ class ScanHandler {
             const { url, checks, email } = req.body;
             const scanId = randomUUID();
             try {
+                // Check URL against whitelist/blacklist before queuing
+                const listMatch = await this.urlListService.checkURL(url);
+                if (listMatch) {
+                    logger.info("[ScanHandler] URL matched list entry, creating auto result", {
+                        url,
+                        type: listMatch.type,
+                        matchType: listMatch.matchType,
+                    });
+                    const result = await this.scanService.createAutoResult(scanId, url, checks, listMatch);
+                    return reply.status(201).send(result);
+                }
                 const result = await this.scanService.executeScan({
                     scanId,
                     url,

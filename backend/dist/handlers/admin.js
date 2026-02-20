@@ -20,13 +20,15 @@ class AdminHandler {
     allowedAdminEmails;
     totp;
     aiUsageService;
-    constructor(adminService, mailer, app, allowedAdminEmails, totp, aiUsageService) {
+    urlListService;
+    constructor(adminService, mailer, app, allowedAdminEmails, totp, aiUsageService, urlListService) {
         this.adminService = adminService;
         this.mailer = mailer;
         this.app = app;
         this.allowedAdminEmails = new Set(allowedAdminEmails);
         this.totp = totp;
         this.aiUsageService = aiUsageService;
+        this.urlListService = urlListService;
     }
     /**
      * Middleware to verify admin authentication via HttpOnly cookie
@@ -704,6 +706,136 @@ class AdminHandler {
             catch (err) {
                 logger.error("[AdminHandler] Error retrying job", err);
                 return reply.status(500).send({ message: "Error retrying job" });
+            }
+        });
+    }
+    /**
+     * GET /api/admin/url-lists
+     * Get all URL list entries, optionally filtered by type
+     */
+    async handleGetURLLists() {
+        const appRouter = this.app.withTypeProvider();
+        const entrySchema = z.object({
+            id: z.number(),
+            type: z.enum(["whitelist", "blacklist"]),
+            matchType: z.enum(["domain", "exact"]),
+            value: z.string(),
+            note: z.string().nullable(),
+            createdAt: z.string(),
+        });
+        appRouter.get("/api/admin/url-lists", {
+            schema: {
+                tags: ["Admin"],
+                summary: "Get URL whitelist/blacklist entries (admin only)",
+                querystring: z.object({
+                    type: z.enum(["whitelist", "blacklist"]).optional(),
+                    limit: z.coerce.number().min(1).max(50).optional().default(20),
+                    cursor: z.string().optional(),
+                    search: z.string().optional(),
+                }),
+                response: {
+                    200: z.object({
+                        entries: z.array(entrySchema),
+                        nextCursor: z.string().nullable(),
+                    }),
+                    401: z.object({ message: z.string() }),
+                    500: z.object({ message: z.string() }),
+                },
+            },
+            preHandler: this.verifyAdminAuth,
+        }, async (req, reply) => {
+            try {
+                const { type, limit, cursor, search } = req.query;
+                const filter = {};
+                if (type)
+                    filter.type = type;
+                if (search)
+                    filter.search = search;
+                const result = await this.urlListService.getEntriesPaginated(limit, cursor, Object.keys(filter).length > 0 ? filter : undefined);
+                return reply.status(200).send(result);
+            }
+            catch (err) {
+                logger.error("[AdminHandler] Error fetching URL lists", err);
+                return reply.status(500).send({ message: "Error fetching URL lists" });
+            }
+        });
+    }
+    /**
+     * POST /api/admin/url-lists
+     * Create a new URL list entry
+     */
+    async handleCreateURLList() {
+        const appRouter = this.app.withTypeProvider();
+        const entrySchema = z.object({
+            id: z.number(),
+            type: z.enum(["whitelist", "blacklist"]),
+            matchType: z.enum(["domain", "exact"]),
+            value: z.string(),
+            note: z.string().nullable(),
+            createdAt: z.string(),
+        });
+        appRouter.post("/api/admin/url-lists", {
+            schema: {
+                tags: ["Admin"],
+                summary: "Create a URL whitelist/blacklist entry (admin only)",
+                body: z.object({
+                    type: z.enum(["whitelist", "blacklist"]),
+                    matchType: z.enum(["domain", "exact"]),
+                    value: z.string().min(1).max(500),
+                    note: z.string().max(1000).optional(),
+                }),
+                response: {
+                    201: z.object({ entry: entrySchema }),
+                    401: z.object({ message: z.string() }),
+                    409: z.object({ message: z.string() }),
+                    500: z.object({ message: z.string() }),
+                },
+            },
+            preHandler: this.verifyAdminAuth,
+        }, async (req, reply) => {
+            const { type, matchType, value, note } = req.body;
+            try {
+                const entry = await this.urlListService.createEntry({ type, matchType, value, note });
+                return reply.status(201).send({ entry });
+            }
+            catch (err) {
+                if (err instanceof Error && err.message.includes("Duplicate entry")) {
+                    return reply.status(409).send({ message: "Entry already exists" });
+                }
+                logger.error("[AdminHandler] Error creating URL list entry", err);
+                return reply.status(500).send({ message: "Error creating URL list entry" });
+            }
+        });
+    }
+    /**
+     * DELETE /api/admin/url-lists/:id
+     * Delete a URL list entry
+     */
+    async handleDeleteURLList() {
+        const appRouter = this.app.withTypeProvider();
+        appRouter.delete("/api/admin/url-lists/:id", {
+            schema: {
+                tags: ["Admin"],
+                summary: "Delete a URL whitelist/blacklist entry (admin only)",
+                params: z.object({
+                    id: z.coerce.number().int().positive(),
+                }),
+                response: {
+                    200: z.object({ message: z.string() }),
+                    401: z.object({ message: z.string() }),
+                    500: z.object({ message: z.string() }),
+                },
+            },
+            preHandler: this.verifyAdminAuth,
+        }, async (req, reply) => {
+            const { id } = req.params;
+            try {
+                await this.urlListService.deleteEntry(id);
+                return reply.status(200).send({ message: "Entry deleted" });
+            }
+            catch (err) {
+                logger.error("[AdminHandler] Error deleting URL list entry", err);
+                return reply.status(500).send({ message: "Error deleting URL list entry" });
             }
         });
     }

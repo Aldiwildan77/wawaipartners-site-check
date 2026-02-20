@@ -13,7 +13,8 @@ export class CrawlWorker extends BaseWorker {
     repository;
     queueName;
     emailQueueName;
-    constructor(queueName, repository, emailQueueName, concurrency = 3) {
+    urlListService;
+    constructor(queueName, repository, emailQueueName, urlListService, concurrency = 3) {
         super(queueName, {
             concurrency,
             limiter: {
@@ -24,6 +25,7 @@ export class CrawlWorker extends BaseWorker {
         this.queueName = queueName;
         this.repository = repository;
         this.emailQueueName = emailQueueName;
+        this.urlListService = urlListService;
     }
     async process(job) {
         const { scanId, url, checks, maxPages, timeoutMs } = job.data;
@@ -35,6 +37,7 @@ export class CrawlWorker extends BaseWorker {
             });
             await job.updateProgress(10);
             // Prepare crawl options
+            const urlListService = this.urlListService;
             const options = {
                 maxDepth: 3,
                 maxPages,
@@ -44,6 +47,11 @@ export class CrawlWorker extends BaseWorker {
                 onProgress: (pagesVisited, max) => {
                     const crawlPct = 20 + Math.round((pagesVisited / max) * 65);
                     job.updateProgress(Math.min(crawlPct, 85)).catch(() => { });
+                },
+                // Whitelist check: skip HTTP check and count as OK if domain is whitelisted
+                isURLWhitelisted: async (url) => {
+                    const match = await urlListService.checkURL(url);
+                    return match?.type === "whitelist";
                 },
             };
             await job.updateProgress(20);

@@ -1,11 +1,14 @@
 import { Kysely, MysqlDialect } from "kysely";
 import { createPool } from "mysql2";
 import { env } from "../config/index.js";
+import { URLListService } from "../core/modules/url-list.js";
 import { workerManager } from "../infrastructure/bullmq/index.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { Mailer } from "../infrastructure/mailer/mailer.js";
 import { pdfGenerator } from "../infrastructure/pdf/index.js";
+import { RedisClient } from "../infrastructure/redis/redis-client.js";
 import { ScanRepository } from "../repositories/scan/repository.js";
+import { URLListRepository } from "../repositories/url-list/repository.js";
 import { CrawlWorker } from "../workers/crawl-worker.js";
 import { EmailWorker } from "../workers/email-worker.js";
 // Queue names (must match API queue names)
@@ -48,11 +51,24 @@ async function startWorkers() {
         await pdfGenerator.initialize();
         logger.info("[Worker] PDF generator initialized");
     }
-    // Repository
+    // Redis connection (for URLListService caching)
+    const redis = new RedisClient({
+        host: env.REDIS_HOST || "localhost",
+        port: parseInt(env.REDIS_PORT || "6379", 10),
+        ...(env.REDIS_USERNAME && { username: env.REDIS_USERNAME }),
+        ...(env.REDIS_PASSWORD && { password: env.REDIS_PASSWORD }),
+        ...(env.REDIS_KEY_PREFIX && { keyPrefix: env.REDIS_KEY_PREFIX }),
+        maxRetriesPerRequest: null,
+        enableReadyCheck: false,
+    });
+    // Repositories
     const scanRepository = new ScanRepository(db);
+    const urlListRepository = new URLListRepository(db);
+    // Services
+    const urlListService = new URLListService({ repository: urlListRepository, cache: redis });
     // Initialize workers
     logger.info("[Worker] Initializing workers...");
-    const crawlWorker = new CrawlWorker(QUEUE_NAMES.CRAWL, scanRepository, QUEUE_NAMES.EMAIL, 10);
+    const crawlWorker = new CrawlWorker(QUEUE_NAMES.CRAWL, scanRepository, QUEUE_NAMES.EMAIL, urlListService, 10);
     const emailWorker = new EmailWorker(QUEUE_NAMES.EMAIL, mailer, 10);
     workerManager.registerWorker("crawl-worker", crawlWorker);
     workerManager.registerWorker("email-worker", emailWorker);
@@ -72,6 +88,8 @@ async function startWorkers() {
             }
             await db.destroy();
             logger.info("[Worker] Database connection closed");
+            await redis.disconnect();
+            logger.info("[Worker] Redis connection closed");
             logger.info("[Worker] Graceful shutdown completed");
             process.exit(0);
         }

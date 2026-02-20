@@ -167,7 +167,7 @@ export async function crawl(startUrl, options) {
     }
     // Only check links if link_checker is requested
     const checkLinkResult = shouldCheckLinks
-        ? await checkLinks(allLinks, options.timeoutMs)
+        ? await checkLinks(allLinks, options.timeoutMs, options.isURLWhitelisted)
         : { total: 0, ok: 0, broken: [], serverError: [], blocked: [], failed: [] };
     // Separate subdomain pages from main domain pages
     const subdomainPages = pages.filter((p) => isSubdomain(base, new URL(p.url)));

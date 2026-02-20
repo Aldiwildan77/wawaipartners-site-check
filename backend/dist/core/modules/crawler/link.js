@@ -6,47 +6,9 @@ const BROWSER_HEADERS = {
     Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.5",
 };
-/**
- * Domains that reliably block automated HTTP requests but are always
- * considered valid/live links. Skip the network check and count as OK.
- */
-const WHITELISTED_DOMAINS = new Set([
-    "facebook.com",
-    "www.facebook.com",
-    "fb.com",
-    "www.fb.com",
-    "instagram.com",
-    "www.instagram.com",
-    "twitter.com",
-    "www.twitter.com",
-    "x.com",
-    "www.x.com",
-    "linkedin.com",
-    "www.linkedin.com",
-    "tiktok.com",
-    "www.tiktok.com",
-    "wa.me",
-    "api.whatsapp.com",
-    "whatsapp.com",
-    "www.whatsapp.com",
-    "youtube.com",
-    "www.youtube.com",
-    "youtu.be",
-    "pinterest.com",
-    "www.pinterest.com",
-]);
-function isWhitelisted(url) {
-    try {
-        const { hostname } = new URL(url);
-        return WHITELISTED_DOMAINS.has(hostname);
-    }
-    catch {
-        return false;
-    }
-}
-export async function checkLinkStatus(url, timeoutMs) {
-    // Skip network check for platforms that always block bots
-    if (isWhitelisted(url)) {
+export async function checkLinkStatus(url, timeoutMs, isWhitelistedFn) {
+    // Skip network check if URL is whitelisted (e.g. social platforms that block bots)
+    if (isWhitelistedFn && await isWhitelistedFn(url)) {
         return { url, status: 200 };
     }
     // Try HEAD first (fast, no body download); fall back to GET if server rejects HEAD
@@ -71,10 +33,10 @@ export async function checkLinkStatus(url, timeoutMs) {
     }
     return { url, status: 0 };
 }
-export async function checkLinks(links, timeoutMs) {
+export async function checkLinks(links, timeoutMs, isWhitelistedFn) {
     const limit = pLimit(5);
     const results = await Promise.all(links.map((link) => limit(async () => {
-        const status = await checkLinkStatus(link.url, timeoutMs);
+        const status = await checkLinkStatus(link.url, timeoutMs, isWhitelistedFn);
         return { ...status, foundOn: link.foundOn };
     })));
     const report = {
