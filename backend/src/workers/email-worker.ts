@@ -71,15 +71,37 @@ export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
       await job.updateProgress(60);
 
       // Prepare attachments (PDF if enabled)
-      const attachments = pdfBuffer
+      logger.info("[EmailWorker] PDF buffer check", {
+        scanId,
+        pdfBufferExists: !!pdfBuffer,
+        pdfBufferType: pdfBuffer ? typeof pdfBuffer : "none",
+        isBuffer: pdfBuffer ? Buffer.isBuffer(pdfBuffer) : false,
+        hasDataField: pdfBuffer ? !!(pdfBuffer as any).data : false,
+        byteLength: pdfBuffer
+          ? Buffer.isBuffer(pdfBuffer)
+            ? pdfBuffer.length
+            : (pdfBuffer as any).data?.length ?? 0
+          : 0,
+      });
+      const resolvedPdfBuffer = pdfBuffer
+        ? Buffer.isBuffer(pdfBuffer)
+          ? pdfBuffer
+          : Buffer.from((pdfBuffer as any).data ?? (pdfBuffer as any))
+        : undefined;
+      const attachments = resolvedPdfBuffer
         ? [
             {
               filename: `sitecheck-report-${scanId}.pdf`,
-              content: Buffer.isBuffer(pdfBuffer) ? pdfBuffer : Buffer.from(pdfBuffer as any),
+              content: resolvedPdfBuffer,
               contentType: "application/pdf",
             },
           ]
         : undefined;
+      logger.info("[EmailWorker] Attachment prepared", {
+        scanId,
+        hasAttachment: !!attachments,
+        attachmentCount: attachments?.length ?? 0,
+      });
 
       // Send email (will skip if SMTP not configured)
       try {

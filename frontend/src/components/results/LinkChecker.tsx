@@ -79,6 +79,9 @@ export function LinkChecker({ report }: LinkCheckerProps) {
               <h4 className='text-sm font-medium text-text-primary'>
                 Link Issues:
               </h4>
+              <p className='text-xs text-text-secondary italic'>
+                Note: Some of these links might be blocking our crawler and therefore falsely marked as broken.
+              </p>
               <div className='space-y-2 max-h-96 overflow-y-auto'>
                 {issues.map((issue, idx) => (
                   <div

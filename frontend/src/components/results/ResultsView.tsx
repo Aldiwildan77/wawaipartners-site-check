@@ -50,6 +50,13 @@ export function ResultsView({
     setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
+  const scrollToSection = (section: string) => {
+    setExpandedSections((prev) => ({ ...prev, [section]: true }));
+    setTimeout(() => {
+      document.getElementById(`section-${section}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  };
+
   const totalIssues =
     (result.linkReport?.broken?.length || 0) +
     (result.linkReport?.serverError?.length || 0) +
@@ -215,23 +222,23 @@ export function ResultsView({
 
       {/* Summary stats */}
       <div className='grid grid-cols-2 sm:grid-cols-5 gap-2 md:gap-4 animate-slide-up [animation-delay:100ms]'>
-        <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
+        <button onClick={() => scrollToSection('page_counter')} className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'>
           <div className='text-lg md:text-xl font-bold text-primary'>
             {result.pageCount}
           </div>
           <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
             Pages
           </div>
-        </div>
-        <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
+        </button>
+        <button onClick={() => scrollToSection('link_checker')} className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'>
           <div className='text-lg md:text-xl font-bold text-green-500'>
             {result.linkReport?.ok || 0}
           </div>
           <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
             Links OK
           </div>
-        </div>
-        <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
+        </button>
+        <button onClick={() => scrollToSection('link_checker')} className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'>
           <div
             className={`text-lg md:text-xl font-bold ${
               totalIssues > 0 ? 'text-red-400' : 'text-green-500'
@@ -242,8 +249,8 @@ export function ResultsView({
           <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
             Link Issues
           </div>
-        </div>
-        <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
+        </button>
+        <button onClick={() => scrollToSection('content_checker')} className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'>
           <div
             className={`text-lg md:text-xl font-bold ${
               (result.contentReport?.totalIssues || 0) > 0
@@ -256,21 +263,21 @@ export function ResultsView({
           <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
             Content Issues
           </div>
-        </div>
-        <div className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md'>
+        </button>
+        <button onClick={() => scrollToSection('ui_advice')} className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'>
           <div className='text-lg md:text-xl font-bold text-primary'>
             {result.uiAdviceReport?.totalAdvice || 0}
           </div>
           <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
             UI Tips
           </div>
-        </div>
+        </button>
       </div>
 
       {/* Result sections */}
       <div className='grid gap-3 md:gap-6 animate-slide-up [animation-delay:200ms]'>
         {checks.includes('page_counter') && (
-          <div className='space-y-2'>
+          <div id='section-page_counter' className='space-y-2'>
             <button
               onClick={() => toggleSection('page_counter')}
               className='w-full flex items-center justify-between p-3 md:p-4 bg-surface rounded-xl border border-border hover:bg-border/50 transition-all duration-300'
@@ -347,7 +354,7 @@ export function ResultsView({
         )}
 
         {checks.includes('link_checker') && result.linkReport && (
-          <div className='space-y-2'>
+          <div id='section-link_checker' className='space-y-2'>
             <button
               onClick={() => toggleSection('link_checker')}
               className='w-full flex items-center justify-between p-3 md:p-4 bg-surface rounded-xl border border-border hover:bg-border/50 transition-all duration-300'
@@ -381,7 +388,7 @@ export function ResultsView({
         )}
 
         {checks.includes('content_checker') && result.contentReport && (
-          <div className='space-y-2'>
+          <div id='section-content_checker' className='space-y-2'>
             <button
               onClick={() => toggleSection('content_checker')}
               className='w-full flex items-center justify-between p-3 md:p-4 bg-surface rounded-xl border border-border hover:bg-border/50 transition-all duration-300'
@@ -415,7 +422,7 @@ export function ResultsView({
         )}
 
         {checks.includes('ui_advice') && result.uiAdviceReport && (
-          <div className='space-y-2'>
+          <div id='section-ui_advice' className='space-y-2'>
             <button
               onClick={() => toggleSection('ui_advice')}
               className='w-full flex items-center justify-between p-3 md:p-4 bg-surface rounded-xl border border-border hover:bg-border/50 transition-all duration-300'

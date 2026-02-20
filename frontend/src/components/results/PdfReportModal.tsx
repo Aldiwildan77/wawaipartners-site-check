@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import type { CrawlResult } from '../../lib/api';
 
 interface PdfReportModalProps {
@@ -386,7 +387,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
         : '';
 
     sections.push(`
-      <div class="section">
+      <div id="section-page-counter" class="section">
         <div class="section-head">
           <div class="icon-badge">PG</div>
           <div>
@@ -437,7 +438,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
     };
 
     sections.push(`
-      <div class="section">
+      <div id="section-link-checker" class="section">
         <div class="section-head">
           <div class="icon-badge">LK</div>
           <div>
@@ -454,6 +455,9 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
           totalLinkIssues === 0
             ? `<div class="success-msg">All links are working correctly!</div>`
             : `
+          <div class="warn-box" style="margin-bottom:14px;">
+            <strong>Note:</strong> Some of these links might be blocking our crawler and therefore falsely marked as broken.
+          </div>
           ${renderLinkCards(lr.broken, 'broken', 'Broken (404/410)')}
           ${renderLinkCards(lr.serverError, 'server_error', 'Server Error (5xx)')}
           ${renderLinkCards(lr.blocked, 'blocked', 'Blocked (401/403)')}
@@ -472,7 +476,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
     const lowCount = cr.issues.filter((i) => i.severity === 'low').length;
 
     sections.push(`
-      <div class="section">
+      <div id="section-content-checker" class="section">
         <div class="section-head">
           <div class="icon-badge">CQ</div>
           <div>
@@ -528,7 +532,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
     };
 
     sections.push(`
-      <div class="section">
+      <div id="section-ui-advice" class="section">
         <div class="section-head">
           <div class="icon-badge">UI</div>
           <div>
@@ -692,26 +696,10 @@ export function PdfReportModal({
   onClose,
 }: PdfReportModalProps) {
   const html = buildReportHtml(url, scanId, completedAt, checks, result, email);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const handlePrint = () => {
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) return;
-    // Reinforce the title set inside the HTML <title> tag.
-    printWindow.document.title = url.replace(/^https?:\/\//, '').replace(/\/$/, '').replace(/[^a-zA-Z0-9.-]/g, '-');
-    printWindow.document.write(html);
-    printWindow.document.close();
-    // Wait for resources to load before triggering print
-    printWindow.onload = () => {
-      printWindow.focus();
-      printWindow.print();
-    };
-    // Fallback in case onload already fired
-    setTimeout(() => {
-      if (!printWindow.closed) {
-        printWindow.focus();
-        printWindow.print();
-      }
-    }, 800);
+    iframeRef.current?.contentWindow?.print();
   };
 
   return (
@@ -761,6 +749,7 @@ export function PdfReportModal({
 
         {/* iframe preview — CSS is isolated, no bleed into admin styles */}
         <iframe
+          ref={iframeRef}
           srcDoc={html}
           className='flex-1 w-full border-0 bg-white'
           title='PDF Report Preview'

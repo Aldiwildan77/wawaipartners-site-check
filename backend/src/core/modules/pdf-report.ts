@@ -489,16 +489,14 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
 
   // ── Page Counter ──────────────────────────────────────────────────────
   if (result.pageUrls || result.pages) {
-    const totalPages = result.pageCount || result.pages?.length || 0;
-    const allPageUrls = result.pageUrls || result.pages?.map((p) => p.url) || [];
-    const subCount = result.subdomainPageCount || 0;
+    const mainPageUrls = result.pageUrls || result.pages?.map((p) => p.url) || [];
+    const subdomainUrls = result.subdomainPageUrls || [];
+    const allPageUrls = [...mainPageUrls, ...subdomainUrls];
+    const totalPages = allPageUrls.length;
     const sitemapCount = result.sitemapUrlsFound || 0;
 
     const statCards = [
       `<div class="stat-card"><div class="stat-label">Total Pages</div><div class="stat-value stat-blue">${totalPages}</div></div>`,
-      subCount > 0
-        ? `<div class="stat-card"><div class="stat-label">Subdomain Pages</div><div class="stat-value stat-dark">${subCount}</div></div>`
-        : "",
       sitemapCount > 0
         ? `<div class="stat-card"><div class="stat-label">Sitemap URLs</div><div class="stat-value stat-dark">${sitemapCount}</div></div>`
         : "",
@@ -506,8 +504,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
       .filter(Boolean)
       .join("");
 
-    const cols = [subCount > 0, sitemapCount > 0].filter(Boolean).length + 1;
-    const gridClass = cols >= 3 ? "stat-grid-3" : cols === 2 ? "stat-grid-2" : "stat-grid-2";
+    const gridClass = sitemapCount > 0 ? "stat-grid-2" : "stat-grid-2";
 
     sections.push(`
       <div class="section">
@@ -593,6 +590,9 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
           totalLinkIssues === 0
             ? `<div class="success-msg">All links are working correctly!</div>`
             : `
+          <div class="warn-box" style="margin-bottom:14px;">
+            <strong>Note:</strong> Some of these links might be blocking our crawler and therefore falsely marked as broken.
+          </div>
           ${renderLinkCards(lr.broken, "broken", "Broken (404/410)")}
           ${renderLinkCards(lr.serverError, "server_error", "Server Error (5xx)")}
           ${renderLinkCards(lr.blocked, "blocked", "Blocked (401/403)")}
