@@ -574,7 +574,9 @@ class AdminHandler {
             const { status, start, end } = req.query;
             try {
                 const rawJobs = await queueManager.getJobs(queueName, status, start, end);
-                const jobs = rawJobs.map((job) => ({
+                const jobs = rawJobs
+                    .filter((job) => job != null)
+                    .map((job) => ({
                     id: job.id ?? null,
                     name: job.name,
                     data: job.data,
