@@ -57,5 +57,6 @@ const envSchema = z.object({
         .split(",")
         .map((email) => email.trim())
         .filter(Boolean)),
+    JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
 });
 export const env = envSchema.parse(process.env);

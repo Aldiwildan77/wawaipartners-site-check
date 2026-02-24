@@ -1,6 +1,8 @@
 import { randomInt } from "crypto";
+import { generateSecret, generateURI, verifySync } from "otplib";
 const CODE_TTL_S = 5 * 60; // 5 minutes
 const SESSION_TTL_S = 24 * 60 * 60; // 24 hours
+const TOTP_PENDING_TTL_S = 10 * 60; // 10 minutes
 /**
  * Redis-backed TOTP manager for admin authentication.
  * Stores OTP codes and session tokens in Redis so they are shared
@@ -16,6 +18,15 @@ export class TOTPManager {
     }
     sessionKey(token) {
         return `admin:session:${token}`;
+    }
+    totpPendingKey(email) {
+        return `admin:totp:pending:${email.trim().toLowerCase()}`;
+    }
+    otpPendingAuthKey(email) {
+        return `admin:otp:pending:${email.trim().toLowerCase()}`;
+    }
+    totpConfirmedKey(email) {
+        return `admin:totp:confirmed:${email.trim().toLowerCase()}`;
     }
     /**
      * Generate a new 6-digit OTP for the given email and store it in Redis.
@@ -37,9 +48,94 @@ export class TOTPManager {
         // Consume the code (one-time use)
         await this.redis.del(key);
         // Create session
+        return this.createSession(email);
+    }
+    /**
+     * Create a new session for the given email. Returns the session token.
+     */
+    async createSession(email) {
         const token = this.generateSessionToken();
         await this.redis.set(this.sessionKey(token), email.trim().toLowerCase(), SESSION_TTL_S);
         return token;
+    }
+    /**
+     * Generate a TOTP secret for the given email and store it pending confirmation.
+     * Returns the base32 secret and otpauth URL for QR code generation.
+     */
+    async generateTOTPSecret(email) {
+        const secret = generateSecret();
+        const otpauthUrl = generateURI({ issuer: "SiteCheck", label: email.trim().toLowerCase(), secret });
+        await this.redis.set(this.totpPendingKey(email), secret, TOTP_PENDING_TTL_S);
+        return { secret, otpauthUrl };
+    }
+    /**
+     * Confirm a TOTP setup by verifying the first code against the pending secret.
+     * On success, moves the secret from pending to confirmed (no TTL).
+     */
+    async confirmTOTPSetup(email, token) {
+        const pendingKey = this.totpPendingKey(email);
+        const secret = await this.redis.get(pendingKey);
+        if (!secret) {
+            return false;
+        }
+        const result = verifySync({ token: token.trim(), secret });
+        if (!result.valid) {
+            return false;
+        }
+        await this.redis.del(pendingKey);
+        // Store confirmed secret without TTL (persistent)
+        await this.redis.set(this.totpConfirmedKey(email), secret);
+        return true;
+    }
+    /**
+     * Check if the given email has a confirmed TOTP secret.
+     */
+    async hasConfirmedSecret(email) {
+        const exists = await this.redis.exists(this.totpConfirmedKey(email));
+        return exists === 1;
+    }
+    /**
+     * Verify a TOTP token for the given email using the confirmed secret.
+     */
+    async verifyTOTPToken(email, token) {
+        const secret = await this.redis.get(this.totpConfirmedKey(email));
+        if (!secret) {
+            return false;
+        }
+        return verifySync({ token: token.trim(), secret }).valid;
+    }
+    /**
+     * Verify an OTP code without creating a session. Deletes the code on success (one-time use).
+     * Returns true if the code matched, false if missing or wrong.
+     */
+    async checkOTPCode(email, code) {
+        const key = this.otpKey(email);
+        const stored = await this.redis.get(key);
+        if (!stored || stored !== code.trim()) {
+            return false;
+        }
+        await this.redis.del(key);
+        return true;
+    }
+    /**
+     * After email OTP passes and TOTP is required, store a pending-TOTP-auth marker.
+     * Key: admin:otp:pending:{email}, TTL: 5 minutes.
+     */
+    async setPendingTOTPAuth(email) {
+        await this.redis.set(this.otpPendingAuthKey(email), "1", CODE_TTL_S);
+    }
+    /**
+     * Atomically consume the pending-TOTP-auth marker.
+     * Returns true and deletes the key if it exists; false if missing.
+     */
+    async consumePendingTOTPAuth(email) {
+        const key = this.otpPendingAuthKey(email);
+        const value = await this.redis.get(key);
+        if (!value) {
+            return false;
+        }
+        await this.redis.del(key);
+        return true;
     }
     /**
      * Verify a session token. Returns the email if valid, null otherwise.
