@@ -34,19 +34,20 @@ export function URLListPage() {
   const cursorParam = searchParams.get('cursor') || undefined;
   const currentPage = Math.max(1, Number(searchParams.get('page') || 1));
 
-  // Fetched data
+  // Desktop state (URL-driven, page-by-page)
   const [entries, setEntries] = useState<URLListEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
-
-  // Cursor history stack — needed to navigate backwards (not in URL, resets on page refresh)
   const [cursors, setCursors] = useState<string[]>([]);
-
-  // refreshKey forces a re-fetch when URL params haven't changed (e.g. after add on page 1)
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // Search input is local; debounced before writing to URL
+  // Mobile state (accumulated, infinite scroll)
+  const [mobileEntries, setMobileEntries] = useState<URLListEntry[]>([]);
+  const [mobileCursor, setMobileCursor] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
   const [searchInput, setSearchInput] = useState(search);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -61,7 +62,7 @@ export function URLListPage() {
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
 
-  // Fetch whenever URL-driven params or refreshKey changes
+  // Desktop fetch — driven by URL params (unchanged original logic)
   useEffect(() => {
     async function doFetch() {
       try {
@@ -78,13 +79,18 @@ export function URLListPage() {
           navigate('/admin/login');
           return;
         }
-
         if (!response.ok) throw new Error('Failed to fetch URL lists');
 
         const data = await response.json();
         setEntries(data.entries);
         setNextCursor(data.nextCursor);
         setError(null);
+
+        // Initialise mobile list on first page load (no cursor = page 1)
+        if (!cursorParam) {
+          setMobileEntries(data.entries);
+          setMobileCursor(data.nextCursor);
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'An error occurred');
       } finally {
@@ -94,6 +100,46 @@ export function URLListPage() {
 
     doFetch();
   }, [filter, search, cursorParam, navigate, refreshKey]);
+
+  // Mobile load-more fetch (appends)
+  const fetchMobileMore = async (cursor: string) => {
+    setLoadingMore(true);
+    try {
+      const apiUrl = new URL('/api/admin/url-lists', window.location.origin);
+      apiUrl.searchParams.set('limit', String(LIMIT));
+      if (filter !== 'all') apiUrl.searchParams.set('type', filter);
+      apiUrl.searchParams.set('cursor', cursor);
+      if (search.trim()) apiUrl.searchParams.set('search', search.trim());
+
+      const response = await fetch(apiUrl.toString(), { credentials: 'include' });
+      if (response.status === 401) { navigate('/admin/login'); return; }
+      if (!response.ok) throw new Error('Failed to fetch URL lists');
+
+      const data = await response.json();
+      setMobileEntries((prev) => [...prev, ...data.entries]);
+      setMobileCursor(data.nextCursor);
+    } catch {
+      // silently fail; user can scroll again to retry
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  // Infinite scroll sentinel (mobile only — sentinel has md:hidden)
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && mobileCursor && !loadingMore && !loading) {
+          fetchMobileMore(mobileCursor);
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [mobileCursor, loadingMore, loading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSearchChange = (value: string) => {
     setSearchInput(value);
@@ -176,18 +222,16 @@ export function URLListPage() {
         navigate('/admin/login');
         return;
       }
-
       if (response.status === 409) {
         setAddError('Entry already exists');
         return;
       }
-
       if (!response.ok) throw new Error('Failed to create entry');
 
       setShowAddModal(false);
       setAddForm({ type: 'whitelist', matchType: 'domain', value: '', note: '' });
 
-      // Reset to page 1 and force refetch
+      // Reset to page 1 and force refetch (resets both desktop + mobile)
       setCursors([]);
       setSearchParams((prev) => {
         const next = new URLSearchParams(prev);
@@ -214,10 +258,10 @@ export function URLListPage() {
         navigate('/admin/login');
         return;
       }
-
       if (!response.ok) throw new Error('Failed to delete entry');
 
       setEntries((prev) => prev.filter((e) => e.id !== id));
+      setMobileEntries((prev) => prev.filter((e) => e.id !== id));
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to delete entry');
     }
@@ -247,14 +291,6 @@ export function URLListPage() {
       {matchType}
     </span>
   );
-
-  if (error && !loading) {
-    return (
-      <div className='flex items-center justify-center h-64'>
-        <div className='text-red-600 dark:text-red-400'>Error: {error}</div>
-      </div>
-    );
-  }
 
   return (
     <div className='space-y-6'>
@@ -321,8 +357,73 @@ export function URLListPage() {
         </div>
       </div>
 
-      {/* Table */}
-      <div className='bg-surface rounded-lg border border-border overflow-hidden'>
+      {/* Error */}
+      {error && !loading && (
+        <div className='p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg'>
+          <p className='text-sm text-red-600 dark:text-red-400'>Error: {error}</p>
+        </div>
+      )}
+
+      {/* Mobile — cards with infinite scroll */}
+      <div className='md:hidden space-y-3'>
+        {loading ? (
+          Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className='bg-surface border border-border rounded-xl p-4 space-y-3'>
+              <div className='flex items-center justify-between'>
+                <div className='animate-pulse bg-border rounded h-3 w-48' />
+                <div className='flex gap-2'>
+                  <div className='animate-pulse bg-border rounded-full h-5 w-20' />
+                  <div className='animate-pulse bg-border rounded-full h-5 w-16' />
+                </div>
+              </div>
+              <div className='animate-pulse bg-border rounded h-3 w-32' />
+              <div className='animate-pulse bg-border rounded h-3 w-28' />
+            </div>
+          ))
+        ) : mobileEntries.length === 0 ? (
+          <div className='py-12 text-center text-text-secondary text-sm'>
+            {search ? `No entries matching "${search}"` : 'No entries found'}
+          </div>
+        ) : (
+          mobileEntries.map((entry) => (
+            <div
+              key={entry.id}
+              className='bg-surface border border-border rounded-xl p-4 space-y-2'
+            >
+              <div className='flex items-start justify-between gap-2'>
+                <span className='font-mono text-sm text-text-primary break-all'>{entry.value}</span>
+                <button
+                  onClick={() => handleDelete(entry.id)}
+                  className='cursor-pointer shrink-0 px-2 py-1 text-xs text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded hover:bg-red-50 dark:hover:bg-red-950 transition-colors'
+                >
+                  Delete
+                </button>
+              </div>
+              <div className='flex items-center gap-2 flex-wrap'>
+                {typeBadge(entry.type)}
+                {matchTypeBadge(entry.matchType)}
+              </div>
+              {entry.note && (
+                <p className='text-xs text-text-secondary'>{entry.note}</p>
+              )}
+              <p className='text-xs text-text-secondary'>{formatDate(entry.createdAt)}</p>
+            </div>
+          ))
+        )}
+
+        {/* Loading more spinner */}
+        {loadingMore && (
+          <div className='flex justify-center py-4'>
+            <span className='w-6 h-6 border-2 border-border border-t-primary rounded-full animate-spin' />
+          </div>
+        )}
+
+        {/* Sentinel — mobile only */}
+        <div ref={sentinelRef} />
+      </div>
+
+      {/* Desktop — Table */}
+      <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
             <thead className='bg-background border-b border-border'>
@@ -405,28 +506,28 @@ export function URLListPage() {
             </tbody>
           </table>
         </div>
-      </div>
 
-      {/* Pagination */}
-      <div className='flex items-center justify-between'>
-        <div className='text-sm text-text-secondary'>
-          Page {currentPage} • Showing {entries.length} entries
-        </div>
-        <div className='flex gap-2'>
-          <button
-            onClick={handlePreviousPage}
-            disabled={currentPage === 1 || loading}
-            className='cursor-pointer px-4 py-2 bg-surface text-text-primary border border-border rounded-lg hover:bg-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
-          >
-            ← Previous
-          </button>
-          <button
-            onClick={handleNextPage}
-            disabled={!nextCursor || loading}
-            className='cursor-pointer px-4 py-2 bg-surface text-text-primary border border-border rounded-lg hover:bg-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
-          >
-            Next →
-          </button>
+        {/* Desktop pagination footer */}
+        <div className='hidden md:flex items-center justify-between px-6 py-3 border-t border-border'>
+          <span className='text-sm text-text-secondary'>
+            Page {currentPage} · Showing {entries.length} entries
+          </span>
+          <div className='flex gap-2'>
+            <button
+              onClick={handlePreviousPage}
+              disabled={currentPage === 1 || loading}
+              className='px-3 py-1.5 text-sm border border-border rounded text-text-primary hover:bg-background transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
+            >
+              Previous
+            </button>
+            <button
+              onClick={handleNextPage}
+              disabled={!nextCursor || loading}
+              className='px-3 py-1.5 text-sm border border-border rounded text-text-primary hover:bg-background transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
+            >
+              Next
+            </button>
+          </div>
         </div>
       </div>
 

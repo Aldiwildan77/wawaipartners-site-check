@@ -122,7 +122,27 @@ export function AIUsagePage() {
             </div>
           ))}
         </div>
-        <div className='bg-surface rounded-lg border border-border overflow-hidden'>
+
+        {/* Mobile skeleton */}
+        <div className='md:hidden space-y-3'>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className='bg-surface border border-border rounded-xl p-4 space-y-3'>
+              <div className='flex items-center justify-between'>
+                <div className='animate-pulse bg-border rounded h-3 w-20' />
+                <div className='animate-pulse bg-border rounded h-5 w-32' />
+              </div>
+              <div className='flex gap-4'>
+                <div className='animate-pulse bg-border rounded h-3 w-16' />
+                <div className='animate-pulse bg-border rounded h-3 w-16' />
+                <div className='animate-pulse bg-border rounded h-3 w-16' />
+              </div>
+              <div className='animate-pulse bg-border rounded h-3 w-14' />
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop skeleton */}
+        <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
           <div className='overflow-x-auto'>
             <table className='w-full'>
               <thead className='bg-background border-b border-border'>
@@ -315,8 +335,49 @@ export function AIUsagePage() {
         </div>
       </div>
 
-      {/* Activity Table */}
-      <div className='bg-surface rounded-lg border border-border overflow-hidden'>
+      {/* Mobile — activity cards */}
+      <div className='md:hidden space-y-3'>
+        {activity.length === 0 ? (
+          <div className='py-12 text-center text-text-secondary text-sm'>
+            No activity data found
+          </div>
+        ) : (
+          activity.map((item, idx) => (
+            <div
+              key={`${item.date}-${item.model}-${idx}`}
+              className='bg-surface border border-border rounded-xl p-4 space-y-3'
+            >
+              <div className='flex items-start justify-between gap-2'>
+                <span className='text-xs font-mono text-text-secondary'>{item.date}</span>
+                <span className='px-2 py-1 bg-primary-subtle text-primary rounded text-xs font-mono truncate max-w-[60%] text-right'>
+                  {item.model}
+                </span>
+              </div>
+              <div className='grid grid-cols-3 gap-2 text-center'>
+                <div>
+                  <p className='text-xs text-text-secondary mb-0.5'>Requests</p>
+                  <p className='text-sm font-semibold text-text-primary'>{item.requests.toLocaleString()}</p>
+                </div>
+                <div>
+                  <p className='text-xs text-text-secondary mb-0.5'>Prompt</p>
+                  <p className='text-sm font-semibold text-text-primary'>{formatTokens(item.promptTokens)}</p>
+                </div>
+                <div>
+                  <p className='text-xs text-text-secondary mb-0.5'>Completion</p>
+                  <p className='text-sm font-semibold text-text-primary'>{formatTokens(item.completionTokens)}</p>
+                </div>
+              </div>
+              <div className='flex items-center justify-between pt-1 border-t border-border'>
+                <span className='text-xs text-text-secondary'>Cost</span>
+                <span className='text-sm font-mono font-medium text-text-primary'>{formatCost(item.costUsd)}</span>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop — Activity Table */}
+      <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
             <thead className='bg-background border-b border-border'>

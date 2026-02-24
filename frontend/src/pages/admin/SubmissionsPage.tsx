@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { IoRefreshCircleOutline, IoDownloadOutline } from 'react-icons/io5';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 interface Submission {
   id: string;
@@ -13,141 +13,156 @@ interface Submission {
 
 export function SubmissionsPage() {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Mobile state (accumulated, infinite scroll)
   const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [mobileCursor, setMobileCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  // Desktop state (page-by-page)
+  const [desktopSubmissions, setDesktopSubmissions] = useState<Submission[]>([]);
+  const [desktopNextCursor, setDesktopNextCursor] = useState<string | null>(null);
+  const [desktopCursors, setDesktopCursors] = useState<string[]>([]);
+  const [desktopPage, setDesktopPage] = useState(1);
+  const [desktopLoading, setDesktopLoading] = useState(false);
+
   const [error, setError] = useState<string | null>(null);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [cursors, setCursors] = useState<string[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
   const [showExportModal, setShowExportModal] = useState(false);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [exporting, setExporting] = useState(false);
   const exportButtonRef = useRef<HTMLButtonElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    // Read cursor from URL query params
-    const cursorFromUrl = searchParams.get('cursor');
-    const pageFromUrl = searchParams.get('page');
+  const fetchSubmissions = useCallback(
+    async (cursor?: string) => {
+      if (!cursor) setLoading(true);
+      else setLoadingMore(true);
+      setError(null);
+      try {
+        const url = new URL('/api/admin/submissions', window.location.origin);
+        url.searchParams.set('limit', '20');
+        if (cursor) url.searchParams.set('cursor', cursor);
 
-    if (cursorFromUrl || pageFromUrl) {
-      // If URL has cursor/page, fetch with that cursor
-      const page = pageFromUrl ? parseInt(pageFromUrl, 10) : 1;
-      setCurrentPage(page);
-      fetchSubmissions(cursorFromUrl || undefined, true);
-    } else {
-      // Otherwise fetch first page
-      fetchSubmissions();
-    }
-  }, [navigate, searchParams]);
+        const response = await fetch(url.toString(), {
+          credentials: 'include',
+        });
 
-  const fetchSubmissions = async (cursor?: string, isNext: boolean = true) => {
-    try {
-      setLoading(true);
-      const url = new URL('/api/admin/submissions', window.location.origin);
-      url.searchParams.set('limit', '10');
-      if (cursor) {
-        url.searchParams.set('cursor', cursor);
+        if (response.status === 401) {
+          navigate('/admin/login');
+          return;
+        }
+        if (!response.ok) throw new Error('Failed to fetch submissions');
+
+        const data = await response.json();
+        if (!cursor) {
+          // Initial load — populate both mobile and desktop
+          setSubmissions(data.submissions);
+          setMobileCursor(data.nextCursor);
+          setDesktopSubmissions(data.submissions);
+          setDesktopNextCursor(data.nextCursor);
+          setDesktopCursors([]);
+          setDesktopPage(1);
+        } else {
+          // Mobile load-more
+          setSubmissions((prev) => [...prev, ...data.submissions]);
+          setMobileCursor(data.nextCursor);
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'An error occurred');
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
       }
+    },
+    [navigate],
+  );
 
-      const response = await fetch(url.toString(), {
-        credentials: 'include',
-      });
+  const fetchDesktopPage = async (cursor?: string) => {
+    setDesktopLoading(true);
+    try {
+      const url = new URL('/api/admin/submissions', window.location.origin);
+      url.searchParams.set('limit', '20');
+      if (cursor) url.searchParams.set('cursor', cursor);
 
+      const response = await fetch(url.toString(), { credentials: 'include' });
       if (response.status === 401) {
         navigate('/admin/login');
         return;
       }
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch submissions');
-      }
+      if (!response.ok) throw new Error('Failed to fetch submissions');
 
       const data = await response.json();
-      setSubmissions(data.submissions);
-      setNextCursor(data.nextCursor);
-      setError(null);
-
-      // Update page tracking
-      if (isNext && cursor) {
-        setCursors([...cursors, cursor]);
-        setCurrentPage(currentPage + 1);
-      } else if (!cursor) {
-        // Reset to first page
-        setCursors([]);
-        setCurrentPage(1);
-      }
+      setDesktopSubmissions(data.submissions);
+      setDesktopNextCursor(data.nextCursor);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
-      setLoading(false);
+      setDesktopLoading(false);
     }
   };
 
-  const handleNextPage = () => {
-    if (nextCursor) {
-      const newPage = currentPage + 1;
-      setSearchParams({ cursor: nextCursor, page: newPage.toString() });
-      fetchSubmissions(nextCursor, true);
-    }
+  const handleNextPage = async () => {
+    if (!desktopNextCursor) return;
+    const cursor = desktopNextCursor;
+    await fetchDesktopPage(cursor);
+    setDesktopCursors((prev) => [...prev, cursor]);
+    setDesktopPage((p) => p + 1);
   };
 
-  const handlePreviousPage = () => {
-    if (cursors.length > 0) {
-      const newCursors = [...cursors];
-      newCursors.pop(); // Remove last cursor
-      const previousCursor = newCursors[newCursors.length - 1];
-
-      setCursors(newCursors);
-      const newPage = currentPage - 1;
-      setCurrentPage(newPage);
-
-      if (previousCursor) {
-        setSearchParams({ cursor: previousCursor, page: newPage.toString() });
-      } else {
-        setSearchParams({ page: newPage.toString() });
-      }
-
-      fetchSubmissions(previousCursor, false);
-    } else {
-      // Go back to first page
-      setSearchParams({});
-      fetchSubmissions(undefined, false);
-    }
+  const handlePreviousPage = async () => {
+    if (desktopPage <= 1) return;
+    const newCursors = desktopCursors.slice(0, -1);
+    const prevCursor = newCursors[newCursors.length - 1];
+    await fetchDesktopPage(prevCursor);
+    setDesktopCursors(newCursors);
+    setDesktopPage((p) => p - 1);
   };
+
+  useEffect(() => {
+    fetchSubmissions();
+  }, [fetchSubmissions]);
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && mobileCursor && !loadingMore && !loading) {
+          fetchSubmissions(mobileCursor);
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [mobileCursor, loadingMore, loading, fetchSubmissions]);
 
   const handleExport = async () => {
     if (!startDate || !endDate) {
       alert('Please select both start and end dates');
       return;
     }
-
     try {
       setExporting(true);
-      const url = new URL('/api/admin/submissions/export', window.location.origin);
+      const url = new URL(
+        '/api/admin/submissions/export',
+        window.location.origin,
+      );
       url.searchParams.set('startDate', startDate);
       url.searchParams.set('endDate', endDate);
 
-      const response = await fetch(url.toString(), {
-        credentials: 'include',
-      });
+      const response = await fetch(url.toString(), { credentials: 'include' });
 
       if (response.status === 401) {
         navigate('/admin/login');
         return;
       }
-
-      if (!response.ok) {
-        throw new Error('Failed to export submissions');
-      }
+      if (!response.ok) throw new Error('Failed to export submissions');
 
       const data = await response.json();
-
-      // Convert to CSV
       const csvContent = convertToCSV(data.submissions);
-
-      // Download file
       const blob = new Blob([csvContent], { type: 'text/csv' });
       const downloadUrl = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -162,7 +177,9 @@ export function SubmissionsPage() {
       setStartDate('');
       setEndDate('');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to export submissions');
+      alert(
+        err instanceof Error ? err.message : 'Failed to export submissions',
+      );
     } finally {
       setExporting(false);
     }
@@ -178,14 +195,12 @@ export function SubmissionsPage() {
       submission.status,
       submission.createdAt,
     ]);
-
     const csvRows = [
       headers.join(','),
       ...rows.map((row) =>
-        row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+        row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','),
       ),
     ];
-
     return csvRows.join('\n');
   };
 
@@ -196,7 +211,6 @@ export function SubmissionsPage() {
         'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
       failed: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
     };
-
     return (
       <span
         className={`px-2 py-1 rounded-full text-xs font-medium ${statusStyles[status]}`}
@@ -216,16 +230,9 @@ export function SubmissionsPage() {
     });
   };
 
-  if (error && !loading) {
-    return (
-      <div className='flex items-center justify-center h-64'>
-        <div className='text-red-600 dark:text-red-400'>Error: {error}</div>
-      </div>
-    );
-  }
-
   return (
     <div className='space-y-6'>
+      {/* Header */}
       <div className='flex items-center justify-between'>
         <div>
           <h1 className='text-3xl font-bold text-text-primary'>Submissions</h1>
@@ -307,14 +314,99 @@ export function SubmissionsPage() {
           )}
         </div>
       </div>
-      <div className='bg-surface rounded-lg border border-border overflow-hidden'>
+
+      {/* Error */}
+      {error && !loading && (
+        <div className='p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg'>
+          <p className='text-sm text-red-600 dark:text-red-400'>
+            Error: {error}
+          </p>
+        </div>
+      )}
+
+      {/* Mobile — card list with infinite scroll */}
+      <div className='md:hidden space-y-3'>
+        {loading ? (
+          Array.from({ length: 6 }).map((_, i) => (
+            <div
+              key={i}
+              className='bg-surface border border-border rounded-xl p-4 space-y-3'
+            >
+              <div className='flex items-center justify-between'>
+                <div className='animate-pulse bg-border rounded h-4 w-48' />
+                <div className='animate-pulse bg-border rounded-full h-5 w-20' />
+              </div>
+              <div className='animate-pulse bg-border rounded h-3 w-32' />
+              <div className='flex gap-2'>
+                <div className='animate-pulse bg-border rounded h-5 w-20' />
+                <div className='animate-pulse bg-border rounded h-5 w-20' />
+              </div>
+              <div className='animate-pulse bg-border rounded h-3 w-40' />
+            </div>
+          ))
+        ) : submissions.length === 0 ? (
+          <div className='py-16 text-center text-text-secondary'>
+            No submissions found
+          </div>
+        ) : (
+          submissions.map((submission) => (
+            <div
+              key={submission.id}
+              onClick={() => navigate(`/admin/submissions/${submission.id}`)}
+              className='bg-surface border border-border rounded-xl p-4 hover:border-primary hover:bg-background transition-all cursor-pointer'
+            >
+              <div className='flex items-start justify-between gap-3 mb-2'>
+                <a
+                  href={submission.url}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='text-primary hover:underline font-medium text-sm truncate'
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {submission.url}
+                </a>
+                {getStatusBadge(submission.status)}
+              </div>
+              <p className='text-sm text-text-secondary mb-2'>
+                {submission.email}
+              </p>
+              <div className='flex flex-wrap gap-1 mb-3'>
+                {submission.checks.map((check) => (
+                  <span
+                    key={check}
+                    className='px-2 py-0.5 bg-primary-subtle text-primary rounded text-xs'
+                  >
+                    {check.replace('_', ' ')}
+                  </span>
+                ))}
+              </div>
+              <div className='flex items-center justify-between'>
+                <span className='text-xs text-text-secondary'>
+                  {formatDate(submission.createdAt)}
+                </span>
+                <span className='text-text-secondary text-sm'>→</span>
+              </div>
+            </div>
+          ))
+        )}
+
+        {/* Loading more spinner */}
+        {loadingMore && (
+          <div className='flex justify-center py-4'>
+            <span className='w-6 h-6 border-2 border-border border-t-primary rounded-full animate-spin' />
+          </div>
+        )}
+
+        {/* Sentinel for infinite scroll (mobile only) */}
+        <div ref={sentinelRef} />
+      </div>
+
+      {/* Desktop — table with pagination */}
+      <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
             <thead className='bg-background border-b border-border'>
               <tr>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
-                  ID
-                </th>
                 <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
                   URL
                 </th>
@@ -333,28 +425,37 @@ export function SubmissionsPage() {
               </tr>
             </thead>
             <tbody className='divide-y divide-border'>
-              {loading ? (
+              {loading || desktopLoading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} className='border-b border-border'>
-                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded h-3 w-20' /></td>
-                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded h-3 w-40' /></td>
-                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded h-3 w-32' /></td>
-                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded h-5 w-24 rounded-full' /></td>
-                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded h-5 w-16 rounded-full' /></td>
-                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded h-3 w-28' /></td>
+                    <td className='px-6 py-4'>
+                      <div className='animate-pulse bg-border rounded h-3 w-40' />
+                    </td>
+                    <td className='px-6 py-4'>
+                      <div className='animate-pulse bg-border rounded h-3 w-32' />
+                    </td>
+                    <td className='px-6 py-4'>
+                      <div className='animate-pulse bg-border rounded-full h-5 w-24' />
+                    </td>
+                    <td className='px-6 py-4'>
+                      <div className='animate-pulse bg-border rounded-full h-5 w-16' />
+                    </td>
+                    <td className='px-6 py-4'>
+                      <div className='animate-pulse bg-border rounded h-3 w-28' />
+                    </td>
                   </tr>
                 ))
-              ) : submissions.length === 0 ? (
+              ) : desktopSubmissions.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={5}
                     className='px-6 py-12 text-center text-text-secondary'
                   >
                     No submissions found
                   </td>
                 </tr>
               ) : (
-                submissions.map((submission) => (
+                desktopSubmissions.map((submission) => (
                   <tr
                     key={submission.id}
                     onClick={() =>
@@ -362,9 +463,6 @@ export function SubmissionsPage() {
                     }
                     className='hover:bg-background transition-colors cursor-pointer'
                   >
-                    <td className='px-6 py-4 text-sm text-text-primary font-mono'>
-                      {submission.id.substring(0, 8)}...
-                    </td>
                     <td className='px-6 py-4 text-sm text-text-primary'>
                       <a
                         href={submission.url}
@@ -403,27 +501,28 @@ export function SubmissionsPage() {
             </tbody>
           </table>
         </div>
-      </div>
-      {/* Pagination */}
-      <div className='flex items-center justify-between'>
-        <div className='text-sm text-text-secondary'>
-          Page {currentPage} • Showing {submissions.length} submissions
-        </div>
-        <div className='flex gap-2'>
-          <button
-            onClick={handlePreviousPage}
-            disabled={currentPage === 1}
-            className='px-4 py-2 bg-surface text-text-primary border border-border rounded-lg hover:bg-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
-          >
-            ← Previous
-          </button>
-          <button
-            onClick={handleNextPage}
-            disabled={!nextCursor}
-            className='px-4 py-2 bg-surface text-text-primary border border-border rounded-lg hover:bg-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
-          >
-            Next →
-          </button>
+
+        {/* Desktop pagination footer */}
+        <div className='flex items-center justify-between px-6 py-3 border-t border-border'>
+          <span className='text-sm text-text-secondary'>
+            Page {desktopPage} · Showing {desktopSubmissions.length} submissions
+          </span>
+          <div className='flex gap-2'>
+            <button
+              onClick={handlePreviousPage}
+              disabled={desktopPage <= 1 || desktopLoading}
+              className='px-3 py-1.5 text-sm border border-border rounded text-text-primary hover:bg-background transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
+            >
+              Previous
+            </button>
+            <button
+              onClick={handleNextPage}
+              disabled={!desktopNextCursor || desktopLoading}
+              className='px-3 py-1.5 text-sm border border-border rounded text-text-primary hover:bg-background transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
+            >
+              Next
+            </button>
+          </div>
         </div>
       </div>
     </div>

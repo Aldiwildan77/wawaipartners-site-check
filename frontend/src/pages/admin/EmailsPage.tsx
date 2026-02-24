@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { IoRefreshCircleOutline, IoDownloadOutline } from 'react-icons/io5';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 interface EmailItem {
   email: string;
@@ -10,141 +10,153 @@ interface EmailItem {
 
 export function EmailsPage() {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Mobile state (accumulated, infinite scroll)
   const [emails, setEmails] = useState<EmailItem[]>([]);
+  const [mobileCursor, setMobileCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  // Desktop state (page-by-page)
+  const [desktopEmails, setDesktopEmails] = useState<EmailItem[]>([]);
+  const [desktopNextCursor, setDesktopNextCursor] = useState<string | null>(null);
+  const [desktopCursors, setDesktopCursors] = useState<string[]>([]);
+  const [desktopPage, setDesktopPage] = useState(1);
+  const [desktopLoading, setDesktopLoading] = useState(false);
+
   const [error, setError] = useState<string | null>(null);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [cursors, setCursors] = useState<string[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
   const [showExportModal, setShowExportModal] = useState(false);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [exporting, setExporting] = useState(false);
   const exportButtonRef = useRef<HTMLButtonElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    // Read cursor from URL query params
-    const cursorFromUrl = searchParams.get('cursor');
-    const pageFromUrl = searchParams.get('page');
+  const fetchEmails = useCallback(
+    async (cursor?: string) => {
+      if (!cursor) setLoading(true);
+      else setLoadingMore(true);
+      setError(null);
+      try {
+        const url = new URL('/api/admin/emails', window.location.origin);
+        url.searchParams.set('limit', '20');
+        if (cursor) url.searchParams.set('cursor', cursor);
 
-    if (cursorFromUrl || pageFromUrl) {
-      // If URL has cursor/page, fetch with that cursor
-      const page = pageFromUrl ? parseInt(pageFromUrl, 10) : 1;
-      setCurrentPage(page);
-      fetchEmails(cursorFromUrl || undefined, true);
-    } else {
-      // Otherwise fetch first page
-      fetchEmails();
-    }
-  }, [navigate, searchParams]);
+        const response = await fetch(url.toString(), {
+          credentials: 'include',
+        });
 
-  const fetchEmails = async (cursor?: string, isNext: boolean = true) => {
-    try {
-      setLoading(true);
-      const url = new URL('/api/admin/emails', window.location.origin);
-      url.searchParams.set('limit', '10');
-      if (cursor) {
-        url.searchParams.set('cursor', cursor);
+        if (response.status === 401) {
+          navigate('/admin/login');
+          return;
+        }
+        if (!response.ok) throw new Error('Failed to fetch emails');
+
+        const data = await response.json();
+        if (!cursor) {
+          // Initial load — populate both mobile and desktop
+          setEmails(data.emails);
+          setMobileCursor(data.nextCursor);
+          setDesktopEmails(data.emails);
+          setDesktopNextCursor(data.nextCursor);
+          setDesktopCursors([]);
+          setDesktopPage(1);
+        } else {
+          // Mobile load-more
+          setEmails((prev) => [...prev, ...data.emails]);
+          setMobileCursor(data.nextCursor);
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'An error occurred');
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
       }
+    },
+    [navigate],
+  );
 
-      const response = await fetch(url.toString(), {
-        credentials: 'include',
-      });
+  const fetchDesktopPage = async (cursor?: string) => {
+    setDesktopLoading(true);
+    try {
+      const url = new URL('/api/admin/emails', window.location.origin);
+      url.searchParams.set('limit', '20');
+      if (cursor) url.searchParams.set('cursor', cursor);
 
+      const response = await fetch(url.toString(), { credentials: 'include' });
       if (response.status === 401) {
         navigate('/admin/login');
         return;
       }
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch emails');
-      }
+      if (!response.ok) throw new Error('Failed to fetch emails');
 
       const data = await response.json();
-      setEmails(data.emails);
-      setNextCursor(data.nextCursor);
-      setError(null);
-
-      // Update page tracking
-      if (isNext && cursor) {
-        setCursors([...cursors, cursor]);
-        setCurrentPage(currentPage + 1);
-      } else if (!cursor) {
-        // Reset to first page
-        setCursors([]);
-        setCurrentPage(1);
-      }
+      setDesktopEmails(data.emails);
+      setDesktopNextCursor(data.nextCursor);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
-      setLoading(false);
+      setDesktopLoading(false);
     }
   };
 
-  const handleNextPage = () => {
-    if (nextCursor) {
-      const newPage = currentPage + 1;
-      setSearchParams({ cursor: nextCursor, page: newPage.toString() });
-      fetchEmails(nextCursor, true);
-    }
+  const handleNextPage = async () => {
+    if (!desktopNextCursor) return;
+    const cursor = desktopNextCursor;
+    await fetchDesktopPage(cursor);
+    setDesktopCursors((prev) => [...prev, cursor]);
+    setDesktopPage((p) => p + 1);
   };
 
-  const handlePreviousPage = () => {
-    if (cursors.length > 0) {
-      const newCursors = [...cursors];
-      newCursors.pop(); // Remove last cursor
-      const previousCursor = newCursors[newCursors.length - 1];
-
-      setCursors(newCursors);
-      const newPage = currentPage - 1;
-      setCurrentPage(newPage);
-
-      if (previousCursor) {
-        setSearchParams({ cursor: previousCursor, page: newPage.toString() });
-      } else {
-        setSearchParams({ page: newPage.toString() });
-      }
-
-      fetchEmails(previousCursor, false);
-    } else {
-      // Go back to first page
-      setSearchParams({});
-      fetchEmails(undefined, false);
-    }
+  const handlePreviousPage = async () => {
+    if (desktopPage <= 1) return;
+    const newCursors = desktopCursors.slice(0, -1);
+    const prevCursor = newCursors[newCursors.length - 1];
+    await fetchDesktopPage(prevCursor);
+    setDesktopCursors(newCursors);
+    setDesktopPage((p) => p - 1);
   };
+
+  useEffect(() => {
+    fetchEmails();
+  }, [fetchEmails]);
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && mobileCursor && !loadingMore && !loading) {
+          fetchEmails(mobileCursor);
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [mobileCursor, loadingMore, loading, fetchEmails]);
 
   const handleExport = async () => {
     if (!startDate || !endDate) {
       alert('Please select both start and end dates');
       return;
     }
-
     try {
       setExporting(true);
       const url = new URL('/api/admin/emails/export', window.location.origin);
       url.searchParams.set('startDate', startDate);
       url.searchParams.set('endDate', endDate);
 
-      const response = await fetch(url.toString(), {
-        credentials: 'include',
-      });
+      const response = await fetch(url.toString(), { credentials: 'include' });
 
       if (response.status === 401) {
         navigate('/admin/login');
         return;
       }
-
-      if (!response.ok) {
-        throw new Error('Failed to export emails');
-      }
+      if (!response.ok) throw new Error('Failed to export emails');
 
       const data = await response.json();
-
-      // Convert to CSV
       const csvContent = convertToCSV(data.emails);
-
-      // Download file
       const blob = new Blob([csvContent], { type: 'text/csv' });
       const downloadUrl = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -172,14 +184,12 @@ export function EmailsPage() {
       item.count.toString(),
       item.lastSubmitted,
     ]);
-
     const csvRows = [
       headers.join(','),
       ...rows.map((row) =>
-        row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+        row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','),
       ),
     ];
-
     return csvRows.join('\n');
   };
 
@@ -193,16 +203,9 @@ export function EmailsPage() {
     });
   };
 
-  if (error && !loading) {
-    return (
-      <div className='flex items-center justify-center h-64'>
-        <div className='text-red-600 dark:text-red-400'>Error: {error}</div>
-      </div>
-    );
-  }
-
   return (
     <div className='space-y-6'>
+      {/* Header */}
       <div className='flex items-center justify-between'>
         <div>
           <h1 className='text-3xl font-bold text-text-primary'>Email List</h1>
@@ -219,7 +222,7 @@ export function EmailsPage() {
             <IoDownloadOutline className='w-4 h-4' />
           </button>
           <button
-            onClick={() => fetchEmails(undefined, false)}
+            onClick={() => fetchEmails()}
             className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-background'
           >
             <IoRefreshCircleOutline className='w-4 h-4' />
@@ -285,30 +288,94 @@ export function EmailsPage() {
         </div>
       </div>
 
+      {/* Error */}
+      {error && !loading && (
+        <div className='p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg'>
+          <p className='text-sm text-red-600 dark:text-red-400'>
+            Error: {error}
+          </p>
+        </div>
+      )}
+
       {/* Stats Cards */}
       <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
         <div className='bg-surface rounded-lg border border-border p-4'>
           <p className='text-sm text-text-secondary mb-1'>
             Total Unique Emails
           </p>
-          {loading
-            ? <div className='animate-pulse bg-border rounded h-7 w-16 mt-1' />
-            : <p className='text-2xl font-bold text-text-primary'>{emails.length}</p>
-          }
+          {loading ? (
+            <div className='animate-pulse bg-border rounded h-7 w-16 mt-1' />
+          ) : (
+            <p className='text-2xl font-bold text-text-primary'>
+              {emails.length}
+            </p>
+          )}
         </div>
         <div className='bg-surface rounded-lg border border-border p-4'>
           <p className='text-sm text-text-secondary mb-1'>Total Submissions</p>
-          {loading
-            ? <div className='animate-pulse bg-border rounded h-7 w-16 mt-1' />
-            : <p className='text-2xl font-bold text-text-primary'>
-                {emails.reduce((sum, item) => sum + item.count, 0)}
-              </p>
-          }
+          {loading ? (
+            <div className='animate-pulse bg-border rounded h-7 w-16 mt-1' />
+          ) : (
+            <p className='text-2xl font-bold text-text-primary'>
+              {emails.reduce((sum, item) => sum + item.count, 0)}
+            </p>
+          )}
         </div>
       </div>
 
-      {/* Email Table */}
-      <div className='bg-surface rounded-lg border border-border overflow-hidden'>
+      {/* Mobile — card list with infinite scroll */}
+      <div className='md:hidden space-y-3'>
+        {loading ? (
+          Array.from({ length: 6 }).map((_, i) => (
+            <div
+              key={i}
+              className='bg-surface border border-border rounded-xl p-4 space-y-2'
+            >
+              <div className='flex items-center justify-between'>
+                <div className='animate-pulse bg-border rounded h-4 w-48' />
+                <div className='animate-pulse bg-border rounded-full h-5 w-24' />
+              </div>
+              <div className='animate-pulse bg-border rounded h-3 w-40' />
+            </div>
+          ))
+        ) : emails.length === 0 ? (
+          <div className='py-16 text-center text-text-secondary'>
+            No emails found
+          </div>
+        ) : (
+          emails.map((item) => (
+            <div
+              key={item.email}
+              className='bg-surface border border-border rounded-xl p-4 hover:bg-background transition-colors'
+            >
+              <div className='flex items-center justify-between gap-3'>
+                <span className='font-medium text-sm text-text-primary'>
+                  {item.email}
+                </span>
+                <span className='shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-subtle text-primary'>
+                  {item.count} {item.count === 1 ? 'submission' : 'submissions'}
+                </span>
+              </div>
+              <p className='text-xs text-text-secondary mt-1'>
+                Last submitted: {formatDate(item.lastSubmitted)}
+              </p>
+            </div>
+          ))
+        )}
+
+        {/* Loading more spinner */}
+        {loadingMore && (
+          <div className='flex justify-center py-4'>
+            <span className='w-6 h-6 border-2 border-border border-t-primary rounded-full animate-spin' />
+          </div>
+        )}
+
+        {/* Sentinel for infinite scroll (mobile only) */}
+        <div ref={sentinelRef} />
+      </div>
+
+      {/* Desktop — table with pagination */}
+      <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
             <thead className='bg-background border-b border-border'>
@@ -325,15 +392,21 @@ export function EmailsPage() {
               </tr>
             </thead>
             <tbody className='divide-y divide-border'>
-              {loading ? (
+              {loading || desktopLoading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} className='border-b border-border'>
-                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded h-3 w-40' /></td>
-                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded-full h-5 w-20' /></td>
-                    <td className='px-6 py-4'><div className='animate-pulse bg-border rounded h-3 w-28' /></td>
+                    <td className='px-6 py-4'>
+                      <div className='animate-pulse bg-border rounded h-3 w-40' />
+                    </td>
+                    <td className='px-6 py-4'>
+                      <div className='animate-pulse bg-border rounded-full h-5 w-20' />
+                    </td>
+                    <td className='px-6 py-4'>
+                      <div className='animate-pulse bg-border rounded h-3 w-28' />
+                    </td>
                   </tr>
                 ))
-              ) : emails.length === 0 ? (
+              ) : desktopEmails.length === 0 ? (
                 <tr>
                   <td
                     colSpan={3}
@@ -343,7 +416,7 @@ export function EmailsPage() {
                   </td>
                 </tr>
               ) : (
-                emails.map((item) => (
+                desktopEmails.map((item) => (
                   <tr
                     key={item.email}
                     className='hover:bg-background transition-colors'
@@ -366,28 +439,28 @@ export function EmailsPage() {
             </tbody>
           </table>
         </div>
-      </div>
 
-      {/* Pagination */}
-      <div className='flex items-center justify-between'>
-        <div className='text-sm text-text-secondary'>
-          Page {currentPage} • Showing {emails.length} email{emails.length === 1 ? '' : 's'}
-        </div>
-        <div className='flex gap-2'>
-          <button
-            onClick={handlePreviousPage}
-            disabled={currentPage === 1}
-            className='px-4 py-2 bg-surface text-text-primary border border-border rounded-lg hover:bg-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
-          >
-            ← Previous
-          </button>
-          <button
-            onClick={handleNextPage}
-            disabled={!nextCursor}
-            className='px-4 py-2 bg-surface text-text-primary border border-border rounded-lg hover:bg-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
-          >
-            Next →
-          </button>
+        {/* Desktop pagination footer */}
+        <div className='flex items-center justify-between px-6 py-3 border-t border-border'>
+          <span className='text-sm text-text-secondary'>
+            Page {desktopPage} · Showing {desktopEmails.length} emails
+          </span>
+          <div className='flex gap-2'>
+            <button
+              onClick={handlePreviousPage}
+              disabled={desktopPage <= 1 || desktopLoading}
+              className='px-3 py-1.5 text-sm border border-border rounded text-text-primary hover:bg-background transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
+            >
+              Previous
+            </button>
+            <button
+              onClick={handleNextPage}
+              disabled={!desktopNextCursor || desktopLoading}
+              className='px-3 py-1.5 text-sm border border-border rounded text-text-primary hover:bg-background transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
+            >
+              Next
+            </button>
+          </div>
         </div>
       </div>
     </div>
