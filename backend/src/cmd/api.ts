@@ -7,7 +7,9 @@ import { AIUsageService } from "../core/modules/ai-usage.js";
 import { ScanService } from "../core/modules/scan.js";
 import { URLListService } from "../core/modules/url-list.js";
 import { AdminHandler } from "../handlers/admin.js";
-import { TOTPManager } from "../infrastructure/auth/totp.js";
+import { AuthService } from "../core/modules/auth.js";
+import { JoseTokenRepository } from "../infrastructure/auth/jose-token-repository.js";
+import { AdminTOTPRepository } from "../repositories/admin-totp/repository.js";
 import { ScanHandler } from "../handlers/scan.js";
 import { Database } from "../infrastructure/database/index.js";
 import { logger } from "../infrastructure/logger/index.js";
@@ -150,12 +152,14 @@ async function startApiServer() {
 
   // Register HTTP handlers
   const scan = new ScanHandler(scanService, app, scanRateLimiter, emailRateLimiter, urlListService);
-  const totp = new TOTPManager(redis);
+  const tokenRepo = new JoseTokenRepository(env.JWT_SECRET);
+  const totpRepo = new AdminTOTPRepository(db);
+  const auth = new AuthService({ tokenRepo, totpRepo });
   const aiUsageService = new AIUsageService({
     apiKey: env.OPENROUTER_MANAGEMENT_KEY ?? env.OPENROUTER_API_KEY,
     cache: redis,
   });
-  const admin = new AdminHandler(adminService, mailer, app, env.ADMIN_EMAILS, totp, aiUsageService, urlListService);
+  const admin = new AdminHandler(adminService, mailer, app, env.ADMIN_EMAILS, auth, aiUsageService, urlListService);
 
   await app.register(scan.handleScan.bind(scan));
   await app.register(scan.handleGetScanStatus.bind(scan));
@@ -167,7 +171,13 @@ async function startApiServer() {
     logger.info(`[API] Registering admin routes`, { adminCount: env.ADMIN_EMAILS.length });
 
     await app.register(admin.handleLogin.bind(admin));
-    await app.register(admin.handleVerify.bind(admin));
+    await app.register(admin.handleRequestOTP.bind(admin));
+    await app.register(admin.handleVerifyOTP.bind(admin));
+    await app.register(admin.handleVerifyTOTP.bind(admin));
+    await app.register(admin.handleTOTPSetup.bind(admin));
+    await app.register(admin.handleTOTPSetupGenerate.bind(admin));
+    await app.register(admin.handleTOTPSetupRemove.bind(admin));
+    await app.register(admin.handleTOTPSetupConfirm.bind(admin));
     await app.register(admin.handleLogout.bind(admin));
     await app.register(admin.handleRefresh.bind(admin));
     await app.register(admin.handleGetSubmissions.bind(admin));

@@ -16,25 +16,21 @@ export async function refreshAdminToken(): Promise<boolean> {
 }
 
 /**
- * Start automatic token refresh.
- * Refreshes immediately on mount (catches sessions close to expiry after page reload),
- * then every 30 minutes to keep the 24-hour session alive.
+ * Start automatic token refresh interval (no immediate check).
+ * AdminLayout performs the initial check before rendering the dashboard.
+ * Refreshes every 45 minutes to keep the 1-hour access token alive.
+ * The 7-day refresh token is rotated on every call.
  */
 export function startTokenRefresh(): () => void {
-  const REFRESH_INTERVAL = 30 * 60 * 1000; // 30 minutes
+  const REFRESH_INTERVAL = 45 * 60 * 1000; // 45 minutes
 
-  const refresh = async () => {
+  const intervalId = setInterval(async () => {
     const ok = await refreshAdminToken();
     if (!ok) {
       clearInterval(intervalId);
       window.location.href = '/admin/login';
     }
-  };
-
-  // Refresh immediately on mount so a near-expiry session is extended right away
-  refresh();
-
-  const intervalId = setInterval(refresh, REFRESH_INTERVAL);
+  }, REFRESH_INTERVAL);
 
   return () => clearInterval(intervalId);
 }

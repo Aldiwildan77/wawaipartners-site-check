@@ -1,11 +1,12 @@
 import "@fastify/cookie";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { ZodTypeProvider } from "fastify-type-provider-zod";
+import QRCode from "qrcode";
 import { z } from "zod";
 import { AdminService } from "../core/modules/admin.js";
 import { AIUsageService } from "../core/modules/ai-usage.js";
 import { URLListService } from "../core/modules/url-list.js";
-import { TOTPManager } from "../infrastructure/auth/totp.js";
+import { AuthService } from "../core/modules/auth.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { Mailer } from "../infrastructure/mailer/mailer.js";
 import { queueManager } from "../infrastructure/bullmq/queue-manager.js";
@@ -13,17 +14,37 @@ import { queueManager } from "../infrastructure/bullmq/queue-manager.js";
 const KNOWN_QUEUES = ["sitecheck-crawl", "sitecheck-email"] as const;
 type KnownQueue = typeof KNOWN_QUEUES[number];
 
-const COOKIE_NAME = "admin_session";
+const COOKIE_ACCESS = "admin_session";
+const COOKIE_REFRESH = "admin_refresh";
+const COOKIE_OTP_STATE = "admin_otp_state";
 
-function cookieOptions(
-  maxAge = 24 * 60 * 60 /* 24 h in seconds */,
-): Parameters<FastifyReply["setCookie"]>[2] {
+function accessCookieOptions(): Parameters<FastifyReply["setCookie"]>[2] {
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
     path: "/",
-    maxAge,
+    maxAge: 60 * 60, // 1 hour
+  };
+}
+
+function refreshCookieOptions(): Parameters<FastifyReply["setCookie"]>[2] {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/",
+    maxAge: 7 * 24 * 60 * 60, // 7 days
+  };
+}
+
+function otpStateCookieOptions(): Parameters<FastifyReply["setCookie"]>[2] {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/",
+    maxAge: 5 * 60, // 5 minutes
   };
 }
 
@@ -32,7 +53,7 @@ class AdminHandler {
   private mailer: Mailer;
   private app: FastifyInstance;
   private allowedAdminEmails: Set<string>;
-  private totp: TOTPManager;
+  private auth: AuthService;
   private aiUsageService: AIUsageService;
   private urlListService: URLListService;
 
@@ -41,7 +62,7 @@ class AdminHandler {
     mailer: Mailer,
     app: FastifyInstance,
     allowedAdminEmails: string[],
-    totp: TOTPManager,
+    auth: AuthService,
     aiUsageService: AIUsageService,
     urlListService: URLListService,
   ) {
@@ -49,7 +70,7 @@ class AdminHandler {
     this.mailer = mailer;
     this.app = app;
     this.allowedAdminEmails = new Set(allowedAdminEmails);
-    this.totp = totp;
+    this.auth = auth;
     this.aiUsageService = aiUsageService;
     this.urlListService = urlListService;
   }
@@ -58,7 +79,7 @@ class AdminHandler {
    * Middleware to verify admin authentication via HttpOnly cookie
    */
   private verifyAdminAuth = async (request: FastifyRequest, reply: FastifyReply) => {
-    const token = request.cookies[COOKIE_NAME];
+    const token = request.cookies[COOKIE_ACCESS];
 
     if (!token) {
       return reply.status(401).send({
@@ -66,7 +87,7 @@ class AdminHandler {
       });
     }
 
-    const email = await this.totp.verifySession(token);
+    const email = await this.auth.verifyAccessToken(token);
 
     if (!email) {
       return reply.status(401).send({
@@ -79,7 +100,7 @@ class AdminHandler {
 
   /**
    * POST /api/admin/login
-   * Send TOTP code to admin email
+   * Check if email is allowed, generate OTP, send email, return hasTOTP flag
    */
   async handleLogin() {
     const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
@@ -89,13 +110,14 @@ class AdminHandler {
       {
         schema: {
           tags: ["Admin"],
-          summary: "Request admin login TOTP code",
+          summary: "Initiate admin login — sends OTP email",
           body: z.object({
             email: z.string().email(),
           }),
           response: {
             200: z.object({
               message: z.string(),
+              hasTOTP: z.boolean(),
             }),
             403: z.object({
               message: z.string(),
@@ -109,7 +131,6 @@ class AdminHandler {
       async (req, reply) => {
         const { email } = req.body;
 
-        // Check if email is allowed
         if (!this.allowedAdminEmails.has(email)) {
           return reply.status(403).send({
             message: "Access denied: Email not authorized",
@@ -117,33 +138,26 @@ class AdminHandler {
         }
 
         try {
-          // Generate TOTP code
-          const code = await this.totp.generateCode(email);
+          const hasTOTP = await this.auth.hasConfirmedTOTP(email);
 
-          // Send email with TOTP code
-          await this.mailer.sendEmail({
-            to: email,
-            subject: "Admin Login Code - SiteCheck",
-            html: `
-              <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                <h2 style="color: #2563eb;">Admin Login Code</h2>
-                <p>Your login code is:</p>
-                <div style="background-color: #f3f4f6; padding: 20px; border-radius: 8px; text-align: center; margin: 20px 0;">
-                  <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #111827;">${code}</span>
-                </div>
-                <p style="color: #6b7280;">This code will expire in 5 minutes.</p>
-                <p style="color: #6b7280;">If you didn't request this code, please ignore this email.</p>
-              </div>
-            `,
-          });
+          if (!hasTOTP) {
+            const { code, stateToken } = await this.auth.generateOTPCode(email);
+            await this.mailer.sendEmail(this.buildOTPEmail(email, code));
+            reply.setCookie(COOKIE_OTP_STATE, stateToken, otpStateCookieOptions());
+            return reply.status(200).send({
+              message: "Check your email for a login code",
+              hasTOTP: false,
+            });
+          }
 
           return reply.status(200).send({
-            message: "Login code sent to your email",
+            message: "Choose your verification method",
+            hasTOTP: true,
           });
         } catch (err) {
-          logger.error("[AdminHandler] Error sending login code", err as Error);
+          logger.error("[AdminHandler] Error initiating login", err as Error);
           return reply.status(500).send({
-            message: "Error sending login code",
+            message: "Error initiating login",
           });
         }
       },
@@ -151,20 +165,377 @@ class AdminHandler {
   }
 
   /**
-   * POST /api/admin/verify
-   * Verify TOTP code and return session token
+   * POST /api/admin/request-otp
+   * For TOTP users who choose email code: generate + send OTP email
    */
-  async handleVerify() {
+  async handleRequestOTP() {
     const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
 
     appRouter.post(
-      "/api/admin/verify",
+      "/api/admin/request-otp",
       {
         schema: {
           tags: ["Admin"],
-          summary: "Verify TOTP code and get session token",
+          summary: "Request an OTP email (for users who have TOTP enrolled but want email code)",
           body: z.object({
             email: z.string().email(),
+          }),
+          response: {
+            200: z.object({ message: z.string() }),
+            403: z.object({ message: z.string() }),
+            500: z.object({ message: z.string() }),
+          },
+        },
+      },
+      async (req, reply) => {
+        const { email } = req.body;
+
+        if (!this.allowedAdminEmails.has(email)) {
+          return reply.status(403).send({ message: "Access denied: Email not authorized" });
+        }
+
+        try {
+          const { code, stateToken } = await this.auth.generateOTPCode(email);
+          await this.mailer.sendEmail(this.buildOTPEmail(email, code));
+          reply.setCookie(COOKIE_OTP_STATE, stateToken, otpStateCookieOptions());
+          return reply.status(200).send({ message: "Check your email for a login code" });
+        } catch (err) {
+          logger.error("[AdminHandler] Error sending OTP", err as Error);
+          return reply.status(500).send({ message: "Error sending OTP" });
+        }
+      },
+    );
+  }
+
+  private buildOTPEmail(email: string, code: string) {
+    return {
+      to: email,
+      subject: "Your Admin Login Code",
+      html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login Code</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.8;
+      color: #111827;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f9fafb;
+    }
+    .container {
+      background-color: #ffffff;
+      border-radius: 8px;
+      padding: 40px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    .content {
+      font-size: 15px;
+      color: #374151;
+      margin-bottom: 24px;
+    }
+    .content p {
+      margin: 0 0 16px 0;
+    }
+    .code-box {
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 24px;
+      text-align: center;
+      margin: 24px 0;
+    }
+    .code {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      color: #1d4ed8;
+    }
+    .expiry {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 8px;
+    }
+    .divider {
+      border: 0;
+      border-top: 1px solid #e5e7eb;
+      margin: 32px 0;
+    }
+    .footer {
+      color: #6b7280;
+      font-size: 13px;
+    }
+    .footer p {
+      margin: 8px 0;
+    }
+    .footer a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="content">
+      <p>Hi,</p>
+      <p>Use the code below to sign in to the SiteCheck admin panel. It expires in 5 minutes.</p>
+    </div>
+
+    <div class="code-box">
+      <div class="code">${code}</div>
+      <div class="expiry">Expires in 5 minutes &middot; Do not share this code</div>
+    </div>
+
+    <div class="content">
+      <p>If you did not request this code, you can safely ignore this email.</p>
+    </div>
+
+    <hr class="divider">
+
+    <div class="footer">
+      <p><strong>SiteCheck Team</strong><br>Wawai Partners</p>
+      <p><a href="https://sitecheck.wawaipartners.com">https://sitecheck.wawaipartners.com</a></p>
+    </div>
+  </div>
+</body>
+</html>`,
+      text: `Your admin login code is: ${code}\n\nIt expires in 5 minutes. Do not share this code.\n\nIf you did not request this, ignore this email.\n\n---\nSiteCheck Team\nWawai Partners\nhttps://sitecheck.wawaipartners.com`,
+    };
+  }
+
+  /**
+   * POST /api/admin/verify-otp
+   * Verify email OTP and create session.
+   */
+  async handleVerifyOTP() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.post(
+      "/api/admin/verify-otp",
+      {
+        schema: {
+          tags: ["Admin"],
+          summary: "Verify email OTP code",
+          body: z.object({
+            code: z.string().length(6),
+          }),
+          response: {
+            200: z.object({ message: z.string() }),
+            401: z.object({ message: z.string() }),
+            500: z.object({ message: z.string() }),
+          },
+        },
+      },
+      async (req, reply) => {
+        const { code } = req.body;
+
+        const stateToken = req.cookies[COOKIE_OTP_STATE];
+        if (!stateToken) {
+          return reply.status(401).send({ message: "OTP session expired" });
+        }
+
+        try {
+          const email = await this.auth.verifyOTPCode(stateToken, code);
+
+          if (!email) {
+            return reply.status(401).send({ message: "Invalid or expired code" });
+          }
+
+          const [accessToken, refreshToken] = await Promise.all([
+            this.auth.signAccessToken(email),
+            this.auth.signRefreshToken(email),
+          ]);
+
+          reply.clearCookie(COOKIE_OTP_STATE, { path: "/" });
+          reply.setCookie(COOKIE_ACCESS, accessToken, accessCookieOptions());
+          reply.setCookie(COOKIE_REFRESH, refreshToken, refreshCookieOptions());
+          return reply.status(200).send({ message: "Login successful" });
+        } catch (err) {
+          logger.error("[AdminHandler] Error verifying OTP", err as Error);
+          return reply.status(500).send({ message: "Error verifying code" });
+        }
+      },
+    );
+  }
+
+  /**
+   * POST /api/admin/verify-totp
+   * Verify TOTP from authenticator app and create session.
+   */
+  async handleVerifyTOTP() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.post(
+      "/api/admin/verify-totp",
+      {
+        schema: {
+          tags: ["Admin"],
+          summary: "Verify TOTP code from authenticator app",
+          body: z.object({
+            email: z.string().email(),
+            code: z.string().length(6),
+          }),
+          response: {
+            200: z.object({ message: z.string() }),
+            401: z.object({ message: z.string() }),
+            500: z.object({ message: z.string() }),
+          },
+        },
+      },
+      async (req, reply) => {
+        const { email, code } = req.body;
+
+        if (!this.allowedAdminEmails.has(email)) {
+          return reply.status(401).send({ message: "Unauthorized" });
+        }
+
+        try {
+          const isValid = await this.auth.verifyTOTPToken(email, code);
+
+          if (!isValid) {
+            return reply.status(401).send({ message: "Invalid TOTP code" });
+          }
+
+          const [accessToken, refreshToken] = await Promise.all([
+            this.auth.signAccessToken(email),
+            this.auth.signRefreshToken(email),
+          ]);
+
+          reply.setCookie(COOKIE_ACCESS, accessToken, accessCookieOptions());
+          reply.setCookie(COOKIE_REFRESH, refreshToken, refreshCookieOptions());
+          return reply.status(200).send({ message: "Login successful" });
+        } catch (err) {
+          logger.error("[AdminHandler] Error verifying TOTP", err as Error);
+          return reply.status(500).send({ message: "Error verifying code" });
+        }
+      },
+    );
+  }
+
+  /**
+   * GET /api/admin/totp/setup
+   * Check whether the authenticated user already has a confirmed TOTP secret.
+   * No side effects — does not generate or overwrite anything.
+   */
+  async handleTOTPSetup() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.get(
+      "/api/admin/totp/setup",
+      {
+        schema: {
+          tags: ["Admin"],
+          summary: "Check TOTP setup status for the current session (no side effects)",
+          response: {
+            200: z.object({ alreadySetup: z.boolean() }),
+            401: z.object({ message: z.string() }),
+            500: z.object({ message: z.string() }),
+          },
+        },
+        preHandler: [this.verifyAdminAuth],
+      },
+      async (req, reply) => {
+        const email = req.adminEmail!;
+        try {
+          const alreadySetup = await this.auth.hasConfirmedTOTP(email);
+          return reply.status(200).send({ alreadySetup });
+        } catch (err) {
+          logger.error("[AdminHandler] Error checking TOTP status", err as Error);
+          return reply.status(500).send({ message: "Error checking TOTP status" });
+        }
+      },
+    );
+  }
+
+  /**
+   * POST /api/admin/totp/setup
+   * Generate a new TOTP secret and return the QR code.
+   * Overwrites any existing pending secret — only call after user explicitly chooses to replace.
+   */
+  async handleTOTPSetupGenerate() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.post(
+      "/api/admin/totp/setup",
+      {
+        schema: {
+          tags: ["Admin"],
+          summary: "Generate a new TOTP secret and QR code (requires session)",
+          response: {
+            200: z.object({ qrCodeDataUrl: z.string(), secret: z.string() }),
+            401: z.object({ message: z.string() }),
+            500: z.object({ message: z.string() }),
+          },
+        },
+        preHandler: [this.verifyAdminAuth],
+      },
+      async (req, reply) => {
+        const email = req.adminEmail!;
+        try {
+          const { secret, otpauthUrl } = await this.auth.generateTOTPSetup(email);
+          const qrCodeDataUrl = await QRCode.toDataURL(otpauthUrl);
+          return reply.status(200).send({ qrCodeDataUrl, secret });
+        } catch (err) {
+          logger.error("[AdminHandler] Error generating TOTP setup", err as Error);
+          return reply.status(500).send({ message: "Error generating TOTP setup" });
+        }
+      },
+    );
+  }
+
+  /**
+   * DELETE /api/admin/totp/setup
+   * Remove the TOTP secret for the authenticated user.
+   */
+  async handleTOTPSetupRemove() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.delete(
+      "/api/admin/totp/setup",
+      {
+        schema: {
+          tags: ["Admin"],
+          summary: "Remove TOTP secret for the current session (requires session)",
+          response: {
+            200: z.object({ message: z.string() }),
+            401: z.object({ message: z.string() }),
+            500: z.object({ message: z.string() }),
+          },
+        },
+        preHandler: [this.verifyAdminAuth],
+      },
+      async (req, reply) => {
+        const email = req.adminEmail!;
+        try {
+          await this.auth.removeTOTP(email);
+          return reply.status(200).send({ message: "Authenticator removed successfully" });
+        } catch (err) {
+          logger.error("[AdminHandler] Error removing TOTP", err as Error);
+          return reply.status(500).send({ message: "Error removing authenticator" });
+        }
+      },
+    );
+  }
+
+  /**
+   * POST /api/admin/totp/setup/confirm
+   * Confirm TOTP setup by verifying the first code from the authenticator app (authenticated)
+   */
+  async handleTOTPSetupConfirm() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.post(
+      "/api/admin/totp/setup/confirm",
+      {
+        schema: {
+          tags: ["Admin"],
+          summary: "Confirm TOTP setup with first authenticator code (requires session)",
+          body: z.object({
             code: z.string().length(6),
           }),
           response: {
@@ -179,28 +550,23 @@ class AdminHandler {
             }),
           },
         },
+        preHandler: [this.verifyAdminAuth],
       },
       async (req, reply) => {
-        const { email, code } = req.body;
+        const email = req.adminEmail!;
+        const { code } = req.body;
 
         try {
-          const token = await this.totp.verifyCode(email, code);
+          const confirmed = await this.auth.confirmTOTPSetup(email, code);
 
-          if (!token) {
-            return reply.status(401).send({
-              message: "Invalid or expired code",
-            });
+          if (!confirmed) {
+            return reply.status(401).send({ message: "Invalid or expired code" });
           }
 
-          reply.setCookie(COOKIE_NAME, token, cookieOptions());
-          return reply.status(200).send({
-            message: "Login successful",
-          });
+          return reply.status(200).send({ message: "TOTP setup complete" });
         } catch (err) {
-          logger.error("[AdminHandler] Error verifying code", err as Error);
-          return reply.status(500).send({
-            message: "Error verifying code",
-          });
+          logger.error("[AdminHandler] Error confirming TOTP setup", err as Error);
+          return reply.status(500).send({ message: "Error confirming TOTP setup" });
         }
       },
     );
@@ -230,13 +596,9 @@ class AdminHandler {
         },
         preHandler: this.verifyAdminAuth,
       },
-      async (req, reply) => {
-        const token = req.cookies[COOKIE_NAME];
-        if (token) {
-          await this.totp.invalidateSession(token);
-        }
-
-        reply.clearCookie(COOKIE_NAME, { path: "/" });
+      async (_req, reply) => {
+        reply.clearCookie(COOKIE_ACCESS, { path: "/" });
+        reply.clearCookie(COOKIE_REFRESH, { path: "/" });
         return reply.status(200).send({
           message: "Logged out successfully",
         });
@@ -256,7 +618,7 @@ class AdminHandler {
       {
         schema: {
           tags: ["Admin"],
-          summary: "Refresh session token",
+          summary: "Refresh session token using refresh cookie",
           response: {
             200: z.object({
               message: z.string(),
@@ -266,24 +628,29 @@ class AdminHandler {
             }),
           },
         },
-        preHandler: this.verifyAdminAuth,
       },
       async (req, reply) => {
-        const token = req.cookies[COOKIE_NAME]!;
+        const refreshToken = req.cookies[COOKIE_REFRESH];
 
-        const refreshed = await this.totp.refreshSession(token);
-
-        if (!refreshed) {
-          return reply.status(401).send({
-            message: "Failed to refresh session",
-          });
+        if (!refreshToken) {
+          return reply.status(401).send({ message: "Missing refresh token" });
         }
 
-        // Re-set cookie to extend the maxAge from now
-        reply.setCookie(COOKIE_NAME, token, cookieOptions());
-        return reply.status(200).send({
-          message: "Session refreshed successfully",
-        });
+        const email = await this.auth.verifyRefreshToken(refreshToken);
+
+        if (!email) {
+          return reply.status(401).send({ message: "Invalid or expired refresh token" });
+        }
+
+        // Rotate both tokens
+        const [newAccessToken, newRefreshToken] = await Promise.all([
+          this.auth.signAccessToken(email),
+          this.auth.signRefreshToken(email),
+        ]);
+
+        reply.setCookie(COOKIE_ACCESS, newAccessToken, accessCookieOptions());
+        reply.setCookie(COOKIE_REFRESH, newRefreshToken, refreshCookieOptions());
+        return reply.status(200).send({ message: "Session refreshed successfully" });
       },
     );
   }

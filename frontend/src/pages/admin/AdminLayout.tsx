@@ -1,19 +1,27 @@
 import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from '../../components/admin/Sidebar';
-import { startTokenRefresh } from '../../utils/auth';
+import { refreshAdminToken, startTokenRefresh } from '../../utils/auth';
 
 export function AdminLayout() {
+  const [authChecked, setAuthChecked] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(
     () => localStorage.getItem('sidebar-collapsed') === 'true',
   );
 
   useEffect(() => {
-    // Start automatic token refresh when admin layout mounts
-    const cleanup = startTokenRefresh();
+    let cleanup: (() => void) | undefined;
 
-    // Cleanup interval when component unmounts
-    return cleanup;
+    refreshAdminToken().then((ok) => {
+      if (!ok) {
+        window.location.href = '/admin/login';
+        return;
+      }
+      setAuthChecked(true);
+      cleanup = startTokenRefresh();
+    });
+
+    return () => cleanup?.();
   }, []);
 
   const handleToggle = () => {
@@ -21,6 +29,14 @@ export function AdminLayout() {
     setIsCollapsed(next);
     localStorage.setItem('sidebar-collapsed', String(next));
   };
+
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <span className="w-8 h-8 border-2 border-border border-t-primary rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-background">

@@ -10,6 +10,7 @@ import { QueuesPage } from './pages/admin/QueuesPage';
 import { QueueJobDetailPage } from './pages/admin/QueueJobDetailPage';
 import { URLListPage } from './pages/admin/URLListPage';
 import { LoginPage } from './pages/admin/LoginPage';
+import { SetupTOTPPage } from './pages/admin/SetupTOTPPage';
 import './index.css';
 
 function App() {
@@ -26,6 +27,7 @@ function App() {
         <Route path="queues" element={<QueuesPage />} />
         <Route path="queues/:queueName/jobs/:jobId" element={<QueueJobDetailPage />} />
         <Route path="url-lists" element={<URLListPage />} />
+        <Route path="totp-setup" element={<SetupTOTPPage />} />
       </Route>
     </Routes>
   );

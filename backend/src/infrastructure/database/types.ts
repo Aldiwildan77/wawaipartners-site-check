@@ -4,6 +4,7 @@ export interface Database {
   scan_results: ScanResultsTable;
   scan_result_emails: ScanResultEmailsTable;
   url_lists: URLListsTable;
+  admin_totp_secrets: AdminTotpSecretsTable;
 }
 
 export interface ScanResultsTable {
@@ -43,4 +44,11 @@ export interface URLListsTable {
   note: string | null;
   created_at: ColumnType<Date, Date | undefined, never>;
   updated_at: ColumnType<Date, Date | undefined, never>;
+}
+
+export interface AdminTotpSecretsTable {
+  email: string;
+  secret: string;
+  confirmed: boolean;
+  created_at: ColumnType<Date, Date | undefined, never>;
 }

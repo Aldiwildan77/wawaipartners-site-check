@@ -1,0 +1,6 @@
+CREATE TABLE admin_totp_secrets (
+  email       VARCHAR(255) NOT NULL PRIMARY KEY,
+  secret      VARCHAR(255) NOT NULL,
+  confirmed   BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
