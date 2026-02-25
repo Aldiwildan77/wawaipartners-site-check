@@ -116,7 +116,7 @@ export function QueueJobDetailPage() {
     return (
       <div className='space-y-6'>
         <div className='flex items-center justify-between'>
-          <SkeletonBlock className='h-4 w-40' />
+          <SkeletonBlock className='h-4 w-64' />
           <SkeletonBlock className='h-8 w-20' />
         </div>
         <div className='bg-surface border border-border rounded-lg p-6 space-y-4'>
@@ -136,9 +136,13 @@ export function QueueJobDetailPage() {
   if (error || !job) {
     return (
       <div className='space-y-6'>
-        <Link to={`/admin/queues`} className='inline-flex items-center text-text-secondary hover:text-text-primary text-sm'>
-          ← Back to Queues
-        </Link>
+        <div className='flex items-center gap-2 text-sm text-text-secondary flex-wrap'>
+          <Link to='/admin/queues' className='hover:text-text-primary transition-colors'>Queues</Link>
+          <span>/</span>
+          <Link to={`/admin/queues?queue=${queueName}`} className='hover:text-text-primary transition-colors'>{queueName}</Link>
+          <span>/</span>
+          <span className='text-text-primary'>Job Detail</span>
+        </div>
         <div className='flex items-center justify-center h-64 text-red-600 dark:text-red-400'>
           {error ?? 'Job not found'}
         </div>

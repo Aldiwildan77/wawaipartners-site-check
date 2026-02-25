@@ -76,10 +76,7 @@ export function SubmissionDetailPage() {
   if (loading) {
     return (
       <div className='space-y-6'>
-        <div className='flex items-center justify-between'>
-          <div className='animate-pulse bg-border rounded h-4 w-36' />
-          <div className='animate-pulse bg-border rounded h-4 w-32' />
-        </div>
+        <div className='animate-pulse bg-border rounded h-4 w-48' />
         <div className='bg-surface rounded-lg border border-border p-6 space-y-4'>
           <div className='animate-pulse bg-border rounded h-7 w-48' />
           <div className='animate-pulse bg-border rounded h-5 w-64' />
@@ -107,12 +104,11 @@ export function SubmissionDetailPage() {
   if (error || !submission) {
     return (
       <div className='space-y-6'>
-        <Link
-          to='/admin'
-          className='inline-flex items-center text-black hover:underline'
-        >
-          ← Back to Submissions
-        </Link>
+        <div className='flex items-center gap-2 text-sm text-text-secondary flex-wrap'>
+          <Link to='/admin' className='hover:text-text-primary transition-colors'>Submissions</Link>
+          <span>/</span>
+          <span className='text-text-primary'>Submission Details</span>
+        </div>
         <div className='flex items-center justify-center h-64'>
           <div className='text-red-600 dark:text-red-400'>
             Error: {error || 'Submission not found'}
@@ -124,16 +120,12 @@ export function SubmissionDetailPage() {
 
   return (
     <div className='space-y-6'>
-      <div className='flex items-center justify-between'>
-        <Link
-          to='/admin'
-          className='inline-flex items-center text-black hover:underline'
-        >
-          ← Back to Submissions
+      <div className='flex items-center gap-2 text-sm text-text-secondary flex-wrap'>
+        <Link to='/admin' className='hover:text-text-primary transition-colors'>
+          Submissions
         </Link>
-        <div className='text-sm text-text-secondary'>
-          ID: <span className='font-mono'>{submission.serial}</span>
-        </div>
+        <span>/</span>
+        <span className='font-mono text-text-primary'>{submission.serial}</span>
       </div>
 
       {/* Header */}
