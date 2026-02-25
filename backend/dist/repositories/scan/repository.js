@@ -34,6 +34,25 @@ export class ScanRepository {
             .executeTakeFirst();
         return result || null;
     }
+    async findByIdMeta(id) {
+        const row = await this.db
+            .selectFrom("scan_results")
+            .select([
+            "id",
+            "serial",
+            "url",
+            "email",
+            "status",
+            "checks",
+            "created_at",
+            "updated_at",
+            "completed_at",
+            "deleted_at",
+        ])
+            .where("serial", "=", id)
+            .executeTakeFirst();
+        return row ?? null;
+    }
     async addEmail(scanId, email) {
         const scanResult = await this.db
             .selectFrom("scan_results")

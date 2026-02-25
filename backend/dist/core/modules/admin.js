@@ -50,6 +50,49 @@ export class AdminService {
         return result;
     }
     /**
+     * Get submission metadata (no result field) by ID
+     */
+    async getSubmissionMeta(id) {
+        const cachedResult = await this.cache?.get(`submission:meta:${id}`);
+        if (cachedResult) {
+            logger.debug("[AdminService] Cache hit for submission meta", { id });
+            return JSON.parse(cachedResult);
+        }
+        const scan = await this.repository.findByIdMeta(id);
+        if (!scan) {
+            throw new Error("Submission not found");
+        }
+        const meta = {
+            serial: scan.serial,
+            url: scan.url,
+            email: scan.email || "",
+            status: scan.status,
+            completedAt: scan.created_at instanceof Date ? scan.created_at.toISOString() : String(scan.created_at),
+            checks: JSON.parse(scan.checks),
+        };
+        this.cache?.set(`submission:meta:${id}`, JSON.stringify(meta), 60 * 5).catch(() => { });
+        return meta;
+    }
+    /**
+     * Get submission result (heavy payload) by ID
+     */
+    async getSubmissionResult(id) {
+        const cachedResult = await this.cache?.get(`submission:result:${id}`);
+        if (cachedResult) {
+            logger.debug("[AdminService] Cache hit for submission result", { id });
+            return JSON.parse(cachedResult);
+        }
+        const scan = await this.repository.findById(id);
+        if (!scan) {
+            throw new Error("Submission not found");
+        }
+        const data = {
+            result: scan.result ? JSON.parse(scan.result) : null,
+        };
+        this.cache?.set(`submission:result:${id}`, JSON.stringify(data), 60 * 5).catch(() => { });
+        return data;
+    }
+    /**
      * Get unique emails with cursor-based pagination
      */
     async getUniqueEmails(limit, cursor) {
