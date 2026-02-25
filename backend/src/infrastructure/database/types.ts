@@ -22,6 +22,7 @@ export interface ScanResultsTable {
 }
 
 export type ScanResult = Selectable<ScanResultsTable>;
+export type ScanResultMeta = Omit<ScanResult, 'result'>;
 export type NewScanResult = Insertable<ScanResultsTable>;
 export type ScanResultUpdate = Updateable<ScanResultsTable>;
 

@@ -182,6 +182,7 @@ async function startApiServer() {
     await app.register(admin.handleRefresh.bind(admin));
     await app.register(admin.handleGetSubmissions.bind(admin));
     await app.register(admin.handleGetSubmissionById.bind(admin));
+    await app.register(admin.handleGetSubmissionResult.bind(admin));
     await app.register(admin.handleGetUniqueEmails.bind(admin));
     await app.register(admin.handleExportSubmissions.bind(admin));
     await app.register(admin.handleExportEmails.bind(admin));

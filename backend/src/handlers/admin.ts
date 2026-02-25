@@ -715,7 +715,7 @@ class AdminHandler {
 
   /**
    * GET /api/admin/submissions/:id
-   * Get single submission detail by ID
+   * Get submission metadata (no result) by ID
    */
   async handleGetSubmissionById() {
     const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
@@ -725,7 +725,7 @@ class AdminHandler {
       {
         schema: {
           tags: ["Admin"],
-          summary: "Get submission detail by ID (admin only)",
+          summary: "Get submission metadata by ID — no result payload (admin only)",
           params: z.object({
             id: z.string().uuid(),
           }),
@@ -737,6 +737,61 @@ class AdminHandler {
               status: z.string(),
               completedAt: z.string(),
               checks: z.array(z.string()),
+            }),
+            401: z.object({
+              message: z.string(),
+            }),
+            404: z.object({
+              message: z.string(),
+            }),
+            500: z.object({
+              message: z.string(),
+            }),
+          },
+        },
+        preHandler: this.verifyAdminAuth,
+      },
+      async (req, reply) => {
+        const { id } = req.params;
+
+        try {
+          const meta = await this.adminService.getSubmissionMeta(id);
+
+          return reply.status(200).type("application/json").send(meta);
+        } catch (err) {
+          if (err instanceof Error && err.message === "Submission not found") {
+            return reply.status(404).send({
+              message: "Submission not found",
+            });
+          }
+
+          logger.error("[AdminHandler] Error fetching submission meta", err as Error);
+          return reply.status(500).send({
+            message: "Error fetching submission",
+          });
+        }
+      },
+    );
+  }
+
+  /**
+   * GET /api/admin/submissions/:id/result
+   * Get submission result payload (heavy) by ID
+   */
+  async handleGetSubmissionResult() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.get(
+      "/api/admin/submissions/:id/result",
+      {
+        schema: {
+          tags: ["Admin"],
+          summary: "Get submission result payload by ID (admin only)",
+          params: z.object({
+            id: z.string().uuid(),
+          }),
+          response: {
+            200: z.object({
               result: z.any().nullable(),
             }),
             401: z.object({
@@ -756,9 +811,9 @@ class AdminHandler {
         const { id } = req.params;
 
         try {
-          const submission = await this.adminService.getSubmissionById(id);
+          const data = await this.adminService.getSubmissionResult(id);
 
-          return reply.status(200).type("application/json").send(submission);
+          return reply.status(200).type("application/json").send(data);
         } catch (err) {
           if (err instanceof Error && err.message === "Submission not found") {
             return reply.status(404).send({
@@ -766,9 +821,9 @@ class AdminHandler {
             });
           }
 
-          logger.error("[AdminHandler] Error fetching submission", err as Error);
+          logger.error("[AdminHandler] Error fetching submission result", err as Error);
           return reply.status(500).send({
-            message: "Error fetching submission",
+            message: "Error fetching submission result",
           });
         }
       },

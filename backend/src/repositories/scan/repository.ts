@@ -2,7 +2,7 @@ import { Kysely } from "kysely";
 
 import { CreateScanRequest } from "../../core/entities/scan.js";
 import { IScanRepository } from "../../core/repositories/scan.js";
-import { Database, ScanResult } from "../../infrastructure/database/types.js";
+import { Database, ScanResult, ScanResultMeta } from "../../infrastructure/database/types.js";
 
 export class ScanRepository implements IScanRepository {
   private db: Kysely<Database>;
@@ -49,6 +49,27 @@ export class ScanRepository implements IScanRepository {
       .executeTakeFirst();
 
     return result || null;
+  }
+
+  async findByIdMeta(id: string): Promise<ScanResultMeta | null> {
+    const row = await this.db
+      .selectFrom("scan_results")
+      .select([
+        "id",
+        "serial",
+        "url",
+        "email",
+        "status",
+        "checks",
+        "created_at",
+        "updated_at",
+        "completed_at",
+        "deleted_at",
+      ])
+      .where("serial", "=", id)
+      .executeTakeFirst();
+
+    return row ?? null;
   }
 
   async addEmail(scanId: string, email: string): Promise<void> {

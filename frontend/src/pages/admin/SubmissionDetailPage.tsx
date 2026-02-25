@@ -1,37 +1,36 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Breadcrumb } from '../../components/admin/Breadcrumb';
 import { PdfReportModal } from '../../components/results/PdfReportModal';
 import { ResultsView } from '../../components/results';
 import type { CrawlResult } from '../../lib/api';
 
-interface SubmissionDetail {
+interface SubmissionMeta {
   serial: string;
   url: string;
   email: string;
   status: 'pending' | 'running' | 'completed' | 'failed';
   completedAt: string;
   checks: string[];
-  result: CrawlResult | null;
 }
 
 export function SubmissionDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [submission, setSubmission] = useState<SubmissionDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+
+  const [meta, setMeta] = useState<SubmissionMeta | null>(null);
+  const [metaLoading, setMetaLoading] = useState(true);
+  const [metaError, setMetaError] = useState<string | null>(null);
+
+  const [result, setResult] = useState<CrawlResult | null>(null);
+  const [resultLoading, setResultLoading] = useState(true);
+
   const [showPdf, setShowPdf] = useState(false);
 
-  useEffect(() => {
-    fetchSubmissionDetail();
-  }, [id, navigate]);
-
-  const fetchSubmissionDetail = async () => {
+  const fetchMeta = useCallback(async () => {
     if (!id) return;
-
     try {
-      setLoading(true);
+      setMetaLoading(true);
       const response = await fetch(`/api/admin/submissions/${id}`, {
         credentials: 'include',
       });
@@ -45,17 +44,49 @@ export function SubmissionDetailPage() {
         throw new Error('Failed to fetch submission details');
       }
 
-      const data = await response.json();
-      setSubmission(data);
-      setError(null);
+      const data: SubmissionMeta = await response.json();
+      setMeta(data);
+      setMetaError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred');
+      setMetaError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
-      setLoading(false);
+      setMetaLoading(false);
     }
-  };
+  }, [id, navigate]);
 
-  const getStatusBadge = (status: SubmissionDetail['status']) => {
+  const fetchResult = useCallback(async () => {
+    if (!id) return;
+    try {
+      setResultLoading(true);
+      const response = await fetch(`/api/admin/submissions/${id}/result`, {
+        credentials: 'include',
+      });
+
+      if (response.status === 401) {
+        navigate('/admin/login');
+        return;
+      }
+
+      if (!response.ok) {
+        // Non-fatal — result section will show gracefully
+        return;
+      }
+
+      const data: { result: CrawlResult | null } = await response.json();
+      setResult(data.result);
+    } catch {
+      // Non-fatal — result section will show gracefully
+    } finally {
+      setResultLoading(false);
+    }
+  }, [id, navigate]);
+
+  useEffect(() => {
+    fetchMeta();
+    fetchResult();
+  }, [fetchMeta, fetchResult]);
+
+  const getStatusBadge = (status: SubmissionMeta['status']) => {
     const statusStyles = {
       pending:
         'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
@@ -74,7 +105,7 @@ export function SubmissionDetailPage() {
     );
   };
 
-  if (loading) {
+  if (metaLoading) {
     return (
       <div className='space-y-6'>
         <div className='animate-pulse bg-border rounded h-4 w-48' />
@@ -102,7 +133,7 @@ export function SubmissionDetailPage() {
     );
   }
 
-  if (error || !submission) {
+  if (metaError || !meta) {
     return (
       <div className='space-y-6'>
         <Breadcrumb crumbs={[
@@ -111,7 +142,7 @@ export function SubmissionDetailPage() {
         ]} />
         <div className='flex items-center justify-center h-64'>
           <div className='text-red-600 dark:text-red-400'>
-            Error: {error || 'Submission not found'}
+            Error: {metaError || 'Submission not found'}
           </div>
         </div>
       </div>
@@ -122,7 +153,7 @@ export function SubmissionDetailPage() {
     <div className='space-y-6'>
       <Breadcrumb crumbs={[
         { label: 'Submissions', href: '/admin' },
-        { label: submission.serial, mono: true, truncate: true },
+        { label: meta.serial, mono: true, truncate: true },
       ]} />
 
       {/* Header */}
@@ -133,26 +164,26 @@ export function SubmissionDetailPage() {
               Submission Details
             </h1>
             <a
-              href={submission.url}
+              href={meta.url}
               target='_blank'
               rel='noopener noreferrer'
               className='text-lg text-primary hover:underline'
             >
-              {submission.url}
+              {meta.url}
             </a>
           </div>
-          {getStatusBadge(submission.status)}
+          {getStatusBadge(meta.status)}
         </div>
 
         <div className='grid grid-cols-1 md:grid-cols-2 gap-4 mt-6'>
           <div>
             <p className='text-sm text-text-secondary mb-1'>Email</p>
-            <p className='text-text-primary font-medium'>{submission.email}</p>
+            <p className='text-text-primary font-medium'>{meta.email}</p>
           </div>
           <div>
             <p className='text-sm text-text-secondary mb-1'>Completed At</p>
             <p className='text-text-primary font-medium'>
-              {new Date(submission.completedAt).toLocaleString('en-US', {
+              {new Date(meta.completedAt).toLocaleString('en-US', {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric',
@@ -164,7 +195,7 @@ export function SubmissionDetailPage() {
           <div className='md:col-span-2'>
             <p className='text-sm text-text-secondary mb-2'>Checks Performed</p>
             <div className='flex flex-wrap gap-2'>
-              {submission.checks.map((check) => (
+              {meta.checks.map((check) => (
                 <span
                   key={check}
                   className='px-3 py-1 bg-primary-subtle text-primary rounded-lg text-sm font-medium'
@@ -178,66 +209,78 @@ export function SubmissionDetailPage() {
       </div>
 
       {/* Results */}
-      {submission.result && (
-        <>
-          <ResultsView
-            url={submission.url}
-            result={submission.result}
-            checks={submission.checks}
-            completedAt={submission.completedAt}
-            className='w-full space-y-6 md:space-y-8 animate-fade-in'
-            onPdf={() => setShowPdf(true)}
-            onQueue={() => navigate(`/admin/queues?queue=sitecheck-crawl&scanId=${id}`)}
-          />
-          {showPdf && (
-            <PdfReportModal
-              url={submission.url}
-              scanId={submission.serial}
-              result={submission.result}
-              checks={submission.checks}
-              completedAt={submission.completedAt}
-              email={submission.email}
-              onClose={() => setShowPdf(false)}
-            />
-          )}
-        </>
-      )}
-
-      {!submission.result && submission.status === 'completed' && (
-        <div className='bg-surface rounded-lg border border-border p-12 text-center'>
-          <p className='text-text-secondary'>
-            No results available for this submission
-          </p>
-        </div>
-      )}
-
-      {submission.status !== 'completed' && (
-        <div className='bg-surface rounded-lg border border-border p-12 text-center space-y-4'>
-          <p className='text-text-secondary'>
-            {submission.status === 'running'
-              ? 'Scan is still in progress...'
-              : submission.status === 'pending'
-                ? 'Scan is queued and will start shortly...'
-                : 'The scan ran into an issue — this can happen when the worker restarts. Refresh to check if it recovered, or ask the user to try again.'}
-          </p>
-          <div className='flex items-center justify-center gap-3'>
-            {submission.status === 'failed' && (
-              <button
-                onClick={fetchSubmissionDetail}
-                className='text-sm text-primary hover:underline'
-              >
-                Refresh
-              </button>
-            )}
-            <Link
-              to={`/admin/queues?queue=sitecheck-crawl&scanId=${id}`}
-              className='inline-flex items-center gap-1.5 px-4 py-2 text-sm bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors'
-            >
-              <span>⚙️</span>
-              View in Queue
-            </Link>
+      {resultLoading ? (
+        <div className='bg-surface rounded-lg border border-border p-12'>
+          <div className='space-y-3'>
+            {[1, 2, 3].map((i) => (
+              <div key={i} className='animate-pulse bg-border rounded h-4' />
+            ))}
           </div>
         </div>
+      ) : (
+        <>
+          {result && (
+            <>
+              <ResultsView
+                url={meta.url}
+                result={result}
+                checks={meta.checks}
+                completedAt={meta.completedAt}
+                className='w-full space-y-6 md:space-y-8 animate-fade-in'
+                onPdf={() => setShowPdf(true)}
+                onQueue={() => navigate(`/admin/queues?queue=sitecheck-crawl&scanId=${id}`)}
+              />
+              {showPdf && (
+                <PdfReportModal
+                  url={meta.url}
+                  scanId={meta.serial}
+                  result={result}
+                  checks={meta.checks}
+                  completedAt={meta.completedAt}
+                  email={meta.email}
+                  onClose={() => setShowPdf(false)}
+                />
+              )}
+            </>
+          )}
+
+          {!result && meta.status === 'completed' && (
+            <div className='bg-surface rounded-lg border border-border p-12 text-center'>
+              <p className='text-text-secondary'>
+                No results available for this submission
+              </p>
+            </div>
+          )}
+
+          {meta.status !== 'completed' && (
+            <div className='bg-surface rounded-lg border border-border p-12 text-center space-y-4'>
+              <p className='text-text-secondary'>
+                {meta.status === 'running'
+                  ? 'Scan is still in progress...'
+                  : meta.status === 'pending'
+                    ? 'Scan is queued and will start shortly...'
+                    : 'The scan ran into an issue — this can happen when the worker restarts. Refresh to check if it recovered, or ask the user to try again.'}
+              </p>
+              <div className='flex items-center justify-center gap-3'>
+                {meta.status === 'failed' && (
+                  <button
+                    onClick={() => { fetchMeta(); fetchResult(); }}
+                    className='text-sm text-primary hover:underline'
+                  >
+                    Refresh
+                  </button>
+                )}
+                <Link
+                  to={`/admin/queues?queue=sitecheck-crawl&scanId=${id}`}
+                  className='inline-flex items-center gap-1.5 px-4 py-2 text-sm bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors'
+                >
+                  <span>⚙️</span>
+                  View in Queue
+                </Link>
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

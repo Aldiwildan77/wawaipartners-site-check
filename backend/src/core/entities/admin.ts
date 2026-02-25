@@ -17,6 +17,19 @@ type SubmissionDetailResponse = {
   result: unknown;
 };
 
+type SubmissionMetaResponse = {
+  serial: string;
+  url: string;
+  email: string;
+  status: string;
+  completedAt: string;
+  checks: string[];
+};
+
+type SubmissionResultResponse = {
+  result: unknown;
+};
+
 type EmailResponse = {
   email: string;
   count: number;
@@ -47,6 +60,8 @@ export {
   PaginatedEmailsResponse,
   PaginatedSubmissionsResponse,
   SubmissionDetailResponse,
+  SubmissionMetaResponse,
+  SubmissionResultResponse,
   SubmissionResponse,
   SubmissionsExportResponse,
 };

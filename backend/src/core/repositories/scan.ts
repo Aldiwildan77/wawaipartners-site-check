@@ -1,10 +1,11 @@
-import { ScanResult } from "../../infrastructure/database/types.js";
+import { ScanResult, ScanResultMeta } from "../../infrastructure/database/types.js";
 import { CreateScanRequest, UpdateScanRequest } from "../entities/scan.js";
 
 export interface IScanRepository {
   create(scan: CreateScanRequest): Promise<void>;
   update(id: string, data: UpdateScanRequest): Promise<void>;
   findById(id: string): Promise<ScanResult | null>;
+  findByIdMeta(id: string): Promise<ScanResultMeta | null>;
   addEmail(scanId: string, email: string): Promise<void>;
   findAll(limit?: number, offset?: number): Promise<ScanResult[]>;
   findWithCursor(limit: number, cursor?: string): Promise<{ results: ScanResult[]; nextCursor: string | null }>;

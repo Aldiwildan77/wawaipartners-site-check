@@ -5,6 +5,8 @@ import {
   PaginatedEmailsResponse,
   PaginatedSubmissionsResponse,
   SubmissionDetailResponse,
+  SubmissionMetaResponse,
+  SubmissionResultResponse,
   SubmissionResponse,
   SubmissionsExportResponse,
 } from "../entities/admin.js";
@@ -80,6 +82,62 @@ export class AdminService {
     this.cache?.set(`submission:${id}`, JSON.stringify(result), 60 * 5).catch(() => {});
 
     return result;
+  }
+
+  /**
+   * Get submission metadata (no result field) by ID
+   */
+  async getSubmissionMeta(id: string): Promise<SubmissionMetaResponse> {
+    const cachedResult = await this.cache?.get(`submission:meta:${id}`);
+    if (cachedResult) {
+      logger.debug("[AdminService] Cache hit for submission meta", { id });
+      return JSON.parse(cachedResult) as SubmissionMetaResponse;
+    }
+
+    const scan = await this.repository.findByIdMeta(id);
+
+    if (!scan) {
+      throw new Error("Submission not found");
+    }
+
+    const meta: SubmissionMetaResponse = {
+      serial: scan.serial,
+      url: scan.url,
+      email: scan.email || "",
+      status: scan.status,
+      completedAt:
+        scan.created_at instanceof Date ? scan.created_at.toISOString() : String(scan.created_at),
+      checks: JSON.parse(scan.checks) as string[],
+    };
+
+    this.cache?.set(`submission:meta:${id}`, JSON.stringify(meta), 60 * 5).catch(() => {});
+
+    return meta;
+  }
+
+  /**
+   * Get submission result (heavy payload) by ID
+   */
+  async getSubmissionResult(id: string): Promise<SubmissionResultResponse> {
+    const cachedResult = await this.cache?.get(`submission:result:${id}`);
+    if (cachedResult) {
+      logger.debug("[AdminService] Cache hit for submission result", { id });
+      return JSON.parse(cachedResult) as SubmissionResultResponse;
+    }
+
+    const scan = await this.repository.findById(id);
+
+    if (!scan) {
+      throw new Error("Submission not found");
+    }
+
+    const data: SubmissionResultResponse = {
+      result: scan.result ? JSON.parse(scan.result as string) : null,
+    };
+
+    this.cache?.set(`submission:result:${id}`, JSON.stringify(data), 60 * 5).catch(() => {});
+
+    return data;
   }
 
   /**
