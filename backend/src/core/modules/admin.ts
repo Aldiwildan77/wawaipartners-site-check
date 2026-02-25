@@ -13,6 +13,10 @@ import {
 import { logger } from "../../infrastructure/logger/index.js";
 import { IScanRepository } from "../repositories/scan.js";
 import { queueManager } from "../../infrastructure/bullmq/queue-manager.js";
+import { env } from "../../config/index.js";
+import { pdfGenerator } from "../../infrastructure/pdf/index.js";
+import { generateScanReportPdf } from "./pdf-report.js";
+import { CrawlResult } from "./crawler/types.js";
 
 type AdminServiceConfig = {
   repository: IScanRepository;
@@ -196,13 +200,27 @@ export class AdminService {
     if (scan.status !== 'completed') throw new Error('Scan is not completed');
     const email = emailOverride?.trim() || scan.email;
     if (!email) throw new Error('No email address available');
-    const result = scan.result ? JSON.parse(scan.result as string) : null;
+    const result = scan.result ? JSON.parse(scan.result as string) as CrawlResult : null;
     if (!result) throw new Error('No results available to send');
     if (!this.emailQueueName) throw new Error('Email queue not configured');
     const checks = JSON.parse(scan.checks) as string[];
     const completedAt = scan.completed_at instanceof Date
       ? scan.completed_at.toISOString()
       : String(scan.completed_at || scan.created_at);
+
+    let pdfBuffer: Buffer | undefined;
+    if (env.ENABLE_PDF_GENERATION) {
+      logger.info("[AdminService] Generating PDF report for resend", { scanId: scan.serial });
+      pdfBuffer = await generateScanReportPdf(pdfGenerator, {
+        url: scan.url,
+        scanId: scan.serial,
+        completedAt,
+        checks,
+        result,
+      });
+      logger.info("[AdminService] PDF generated for resend", { scanId: scan.serial, bytes: pdfBuffer.length });
+    }
+
     await queueManager.addJob(this.emailQueueName, 'send-email', {
       scanId: scan.serial,
       to: email,
@@ -210,6 +228,7 @@ export class AdminService {
       checks,
       result,
       completedAt,
+      pdfBuffer,
     }, { attempts: 3, backoff: { type: 'exponential', delay: 1000 } });
   }
 
