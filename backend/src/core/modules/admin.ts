@@ -12,19 +12,23 @@ import {
 } from "../entities/admin.js";
 import { logger } from "../../infrastructure/logger/index.js";
 import { IScanRepository } from "../repositories/scan.js";
+import { queueManager } from "../../infrastructure/bullmq/queue-manager.js";
 
 type AdminServiceConfig = {
   repository: IScanRepository;
   cache?: RedisClient;
+  emailQueueName?: string;
 };
 
 export class AdminService {
   private cache?: RedisClient;
   private repository: IScanRepository;
+  private emailQueueName?: string;
 
   constructor(config: AdminServiceConfig) {
     this.cache = config.cache;
     this.repository = config.repository;
+    this.emailQueueName = config.emailQueueName;
   }
 
   /**
@@ -108,6 +112,7 @@ export class AdminService {
       completedAt:
         scan.created_at instanceof Date ? scan.created_at.toISOString() : String(scan.created_at),
       checks: JSON.parse(scan.checks) as string[],
+      shareVisibility: (scan.share_visibility ?? 'private') as 'private' | 'unlisted' | 'public',
     };
 
     this.cache?.set(`submission:meta:${id}`, JSON.stringify(meta), 60 * 5).catch(() => {});
@@ -170,6 +175,42 @@ export class AdminService {
       emails,
       nextCursor,
     };
+  }
+
+  /**
+   * Update share visibility for a submission
+   */
+  async updateSubmissionVisibility(id: string, visibility: 'private' | 'unlisted' | 'public'): Promise<void> {
+    const scan = await this.repository.findByIdMeta(id);
+    if (!scan) throw new Error('Submission not found');
+    await this.repository.updateVisibility(id, visibility);
+    this.cache?.del(`submission:meta:${id}`).catch(() => {});
+  }
+
+  /**
+   * Resend results email for a completed submission
+   */
+  async resendResultsEmail(id: string, emailOverride?: string): Promise<void> {
+    const scan = await this.repository.findById(id);
+    if (!scan) throw new Error('Submission not found');
+    if (scan.status !== 'completed') throw new Error('Scan is not completed');
+    const email = emailOverride?.trim() || scan.email;
+    if (!email) throw new Error('No email address available');
+    const result = scan.result ? JSON.parse(scan.result as string) : null;
+    if (!result) throw new Error('No results available to send');
+    if (!this.emailQueueName) throw new Error('Email queue not configured');
+    const checks = JSON.parse(scan.checks) as string[];
+    const completedAt = scan.completed_at instanceof Date
+      ? scan.completed_at.toISOString()
+      : String(scan.completed_at || scan.created_at);
+    await queueManager.addJob(this.emailQueueName, 'send-email', {
+      scanId: scan.serial,
+      to: email,
+      url: scan.url,
+      checks,
+      result,
+      completedAt,
+    }, { attempts: 3, backoff: { type: 'exponential', delay: 1000 } });
   }
 
   /**

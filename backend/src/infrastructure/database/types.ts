@@ -15,6 +15,11 @@ export interface ScanResultsTable {
   status: "pending" | "running" | "completed" | "failed";
   checks: string; // JSON string
   result: string | null; // JSON string
+  share_visibility: ColumnType<
+    'private' | 'unlisted' | 'public',
+    'private' | 'unlisted' | 'public' | undefined,
+    'private' | 'unlisted' | 'public'
+  >;
   completed_at: ColumnType<Date, Date | undefined, never>;
   created_at: ColumnType<Date, Date | undefined, never>;
   updated_at: ColumnType<Date, Date | undefined, never>;

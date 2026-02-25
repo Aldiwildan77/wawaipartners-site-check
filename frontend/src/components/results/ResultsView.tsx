@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import type { CrawlResult } from '../../lib/api';
 import { ContentChecker } from './ContentChecker';
 import { EmailsFound } from './EmailsFound';
@@ -17,6 +17,7 @@ interface ResultsViewProps {
   className?: string;
   onPdf?: () => void;
   onQueue?: () => void;
+  toolbarSlot?: ReactNode;
 }
 
 export function ResultsView({
@@ -28,6 +29,7 @@ export function ResultsView({
   className,
   onPdf,
   onQueue,
+  toolbarSlot,
 }: ResultsViewProps) {
   const [expandedSections, setExpandedSections] = useState<
     Record<string, boolean>
@@ -78,8 +80,8 @@ export function ResultsView({
   return (
     <div className={className ?? 'w-full max-w-full md:max-w-6xl py-8 md:py-12 space-y-6 md:space-y-8 animate-fade-in px-4'}>
       {/* Header */}
-      <div className='relative mb-6 md:mb-8 animate-slide-down flex items-start'>
-        <div className=''>
+      <div className='mb-6 md:mb-8 animate-slide-down flex flex-col md:flex-row md:items-start md:justify-between gap-3 md:gap-x-4'>
+        <div className='min-w-0 flex-1'>
           <h2 className='text-lg md:text-2xl font-semibold text-text-primary mb-2'>
             Quality Check Results
           </h2>
@@ -98,11 +100,13 @@ export function ResultsView({
             </p>
           )}
         </div>
-        <div className='absolute right-0 top-0 flex items-center gap-1.5'>
+        <div className='flex flex-col items-start md:items-end gap-1.5 w-full md:w-auto shrink-0'>
+          {/* Row 1: Queue, PDF, Raw */}
+          <div className='flex items-center gap-1.5 w-full md:w-auto'>
           {onQueue && (
             <button
               onClick={onQueue}
-              className='flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
+              className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
               title='View in Queue'
             >
               <svg
@@ -119,13 +123,13 @@ export function ResultsView({
                 <path d='M19.07 4.93a10 10 0 0 1 0 14.14' />
                 <path d='M4.93 4.93a10 10 0 0 0 0 14.14' />
               </svg>
-              <span className='hidden sm:inline'>Queue</span>
+              Queue
             </button>
           )}
           {onPdf && (
             <button
               onClick={onPdf}
-              className='flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
+              className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
               title='Export as PDF'
             >
               <svg
@@ -142,12 +146,12 @@ export function ResultsView({
                 <path d='M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2' />
                 <rect x='6' y='14' width='12' height='8' />
               </svg>
-              <span className='hidden sm:inline'>PDF</span>
+              PDF
             </button>
           )}
           <button
             onClick={() => setShowRawJson((v) => !v)}
-            className='flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
+            className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
             title='Toggle raw JSON'
           >
             <svg
@@ -165,6 +169,13 @@ export function ResultsView({
             </svg>
             {showRawJson ? 'Hide' : 'Raw'}
           </button>
+          </div>
+          {/* Row 2: admin toolbar slot */}
+          {toolbarSlot && (
+            <div className='flex items-center gap-1.5 w-full md:w-auto'>
+              {toolbarSlot}
+            </div>
+          )}
         </div>
       </div>
 

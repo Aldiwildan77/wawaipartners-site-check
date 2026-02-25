@@ -293,6 +293,25 @@ export class ScanService {
     return { scanId, status };
   }
 
+  async getShareResult(id: string): Promise<
+    { forbidden: true } |
+    { forbidden: false; url: string; checks: string[]; completedAt: string; shareVisibility: 'unlisted' | 'public'; result: unknown }
+  > {
+    const scan = await this.repository.findById(id);
+    if (!scan) throw new Error('Scan not found');
+    if (scan.share_visibility === 'private') return { forbidden: true };
+    return {
+      forbidden: false,
+      url: scan.url,
+      checks: JSON.parse(scan.checks) as string[],
+      completedAt: scan.completed_at instanceof Date
+        ? scan.completed_at.toISOString()
+        : String(scan.completed_at || scan.created_at),
+      shareVisibility: scan.share_visibility as 'unlisted' | 'public',
+      result: scan.result ? JSON.parse(scan.result as string) : null,
+    };
+  }
+
   async cancelScan(scanId: string): Promise<void> {
     const scan = await this.repository.findById(scanId);
 

@@ -1,3 +1,5 @@
+type ShareVisibility = 'private' | 'unlisted' | 'public';
+
 type SubmissionResponse = {
   id: string;
   url: string;
@@ -24,6 +26,7 @@ type SubmissionMetaResponse = {
   status: string;
   completedAt: string;
   checks: string[];
+  shareVisibility: ShareVisibility;
 };
 
 type SubmissionResultResponse = {
@@ -59,6 +62,7 @@ export {
   EmailsExportResponse,
   PaginatedEmailsResponse,
   PaginatedSubmissionsResponse,
+  ShareVisibility,
   SubmissionDetailResponse,
   SubmissionMetaResponse,
   SubmissionResultResponse,

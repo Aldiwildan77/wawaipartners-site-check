@@ -299,6 +299,68 @@ class ScanHandler {
       },
     );
   }
+  async handleGetShareResult() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.get(
+      "/api/scan/:id/share",
+      {
+        schema: {
+          tags: ["Scan"],
+          summary: "Get publicly shared scan result",
+          params: z.object({
+            id: z.string().uuid(),
+          }),
+          response: {
+            200: z.object({
+              url: z.string(),
+              checks: z.array(z.string()),
+              completedAt: z.string(),
+              shareVisibility: z.enum(["unlisted", "public"]),
+              result: z.any().nullable(),
+            }),
+            403: z.object({
+              message: z.string(),
+            }),
+            404: z.object({
+              message: z.string(),
+            }),
+            500: z.object({
+              message: z.string(),
+            }),
+          },
+        },
+      },
+      async (req, reply) => {
+        const { id } = req.params;
+
+        try {
+          const shareResult = await this.scanService.getShareResult(id);
+
+          if (shareResult.forbidden) {
+            return reply.status(403).send({
+              message: "This report is private",
+            });
+          }
+
+          return reply.status(200).send(shareResult);
+        } catch (err) {
+          if (err instanceof Error && err.message === "Scan not found") {
+            return reply.status(404).send({
+              message: "Scan not found",
+            });
+          }
+
+          logger.error("[ScanHandler] Request error", err as Error);
+
+          return reply.status(500).send({
+            message: "Error retrieving shared result",
+          });
+        }
+      },
+    );
+  }
+
   async handleCancelScan() {
     const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
 

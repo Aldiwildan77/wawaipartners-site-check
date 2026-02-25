@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
 import { HomePage } from './pages/HomePage';
 import { ResultPage } from './pages/ResultPage';
+import { ShareResultPage } from './pages/ShareResultPage';
 import { AdminLayout } from './pages/admin/AdminLayout';
 import { SubmissionsPage } from './pages/admin/SubmissionsPage';
 import { SubmissionDetailPage } from './pages/admin/SubmissionDetailPage';
@@ -18,6 +19,7 @@ function App() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/result/:id" element={<ResultPage />} />
+      <Route path="/share/:id" element={<ShareResultPage />} />
       <Route path="/admin/login" element={<LoginPage />} />
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<SubmissionsPage />} />
