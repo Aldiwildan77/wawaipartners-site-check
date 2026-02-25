@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Breadcrumb } from '../../components/admin/Breadcrumb';
 import { PdfReportModal } from '../../components/results/PdfReportModal';
 import { ResultsView } from '../../components/results';
 import type { CrawlResult } from '../../lib/api';
@@ -104,11 +105,10 @@ export function SubmissionDetailPage() {
   if (error || !submission) {
     return (
       <div className='space-y-6'>
-        <div className='flex items-center gap-2 text-sm text-text-secondary flex-wrap'>
-          <Link to='/admin' className='hover:text-text-primary transition-colors'>Submissions</Link>
-          <span>/</span>
-          <span className='text-text-primary'>Submission Details</span>
-        </div>
+        <Breadcrumb crumbs={[
+          { label: 'Submissions', href: '/admin' },
+          { label: 'Submission Details' },
+        ]} />
         <div className='flex items-center justify-center h-64'>
           <div className='text-red-600 dark:text-red-400'>
             Error: {error || 'Submission not found'}
@@ -120,13 +120,10 @@ export function SubmissionDetailPage() {
 
   return (
     <div className='space-y-6'>
-      <div className='flex items-center gap-2 text-sm text-text-secondary flex-wrap'>
-        <Link to='/admin' className='hover:text-text-primary transition-colors'>
-          Submissions
-        </Link>
-        <span>/</span>
-        <span className='font-mono text-text-primary'>{submission.serial}</span>
-      </div>
+      <Breadcrumb crumbs={[
+        { label: 'Submissions', href: '/admin' },
+        { label: submission.serial, mono: true },
+      ]} />
 
       {/* Header */}
       <div className='bg-surface rounded-lg border border-border p-6'>

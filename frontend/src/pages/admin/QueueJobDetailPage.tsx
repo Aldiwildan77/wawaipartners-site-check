@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { IoRefreshCircleOutline } from 'react-icons/io5';
+import { Breadcrumb } from '../../components/admin/Breadcrumb';
 
 interface JobDetail {
   id: string | null;
@@ -136,13 +137,11 @@ export function QueueJobDetailPage() {
   if (error || !job) {
     return (
       <div className='space-y-6'>
-        <div className='flex items-center gap-2 text-sm text-text-secondary flex-wrap'>
-          <Link to='/admin/queues' className='hover:text-text-primary transition-colors'>Queues</Link>
-          <span>/</span>
-          <Link to={`/admin/queues?queue=${queueName}`} className='hover:text-text-primary transition-colors'>{queueName}</Link>
-          <span>/</span>
-          <span className='text-text-primary'>Job Detail</span>
-        </div>
+        <Breadcrumb crumbs={[
+          { label: 'Queues', href: '/admin/queues' },
+          { label: queueName ?? '', href: `/admin/queues?queue=${queueName}` },
+          { label: 'Job Detail' },
+        ]} />
         <div className='flex items-center justify-center h-64 text-red-600 dark:text-red-400'>
           {error ?? 'Job not found'}
         </div>
@@ -156,13 +155,11 @@ export function QueueJobDetailPage() {
     <div className='space-y-6'>
       {/* Breadcrumb */}
       <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3'>
-        <div className='flex items-center gap-2 text-sm text-text-secondary flex-wrap'>
-          <Link to='/admin/queues' className='hover:text-text-primary transition-colors'>Queues</Link>
-          <span>/</span>
-          <Link to={`/admin/queues?queue=${queueName}`} className='hover:text-text-primary transition-colors'>{queueName}</Link>
-          <span>/</span>
-          <span className='font-mono text-text-primary'>{jobId}</span>
-        </div>
+        <Breadcrumb crumbs={[
+          { label: 'Queues', href: '/admin/queues' },
+          { label: queueName ?? '', href: `/admin/queues?queue=${queueName}` },
+          { label: jobId ?? '', mono: true },
+        ]} />
         <div className='flex items-center gap-2 self-start sm:self-auto'>
           {job?.failedReason && (
             <button
