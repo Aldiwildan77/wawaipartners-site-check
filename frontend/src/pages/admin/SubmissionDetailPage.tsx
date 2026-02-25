@@ -122,7 +122,7 @@ export function SubmissionDetailPage() {
     <div className='space-y-6'>
       <Breadcrumb crumbs={[
         { label: 'Submissions', href: '/admin' },
-        { label: submission.serial, mono: true },
+        { label: submission.serial, mono: true, truncate: true },
       ]} />
 
       {/* Header */}

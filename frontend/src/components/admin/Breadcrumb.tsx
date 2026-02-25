@@ -4,6 +4,8 @@ export interface BreadcrumbCrumb {
   label: string;
   href?: string;
   mono?: boolean;
+  /** Truncate to first 8 chars with ellipsis; full value shown on hover */
+  truncate?: boolean;
 }
 
 interface BreadcrumbProps {
@@ -27,6 +29,12 @@ function HomeIcon() {
   );
 }
 
+function display(crumb: BreadcrumbCrumb) {
+  return crumb.truncate && crumb.label.length > 8
+    ? crumb.label.slice(0, 8) + '…'
+    : crumb.label;
+}
+
 export function Breadcrumb({ crumbs }: BreadcrumbProps) {
   return (
     <div className='flex items-center gap-2 text-sm text-text-secondary flex-wrap'>
@@ -37,12 +45,12 @@ export function Breadcrumb({ crumbs }: BreadcrumbProps) {
         <span key={i} className='contents'>
           <span>/</span>
           {crumb.href ? (
-            <Link to={crumb.href} className='hover:text-text-primary transition-colors'>
-              {crumb.label}
+            <Link to={crumb.href} className='hover:text-text-primary transition-colors' title={crumb.truncate ? crumb.label : undefined}>
+              <span className={crumb.mono ? 'font-mono' : ''}>{display(crumb)}</span>
             </Link>
           ) : (
-            <span className={`text-text-primary${crumb.mono ? ' font-mono' : ''}`}>
-              {crumb.label}
+            <span className={`text-text-primary${crumb.mono ? ' font-mono' : ''}`} title={crumb.truncate ? crumb.label : undefined}>
+              {display(crumb)}
             </span>
           )}
         </span>
