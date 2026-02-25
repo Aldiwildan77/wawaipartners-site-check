@@ -44,6 +44,7 @@ export class ScanRepository {
             "email",
             "status",
             "checks",
+            "share_visibility",
             "created_at",
             "updated_at",
             "completed_at",
@@ -163,6 +164,13 @@ export class ScanRepository {
             .orderBy("created_at", "desc")
             .execute();
         return results;
+    }
+    async updateVisibility(id, visibility) {
+        await this.db
+            .updateTable('scan_results')
+            .set({ share_visibility: visibility })
+            .where('serial', '=', id)
+            .execute();
     }
     async findUniqueEmailsByDateRange(startDate, endDate) {
         // Parse dates and set time boundaries

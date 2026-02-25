@@ -225,6 +225,23 @@ export class ScanService {
         logger.info("[ScanService] Auto result created", { scanId, type: match.type });
         return { scanId, status };
     }
+    async getShareResult(id) {
+        const scan = await this.repository.findById(id);
+        if (!scan)
+            throw new Error('Scan not found');
+        if (scan.share_visibility === 'private')
+            return { forbidden: true };
+        return {
+            forbidden: false,
+            url: scan.url,
+            checks: JSON.parse(scan.checks),
+            completedAt: scan.completed_at instanceof Date
+                ? scan.completed_at.toISOString()
+                : String(scan.completed_at || scan.created_at),
+            shareVisibility: scan.share_visibility,
+            result: scan.result ? JSON.parse(scan.result) : null,
+        };
+    }
     async cancelScan(scanId) {
         const scan = await this.repository.findById(scanId);
         if (!scan) {

@@ -118,6 +118,7 @@ async function startApiServer() {
     const adminService = new AdminService({
         repository: scanRepository,
         cache: redis,
+        emailQueueName: QUEUE_NAMES.EMAIL,
     });
     const urlListService = new URLListService({ repository: urlListRepository, cache: redis });
     // Decorate app with services
@@ -144,6 +145,7 @@ async function startApiServer() {
     await app.register(scan.handleGetScanResult.bind(scan));
     await app.register(scan.handleSubmitEmailScan.bind(scan));
     await app.register(scan.handleCancelScan.bind(scan));
+    await app.register(scan.handleGetShareResult.bind(scan));
     if (env.ADMIN_EMAILS.length > 0) {
         logger.info(`[API] Registering admin routes`, { adminCount: env.ADMIN_EMAILS.length });
         await app.register(admin.handleLogin.bind(admin));
@@ -170,6 +172,8 @@ async function startApiServer() {
         await app.register(admin.handleGetURLLists.bind(admin));
         await app.register(admin.handleCreateURLList.bind(admin));
         await app.register(admin.handleDeleteURLList.bind(admin));
+        await app.register(admin.handleUpdateVisibility.bind(admin));
+        await app.register(admin.handleResendResultsEmail.bind(admin));
     }
     // Graceful shutdown
     const gracefulShutdown = async (signal) => {

@@ -619,6 +619,7 @@ class AdminHandler {
                         status: z.string(),
                         completedAt: z.string(),
                         checks: z.array(z.string()),
+                        shareVisibility: z.enum(["private", "unlisted", "public"]),
                     }),
                     401: z.object({
                         message: z.string(),
@@ -1267,6 +1268,94 @@ class AdminHandler {
                 const message = err instanceof Error ? err.message : "Error fetching AI usage data";
                 logger.error("[AdminHandler] Error fetching AI usage", err);
                 return reply.status(500).send({ message });
+            }
+        });
+    }
+    /**
+     * PUT /api/admin/submissions/:id/visibility
+     * Update share visibility for a submission
+     */
+    async handleUpdateVisibility() {
+        const appRouter = this.app.withTypeProvider();
+        appRouter.put("/api/admin/submissions/:id/visibility", {
+            schema: {
+                tags: ["Admin"],
+                summary: "Update share visibility of a submission (admin only)",
+                params: z.object({
+                    id: z.string().uuid(),
+                }),
+                body: z.object({
+                    visibility: z.enum(["private", "unlisted", "public"]),
+                }),
+                response: {
+                    200: z.object({ message: z.string() }),
+                    401: z.object({ message: z.string() }),
+                    404: z.object({ message: z.string() }),
+                    500: z.object({ message: z.string() }),
+                },
+            },
+            preHandler: this.verifyAdminAuth,
+        }, async (req, reply) => {
+            const { id } = req.params;
+            const { visibility } = req.body;
+            try {
+                await this.adminService.updateSubmissionVisibility(id, visibility);
+                return reply.status(200).send({ message: "Visibility updated" });
+            }
+            catch (err) {
+                if (err instanceof Error && err.message === "Submission not found") {
+                    return reply.status(404).send({ message: "Submission not found" });
+                }
+                logger.error("[AdminHandler] Error updating visibility", err);
+                return reply.status(500).send({ message: "Error updating visibility" });
+            }
+        });
+    }
+    /**
+     * POST /api/admin/submissions/:id/resend-email
+     * Re-queue results email for a completed submission
+     */
+    async handleResendResultsEmail() {
+        const appRouter = this.app.withTypeProvider();
+        appRouter.post("/api/admin/submissions/:id/resend-email", {
+            schema: {
+                tags: ["Admin"],
+                summary: "Resend results email for a completed submission (admin only)",
+                params: z.object({
+                    id: z.string().uuid(),
+                }),
+                body: z.object({
+                    email: z.string().email().optional(),
+                }),
+                response: {
+                    200: z.object({ message: z.string() }),
+                    400: z.object({ message: z.string() }),
+                    401: z.object({ message: z.string() }),
+                    404: z.object({ message: z.string() }),
+                    500: z.object({ message: z.string() }),
+                },
+            },
+            preHandler: this.verifyAdminAuth,
+        }, async (req, reply) => {
+            const { id } = req.params;
+            const { email } = req.body;
+            try {
+                await this.adminService.resendResultsEmail(id, email);
+                return reply.status(200).send({ message: "Email queued for delivery" });
+            }
+            catch (err) {
+                if (err instanceof Error && err.message === "Submission not found") {
+                    return reply.status(404).send({ message: "Submission not found" });
+                }
+                if (err instanceof Error &&
+                    (err.message === "Scan is not completed" ||
+                        err.message === "No email address available" ||
+                        err.message === "No results available to send" ||
+                        err.message === "Email queue not configured")) {
+                    return reply.status(400).send({ message: err.message });
+                }
+                logger.error("[AdminHandler] Error resending results email", err);
+                return reply.status(500).send({ message: "Error queuing email" });
             }
         });
     }
