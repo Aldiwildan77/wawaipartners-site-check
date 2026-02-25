@@ -108,6 +108,40 @@ cd backend && go test ./...         # Tests
 cd backend && go build ./cmd/server # Build binary
 ```
 
+## Backend Architecture — Hexagonal (Ports & Adapters)
+
+The backend follows strict hexagonal architecture. Every layer has exactly one responsibility.
+
+### Layer rules
+
+| Layer                             | Path                                | Rule                                                                                                                                                                               |
+| --------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Entities**                      | `core/entities/`                    | Plain TypeScript types/interfaces. No imports from any other layer.                                                                                                                |
+| **Repository interfaces (ports)** | `core/repositories/`                | Interfaces only. Defines _what_ is needed, not _how_. No third-party imports.                                                                                                      |
+| **Core modules (domain)**         | `core/modules/`                     | Business logic. May import entities and repository interfaces. May use Node.js built-ins (`crypto`, etc.). **Must not** import infrastructure, third-party libraries, or handlers. |
+| **Repository adapters**           | `repositories/<name>/repository.ts` | Implements a `core/repositories/` interface. Owns all DB/ORM calls (Kysely). May import third-party libraries (e.g. `otplib`).                                                     |
+| **Infrastructure adapters**       | `infrastructure/<name>/`            | Implements a `core/repositories/` interface using external services (e.g. `jose`, Redis, mailer).                                                                                  |
+| **Handlers**                      | `handlers/`                         | HTTP layer only — receive request, call a core module method, send response. No business logic, no direct DB calls, no third-party library calls.                                  |
+| **Composition root**              | `cmd/api.ts` / `cmd/worker.ts`      | Only place where adapters are instantiated and wired together.                                                                                                                     |
+
+### Dependency direction
+
+```
+handlers → core/modules → core/repositories ← repositories/adapters
+                                            ← infrastructure/adapters
+```
+
+Arrows point **inward**. The core never depends on the outer layers.
+
+### Checklist for new features
+
+1. Define entity type in `core/entities/`
+2. Define repository interface (port) in `core/repositories/`
+3. Write business logic in `core/modules/` using the interface
+4. Implement the interface in `repositories/` (DB) or `infrastructure/` (external APIs)
+5. Wire everything in `cmd/api.ts`
+6. Handler calls core module — nothing else
+
 ## Key Constraints
 
 - Single-page experience — no multi-page routing on frontend
