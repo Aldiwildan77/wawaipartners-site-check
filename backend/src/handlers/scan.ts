@@ -3,7 +3,6 @@ import { z } from "zod";
 
 import { randomUUID } from "crypto";
 import { ZodTypeProvider } from "fastify-type-provider-zod";
-import { crawlResultSchema } from "../core/modules/crawler/schema.js";
 import { ScanService } from "../core/modules/scan.js";
 import { URLListService } from "../core/modules/url-list.js";
 import { createRateLimitHook } from "../infrastructure/rate-limiter/fastify-hook.js";
@@ -44,9 +43,8 @@ class ScanHandler {
             url: z.url(),
             checks: z
               .array(z.enum(["page_counter", "link_checker", "content_checker", "ui_advice"]))
-              .optional()
               .default(["page_counter", "link_checker", "content_checker", "ui_advice"]),
-            email: z.string().email().optional(),
+            email: z.string().email(),
           }),
           response: {
             201: z.object({
@@ -174,7 +172,7 @@ class ScanHandler {
               status: z.string(),
               completedAt: z.string(),
               checks: z.array(z.string()),
-              result: crawlResultSchema.nullable(),
+              result: z.any().nullable(),
             }),
             400: z.object({
               message: z.string(),
