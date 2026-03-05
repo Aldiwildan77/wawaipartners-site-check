@@ -258,6 +258,7 @@ export class ScanService {
     url: string,
     checks: string[],
     match: { type: 'whitelist' | 'blacklist'; note: string | null },
+    email: string,
   ): Promise<{ scanId: string; status: string }> {
     const isWhitelist = match.type === 'whitelist';
     const status = isWhitelist ? 'completed' as const : 'failed' as const;
@@ -278,7 +279,7 @@ export class ScanService {
     await this.repository.create({
       id: scanId,
       url,
-      email: '',
+      email,
       status,
       checks,
     });
