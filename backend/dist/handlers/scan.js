@@ -60,7 +60,7 @@ class ScanHandler {
                         type: listMatch.type,
                         matchType: listMatch.matchType,
                     });
-                    const result = await this.scanService.createAutoResult(scanId, url, checks, listMatch);
+                    const result = await this.scanService.createAutoResult(scanId, url, checks, listMatch, email);
                     return reply.status(201).send(result);
                 }
                 const result = await this.scanService.executeScan({

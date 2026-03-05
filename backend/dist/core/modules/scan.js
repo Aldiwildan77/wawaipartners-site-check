@@ -196,7 +196,7 @@ export class ScanService {
             progress: scan.status === "completed" ? 100 : undefined,
         };
     }
-    async createAutoResult(scanId, url, checks, match) {
+    async createAutoResult(scanId, url, checks, match, email) {
         const isWhitelist = match.type === 'whitelist';
         const status = isWhitelist ? 'completed' : 'failed';
         const stubResult = {
@@ -214,7 +214,7 @@ export class ScanService {
         await this.repository.create({
             id: scanId,
             url,
-            email: '',
+            email,
             status,
             checks,
         });
