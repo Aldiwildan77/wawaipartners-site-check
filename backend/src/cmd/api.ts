@@ -193,6 +193,7 @@ async function startApiServer() {
     await app.register(admin.handleGetQueueJobs.bind(admin));
     await app.register(admin.handleGetQueueJob.bind(admin));
     await app.register(admin.handleRetryQueueJob.bind(admin));
+    await app.register(admin.handleCancelQueueJob.bind(admin));
     await app.register(admin.handleGetURLLists.bind(admin));
     await app.register(admin.handleCreateURLList.bind(admin));
     await app.register(admin.handleDeleteURLList.bind(admin));

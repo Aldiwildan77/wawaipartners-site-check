@@ -96,6 +96,18 @@ function extractUrl(data: Record<string, unknown>): string {
   return '—';
 }
 
+// ─── Download helper ──────────────────────────────────────────────────────────
+
+function downloadJson(data: unknown, filename: string) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 // ─── Retry button (inline) ────────────────────────────────────────────────────
 
 function RetryButton({ queueName, jobId, onRetried }: { queueName: string; jobId: string; onRetried: () => void }) {
@@ -147,30 +159,94 @@ function RetryButton({ queueName, jobId, onRetried }: { queueName: string; jobId
   );
 }
 
+// ─── Stop button (inline) ─────────────────────────────────────────────────────
+
+function StopButton({ queueName, jobId, onStopped }: { queueName: string; jobId: string; onStopped: () => void }) {
+  const navigate = useNavigate();
+  const [stopping, setStopping] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const stop = async () => {
+    setStopping(true);
+    setMsg(null);
+    try {
+      const res = await fetch(`/api/admin/queues/${queueName}/jobs/${jobId}/cancel`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (res.status === 401) { navigate('/admin/login'); return; }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message ?? 'Stop failed');
+      setMsg({ ok: true, text: data.message });
+      setTimeout(onStopped, 1200);
+    } catch (err) {
+      setMsg({ ok: false, text: err instanceof Error ? err.message : 'Stop failed' });
+    } finally {
+      setStopping(false);
+    }
+  };
+
+  return (
+    <div className='flex items-center gap-3 flex-wrap'>
+      <button
+        onClick={stop}
+        disabled={stopping}
+        className='flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
+      >
+        <svg className={`w-3 h-3 ${stopping ? 'animate-spin' : ''}`} fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' viewBox='0 0 24 24'>
+          {stopping
+            ? <><circle className='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' strokeWidth='4' /><path className='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z' /></>
+            : <rect x='3' y='3' width='18' height='18' rx='2' ry='2' />
+          }
+        </svg>
+        {stopping ? 'Stopping…' : 'Stop Job'}
+      </button>
+      {msg && (
+        <span className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+          {msg.text}
+        </span>
+      )}
+    </div>
+  );
+}
+
 // ─── Expanded job details (shared by card and table row) ──────────────────────
 
 function JobDetails({ job, queueName, onRetried }: { job: JobItem; queueName: string; onRetried: () => void }) {
   return (
     <div className='space-y-4'>
+      {!job.finishedOn && !job.failedReason && job.id && (
+        <StopButton queueName={queueName} jobId={job.id} onStopped={onRetried} />
+      )}
       {job.failedReason && job.id && (
         <RetryButton queueName={queueName} jobId={job.id} onRetried={onRetried} />
       )}
       <div>
-        <p className='text-xs font-medium text-text-secondary uppercase tracking-wider mb-2'>
-          Job Data
-        </p>
-        <pre className='text-xs text-text-primary bg-background border border-border rounded-lg p-4 overflow-x-auto'>
-          {JSON.stringify(job.data, null, 2)}
-        </pre>
+        <div className='flex items-center justify-between mb-2'>
+          <p className='text-xs font-medium text-text-secondary uppercase tracking-wider'>
+            Job Data
+          </p>
+          <button
+            onClick={() => downloadJson(job.data, `job-${job.id ?? 'data'}.json`)}
+            className='text-xs px-2 py-1 rounded border border-border text-text-secondary hover:bg-background transition-colors cursor-pointer'
+          >
+            Download JSON
+          </button>
+        </div>
       </div>
       {job.returnvalue != null && (
         <div>
-          <p className='text-xs font-medium text-text-secondary uppercase tracking-wider mb-2'>
-            Return Value
-          </p>
-          <pre className='text-xs text-green-600 dark:text-green-400 bg-background border border-border rounded-lg p-4 overflow-x-auto'>
-            {JSON.stringify(job.returnvalue, null, 2)}
-          </pre>
+          <div className='flex items-center justify-between mb-2'>
+            <p className='text-xs font-medium text-text-secondary uppercase tracking-wider'>
+              Return Value
+            </p>
+            <button
+              onClick={() => downloadJson(job.returnvalue, `job-${job.id ?? 'returnvalue'}-result.json`)}
+              className='text-xs px-2 py-1 rounded border border-border text-text-secondary hover:bg-background transition-colors cursor-pointer'
+            >
+              Download JSON
+            </button>
+          </div>
         </div>
       )}
       {job.failedReason && (

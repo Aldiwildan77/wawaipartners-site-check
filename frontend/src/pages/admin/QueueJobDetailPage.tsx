@@ -47,6 +47,16 @@ function SkeletonBlock({ className }: { className?: string }) {
   return <div className={`animate-pulse bg-border rounded ${className ?? ''}`} />;
 }
 
+function downloadJson(data: unknown, filename: string) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className='flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-4 py-3 border-b border-border last:border-0'>
@@ -64,6 +74,29 @@ export function QueueJobDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
   const [retryMsg, setRetryMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [stopping, setStopping] = useState(false);
+  const [stopMsg, setStopMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const stopJob = async () => {
+    if (!queueName || !jobId) return;
+    setStopping(true);
+    setStopMsg(null);
+    try {
+      const res = await fetch(`/api/admin/queues/${queueName}/jobs/${jobId}/cancel`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (res.status === 401) { navigate('/admin/login'); return; }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message ?? 'Stop failed');
+      setStopMsg({ ok: true, text: data.message });
+      setTimeout(() => fetchJob(), 1200);
+    } catch (err) {
+      setStopMsg({ ok: false, text: err instanceof Error ? err.message : 'Stop failed' });
+    } finally {
+      setStopping(false);
+    }
+  };
 
   const retryJob = async () => {
     if (!queueName || !jobId) return;
@@ -161,6 +194,25 @@ export function QueueJobDetailPage() {
           { label: jobId ?? '', mono: true },
         ]} />
         <div className='flex items-center gap-2 self-start sm:self-auto'>
+          {!job?.finishedOn && !job?.failedReason && job?.id && (
+            <button
+              onClick={stopJob}
+              disabled={stopping}
+              className='flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+            >
+              {stopping ? (
+                <svg className='w-4 h-4 animate-spin' fill='none' viewBox='0 0 24 24'>
+                  <circle className='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' strokeWidth='4' />
+                  <path className='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z' />
+                </svg>
+              ) : (
+                <svg className='w-4 h-4' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' viewBox='0 0 24 24'>
+                  <rect x='3' y='3' width='18' height='18' rx='2' ry='2' />
+                </svg>
+              )}
+              {stopping ? 'Stopping…' : 'Stop Job'}
+            </button>
+          )}
           {job?.failedReason && (
             <button
               onClick={retryJob}
@@ -190,6 +242,16 @@ export function QueueJobDetailPage() {
           </button>
         </div>
       </div>
+
+      {/* Stop feedback */}
+      {stopMsg && (
+        <div className={`px-4 py-3 rounded-lg border text-sm ${stopMsg.ok
+          ? 'border-green-200 bg-green-50 text-green-700 dark:bg-green-950 dark:border-green-800 dark:text-green-400'
+          : 'border-red-200 bg-red-50 text-red-700 dark:bg-red-950 dark:border-red-800 dark:text-red-400'
+        }`}>
+          {stopMsg.text}
+        </div>
+      )}
 
       {/* Retry feedback */}
       {retryMsg && (
@@ -254,23 +316,29 @@ export function QueueJobDetailPage() {
 
       {/* Job data */}
       <div className='bg-surface border border-border rounded-lg overflow-hidden'>
-        <div className='px-6 py-4 border-b border-border'>
+        <div className='px-6 py-4 border-b border-border flex items-center justify-between'>
           <h2 className='text-sm font-semibold text-text-primary'>Job Data</h2>
+          <button
+            onClick={() => downloadJson(job.data, `job-${job.id ?? 'data'}.json`)}
+            className='text-xs px-3 py-1.5 rounded-lg border border-border text-text-secondary hover:bg-background transition-colors cursor-pointer'
+          >
+            Download JSON
+          </button>
         </div>
-        <pre className='px-6 py-4 text-xs text-text-primary overflow-x-auto leading-relaxed'>
-          {JSON.stringify(job.data, null, 2)}
-        </pre>
       </div>
 
       {/* Return value */}
       {job.returnvalue != null && (
         <div className='bg-surface border border-border rounded-lg overflow-hidden'>
-          <div className='px-6 py-4 border-b border-border'>
+          <div className='px-6 py-4 border-b border-border flex items-center justify-between'>
             <h2 className='text-sm font-semibold text-green-600 dark:text-green-400'>Return Value</h2>
+            <button
+              onClick={() => downloadJson(job.returnvalue, `job-${job.id ?? 'returnvalue'}-result.json`)}
+              className='text-xs px-3 py-1.5 rounded-lg border border-border text-text-secondary hover:bg-background transition-colors cursor-pointer'
+            >
+              Download JSON
+            </button>
           </div>
-          <pre className='px-6 py-4 text-xs text-green-600 dark:text-green-400 overflow-x-auto leading-relaxed'>
-            {JSON.stringify(job.returnvalue, null, 2)}
-          </pre>
         </div>
       )}
 
