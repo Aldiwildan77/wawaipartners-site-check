@@ -438,8 +438,46 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
           totalLinkIssues === 0
             ? `<div class="success-msg">All links are working correctly!</div>`
             : `
-          <div class="warn-box" style="margin-bottom:14px;">
-            <strong>Note:</strong> Some of these links might be blocking our crawler and therefore falsely marked as broken.
+          <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;margin-bottom:16px;">
+            <div style="font-size:9pt;font-weight:700;color:#111827;margin-bottom:10px;">What do these errors mean?</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+              <div style="display:flex;gap:8px;align-items:flex-start;">
+                <span style="margin-top:3px;width:8px;height:8px;border-radius:50%;background:#ef4444;flex-shrink:0;display:inline-block;"></span>
+                <div>
+                  <div style="font-size:8.5pt;font-weight:700;color:#dc2626;margin-bottom:2px;">Broken Link</div>
+                  <div style="font-size:8pt;color:#6b7280;line-height:1.5;">This link leads to a page that no longer exists. When a visitor clicks it, they will see a "Page Not Found" error. Update the link to the correct address or remove it entirely.</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:flex-start;">
+                <span style="margin-top:3px;width:8px;height:8px;border-radius:50%;background:#f97316;flex-shrink:0;display:inline-block;"></span>
+                <div>
+                  <div style="font-size:8.5pt;font-weight:700;color:#ea580c;margin-bottom:2px;">Server Error</div>
+                  <div style="font-size:8pt;color:#6b7280;line-height:1.5;">The linked website is having technical problems on their end. Visitors may see an error page. Usually temporary — if it persists, consider replacing the link.</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:flex-start;">
+                <span style="margin-top:3px;width:8px;height:8px;border-radius:50%;background:#eab308;flex-shrink:0;display:inline-block;"></span>
+                <div>
+                  <div style="font-size:8.5pt;font-weight:700;color:#a16207;margin-bottom:2px;">Blocked</div>
+                  <div style="font-size:8pt;color:#6b7280;line-height:1.5;">The link works for real visitors, but the website blocked our automated checker. Common for Facebook, LinkedIn, Instagram, and banking sites. You can safely ignore these.</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:flex-start;">
+                <span style="margin-top:3px;width:8px;height:8px;border-radius:50%;background:#6b7280;flex-shrink:0;display:inline-block;"></span>
+                <div>
+                  <div style="font-size:8.5pt;font-weight:700;color:#4b5563;margin-bottom:2px;">Failed to Load</div>
+                  <div style="font-size:8pt;color:#6b7280;line-height:1.5;">Our checker could not reach this link at all — it may be temporarily down, very slow, or the address is mistyped. Try clicking the link yourself to confirm.</div>
+                </div>
+              </div>
+            </div>
+            <div style="background:#fefce8;border:1px solid #fde68a;border-radius:6px;padding:10px 12px;">
+              <div style="font-size:8.5pt;font-weight:700;color:#a16207;margin-bottom:4px;">Why the numbers might not be 100% accurate</div>
+              <div style="font-size:8pt;color:#78350f;line-height:1.5;margin-bottom:6px;">Our checker works like an automated visitor browsing your site. Some websites — especially large platforms like Instagram, Facebook, LinkedIn, Google, or e-commerce sites — are designed to block automated tools. This means:</div>
+              <div style="font-size:8pt;color:#78350f;line-height:1.5;">• Links that are perfectly fine for real visitors may still appear as <strong>Blocked</strong> or <strong>Failed</strong> in this report.</div>
+              <div style="font-size:8pt;color:#78350f;line-height:1.5;">• The total "Issues" count may be slightly inflated. The actual number of real broken links is likely lower.</div>
+              <div style="font-size:8pt;color:#78350f;line-height:1.5;">• We recommend manually clicking any <strong>Blocked</strong> or <strong>Failed</strong> links yourself to confirm whether they are truly broken before making changes.</div>
+              <div style="font-size:8pt;color:#78350f;margin-top:6px;padding-top:6px;border-top:1px solid #fde68a;"><strong>Tip:</strong> Focus on fixing <strong style="color:#dc2626;">Broken</strong> links first — these directly impact your visitors.</div>
+            </div>
           </div>
           ${renderLinkCards(lr.broken, 'broken', 'Broken (404/410)')}
           ${renderLinkCards(lr.serverError, 'server_error', 'Server Error (5xx)')}

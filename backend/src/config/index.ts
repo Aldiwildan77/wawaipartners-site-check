@@ -20,6 +20,7 @@ const envSchema = z.object({
   MAX_PAGES: z.string().transform(Number).default(50),
   SCAN_TIMEOUT_MS: z.string().transform(Number).default(15000),
   CONTENT_TEXT_LIMIT: z.string().transform(Number).default(12000),
+  CONTENT_CHECK_MAX_PAGES: z.string().transform(Number).default(5),
 
   DATABASE_HOST: z.string().default("localhost"),
   DATABASE_PORT: z.string().transform(Number).default(3306),

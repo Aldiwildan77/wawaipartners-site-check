@@ -1,10 +1,11 @@
 import { logger } from "../../../infrastructure/logger/index.js";
+import { env } from "../../../config/index.js";
 import { checkContent } from "./content-checker.js";
 import { fetchHtml } from "./fetcher.js";
 import { checkLinks } from "./link.js";
 import { extractLinks } from "./parser.js";
 import { fetchRobotsTxt, fetchSitemap } from "./robots.js";
-import { ContentCheckReport, CrawlOptions, CrawlResult, UIAdviceReport } from "./types.js";
+import { ContentCheckReport, ContentIssue, CrawlOptions, CrawlResult, UIAdviceReport } from "./types.js";
 import { analyzeUI } from "./ui-advisor.js";
 import { isBlockError } from "./fetcher.js";
 import { isHtmlUrl, isSameRootDomain, isSubdomain, normalizeUrl } from "./url.js";
@@ -24,6 +25,8 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
   const shouldCheckUI = checks.includes("ui_advice");
 
   let contentReport: ContentCheckReport | null = null;
+  const allContentIssues: ContentIssue[] = [];
+  let contentPagesChecked = 0;
   let uiAdviceReport: UIAdviceReport | null = null;
   let sitemapUrlsFound = 0;
   let crawlError: string | undefined;
@@ -48,7 +51,9 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
 
     // Run content checker and UI advisor on the start URL
     if (shouldCheckContent) {
-      contentReport = await checkContent(html, normalizedStartUrl);
+      const pageReport = await checkContent(html, normalizedStartUrl);
+      allContentIssues.push(...pageReport.issues);
+      contentPagesChecked++;
     }
     if (shouldCheckUI) {
       uiAdviceReport = await analyzeUI(html, normalizedStartUrl);
@@ -157,6 +162,13 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
       // Collect all emails
       emails.forEach((email) => allEmails.add(email));
 
+      // Run content checker on additional pages up to configured limit
+      if (shouldCheckContent && contentPagesChecked < env.CONTENT_CHECK_MAX_PAGES) {
+        const pageReport = await checkContent(html, current.url);
+        allContentIssues.push(...pageReport.issues);
+        contentPagesChecked++;
+      }
+
       pages.push({
         url: current.url,
         html,
@@ -185,6 +197,28 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
       logger.warn("[crawler] Skipping URL", { url: current.url, err: (err as Error).message });
       continue;
     }
+  }
+
+  // Aggregate content issues from all checked pages into a single report
+  if (shouldCheckContent) {
+    const hasPlaceholder = allContentIssues.some((i) => i.type === "placeholder");
+    const highCount = allContentIssues.filter((i) => i.severity === "high").length;
+    const mediumCount = allContentIssues.filter((i) => i.severity === "medium").length;
+    const lowCount = allContentIssues.filter((i) => i.severity === "low").length;
+
+    const summary =
+      allContentIssues.length > 0
+        ? `Found ${allContentIssues.length} issue(s) across ${contentPagesChecked} page(s): ${highCount} high, ${mediumCount} medium, ${lowCount} low severity.`
+        : `No significant issues found across ${contentPagesChecked} page(s).`;
+
+    contentReport = {
+      url: normalizedStartUrl,
+      issues: allContentIssues,
+      totalIssues: allContentIssues.length,
+      hasPlaceholder,
+      summary,
+      pagesChecked: contentPagesChecked,
+    };
   }
 
   // Only check links if link_checker is requested

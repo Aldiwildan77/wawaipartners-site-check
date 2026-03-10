@@ -4,7 +4,7 @@ import { env } from "../../../config/index.js";
 import { logger } from "../../../infrastructure/logger/index.js";
 
 export interface ContentIssue {
-  type: "spelling" | "grammar" | "placeholder" | "quality";
+  type: "spelling" | "grammar" | "placeholder";
   severity: "low" | "medium" | "high";
   message: string;
   context?: string;
@@ -94,10 +94,6 @@ function detectPlaceholderContent(text: string): ContentIssue[] {
     { pattern: /lorem\s+ipsum/gi, name: "Lorem Ipsum" },
     { pattern: /dolor\s+sit\s+amet/gi, name: "Lorem Ipsum (dolor sit amet)" },
     { pattern: /consectetur\s+adipiscing/gi, name: "Lorem Ipsum (consectetur)" },
-    { pattern: /\[placeholder\]/gi, name: "Placeholder text" },
-    { pattern: /\[your\s+(text|content|name|company)\s+here\]/gi, name: "Placeholder brackets" },
-    { pattern: /\{\{[^}]+\}\}/g, name: "Template variables" },
-    { pattern: /xxx+/gi, name: "XXX placeholder" },
   ];
 
   for (const { pattern, name } of placeholderPatterns) {
@@ -137,45 +133,38 @@ async function checkContentWithAI(html: string, url: string): Promise<ContentIss
     return [];
   }
 
-  const systemPrompt = `You are an expert content quality checker, proofreader, and web auditor with 15+ years of experience. You detect spelling errors, grammar issues, capitalization problems, awkward phrasing, unprofessional content, and placeholder/template remnants. You are thorough and precise — you always include the correction for each issue you find. You always produce valid JSON output and nothing else.`;
+  const systemPrompt = `You are an expert proofreader. You detect spelling errors and grammar issues. You are thorough and precise — you always include the correction for each issue you find. You always produce valid JSON output and nothing else.`;
 
-  const userPrompt = `Analyze the following HTML content from ${url}. Scripts and styles have been stripped; all visible content, structure, and attributes (including href, src, alt) are preserved.
+  const userPrompt = `Analyze the following HTML content from ${url}. Scripts and styles have been stripped; all visible content, structure, and attributes are preserved.
 
 HTML:
 """
 ${strippedHtml}
 """
 
-Identify ALL content quality issues across these categories:
+Identify ALL issues across these two categories:
 1. **Spelling errors** — misspelled words, typos
 2. **Grammar issues** — subject-verb agreement, tense inconsistency, sentence fragments, run-on sentences
-3. **Capitalization problems** — inconsistent capitalization, improper title case, all-caps abuse
-4. **Awkward phrasing / quality** — unclear sentences, redundant wording, incomplete sentences, vague claims, unprofessional tone
-5. **Placeholder content** — Lorem Ipsum text, [placeholder] brackets, {{template variables}}, XXX patterns, AND smart placeholders such as:
-   - Generic template email addresses in href attributes (e.g. mailto:contact@mysite.com, mailto:email@example.com, mailto:info@yourcompany.com)
-   - Default/fake phone numbers in href or visible text (e.g. tel:123-456-7890, tel:000-000-0000, (123) 456-7890)
-   - Links pointing to theme demo or template sites (e.g. href containing "websitedemos.net", "themeforest.net", "demo.", "themename", "wptheme")
-   - Obviously unfinished or truncated text (headings or sentences that end mid-thought)
 
 Return ONLY a JSON object (no markdown fences, no extra text) with this exact shape:
 
 {
   "issues": [
     {
-      "type": "spelling" | "grammar" | "placeholder" | "quality",
+      "type": "spelling" | "grammar",
       "severity": "high" | "medium" | "low",
       "message": "Brief description of the issue",
       "context": "The exact problematic text snippet (max 50 chars)",
       "suggestion": "The corrected or recommended replacement",
-      "location": "CSS selector or tag path where it appears (e.g. footer a[href='mailto:contact@mysite.com'])"
+      "location": "CSS selector or tag path where it appears"
     }
   ]
 }
 
 Severity guide:
-- high: broken functionality (wrong contact info, demo links, incomplete headings) or content that damages trust
-- medium: grammar/spelling errors visible to users, awkward phrasing in prominent areas
-- low: minor polish issues, style inconsistencies
+- high: errors visible in prominent areas (headings, hero, navigation)
+- medium: errors visible to users in body content
+- low: minor issues in less prominent areas
 
 If no significant issues are found, return {"issues": []}.`;
 
@@ -296,10 +285,14 @@ export async function checkContent(html: string, url: string): Promise<ContentCh
   const filteredAiIssues = aiIssues.filter(
     (i) => !i.context || !seenContexts.has(i.context.toLowerCase()),
   );
-  const allIssues = [...placeholderIssues, ...filteredAiIssues];
 
-  const hasPlaceholder =
-    allIssues.some((i) => i.type === "placeholder");
+  // Tag every issue with the page URL where it was found
+  const allIssues = [...placeholderIssues, ...filteredAiIssues].map((issue) => ({
+    ...issue,
+    pageUrl: url,
+  }));
+
+  const hasPlaceholder = allIssues.some((i) => i.type === "placeholder");
 
   // Generate summary
   let summary = "No significant issues found.";

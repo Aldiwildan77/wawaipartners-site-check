@@ -18,12 +18,14 @@ export interface CrawledPage {
 }
 
 export interface ContentIssue {
-  type: "spelling" | "grammar" | "placeholder" | "quality";
+  type: "spelling" | "grammar" | "placeholder";
   severity: "low" | "medium" | "high";
   message: string;
   context?: string;
   suggestion?: string;
   location?: string;
+  /** URL of the page where this issue was found */
+  pageUrl?: string;
 }
 
 export interface ContentCheckReport {
@@ -32,6 +34,8 @@ export interface ContentCheckReport {
   totalIssues: number;
   hasPlaceholder: boolean;
   summary: string;
+  /** Number of pages that were content-checked */
+  pagesChecked?: number;
 }
 
 export interface UIAdviceItem {

@@ -17,12 +17,13 @@ export const linkReportSchema = z.object({
 });
 
 export const contentIssueSchema = z.object({
-  type: z.enum(["spelling", "grammar", "placeholder", "quality"]),
+  type: z.enum(["spelling", "grammar", "placeholder"]),
   severity: z.enum(["low", "medium", "high"]),
   message: z.string(),
   context: z.string().optional(),
   suggestion: z.string().optional(),
   location: z.string().optional(),
+  pageUrl: z.string().optional(),
 });
 
 export const contentCheckReportSchema = z.object({
@@ -31,6 +32,7 @@ export const contentCheckReportSchema = z.object({
   totalIssues: z.number(),
   hasPlaceholder: z.boolean(),
   summary: z.string(),
+  pagesChecked: z.number().optional(),
 });
 
 export const uiAdviceItemSchema = z.object({

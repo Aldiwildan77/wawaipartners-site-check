@@ -19,6 +19,7 @@ export interface ContentIssue {
   context?: string;
   suggestion?: string;
   location?: string;
+  pageUrl?: string;
 }
 
 export interface UIAdviceItem {
@@ -54,6 +55,7 @@ export interface CrawlResult {
     hasPlaceholder: boolean;
     summary: string;
     issues: ContentIssue[];
+    pagesChecked?: number;
   };
   uiAdviceReport?: {
     totalAdvice: number;
