@@ -594,10 +594,19 @@ function generateContentCheckerSection(result) {
       </div>
     `;
     }
-    const { totalIssues, hasPlaceholder, summary, issues } = contentReport;
+    const { totalIssues, hasPlaceholder, summary, issues, pagesChecked } = contentReport;
     const high = issues.filter((i) => i.severity === "high").length;
     const medium = issues.filter((i) => i.severity === "medium").length;
     const low = issues.filter((i) => i.severity === "low").length;
+    // Group issues by pageUrl for display
+    const pageMap = new Map();
+    for (const issue of issues) {
+        const key = issue.pageUrl ?? "";
+        if (!pageMap.has(key))
+            pageMap.set(key, []);
+        pageMap.get(key).push(issue);
+    }
+    const groups = [...pageMap.entries()].sort(([a], [b]) => a.length - b.length || a.localeCompare(b));
     return `
     <div class="section">
       <h2 class="section-title">Content Checker</h2>
@@ -635,20 +644,32 @@ function generateContentCheckerSection(result) {
         </div>
       </div>
 
+      ${pagesChecked !== undefined ? `
+        <div style="font-size:11px;color:#6b7280;margin-bottom:12px;">Checked ${pagesChecked} page${pagesChecked !== 1 ? "s" : ""}</div>
+      ` : ""}
+
       ${issues.length > 0
         ? `
           <div class="issue-list">
-            ${issues.map((issue) => `
-              <div class="issue-item">
-                <div class="issue-header">
-                  <span class="label label-${issue.severity}">${escapeHtml(issue.severity)} severity</span>
-                  <span class="label">${escapeHtml(CONTENT_TYPE_LABEL[issue.type] ?? issue.type)}</span>
+            ${groups.map(([pageUrl, pageIssues]) => `
+              ${pageUrl ? `
+                <div style="margin-top:12px;margin-bottom:6px;font-size:11px;color:#6b7280;">
+                  Page: <a href="${escapeHtml(pageUrl)}" style="color:#2563eb;word-break:break-all;">${escapeHtml(pageUrl)}</a>
+                  (${pageIssues.length} issue${pageIssues.length !== 1 ? "s" : ""})
                 </div>
-                ${issue.message ? `<div class="issue-title">${escapeHtml(issue.message)}</div>` : ""}
-                ${issue.context ? `<div class="issue-body">"${escapeHtml(issue.context)}"</div>` : ""}
-                ${issue.suggestion ? `<div class="issue-suggestion">Suggestion: ${escapeHtml(issue.suggestion)}</div>` : ""}
-                ${issue.location ? `<div class="url-mono">Location: ${escapeHtml(issue.location)}</div>` : ""}
-              </div>
+              ` : ""}
+              ${pageIssues.map((issue) => `
+                <div class="issue-item">
+                  <div class="issue-header">
+                    <span class="label label-${issue.severity}">${escapeHtml(issue.severity)} severity</span>
+                    <span class="label">${escapeHtml(CONTENT_TYPE_LABEL[issue.type] ?? issue.type)}</span>
+                  </div>
+                  ${issue.message ? `<div class="issue-title">${escapeHtml(issue.message)}</div>` : ""}
+                  ${issue.context ? `<div class="issue-body">"${escapeHtml(issue.context)}"</div>` : ""}
+                  ${issue.suggestion ? `<div class="issue-suggestion">Suggestion: ${escapeHtml(issue.suggestion)}</div>` : ""}
+                  ${issue.location ? `<div class="url-mono">Location: ${escapeHtml(issue.location)}</div>` : ""}
+                </div>
+              `).join("")}
             `).join("")}
           </div>
         `
