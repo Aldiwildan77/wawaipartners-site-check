@@ -468,7 +468,11 @@ function buildReportContent(
 /** Five-card summary row */
 function buildSummaryCards(result: CrawlResult, totalLinkIssues: number): string {
   const contentIssues = result.contentReport?.totalIssues || 0;
-  const uiTips = result.uiAdviceReport?.improvements.length || 0;
+  const uiTips =
+    result.uiAdviceReport?.improvements?.length ??
+    result.uiAdviceReport?.advice?.length ??
+    result.uiAdviceReport?.totalAdvice ??
+    0;
   const linksOk = result.linkReport?.ok || 0;
 
   return `
@@ -620,7 +624,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
                 <span style="margin-top:3px;width:8px;height:8px;border-radius:50%;background:#f97316;flex-shrink:0;display:inline-block;"></span>
                 <div>
                   <div style="font-size:8.5pt;font-weight:700;color:#ea580c;margin-bottom:2px;">Server Error</div>
-                  <div style="font-size:8pt;color:#6b7280;line-height:1.5;">The linked website is having technical problems on their end. Visitors may see an error page. Usually temporary — if it persists, consider replacing the link.</div>
+                  <div style="font-size:8pt;color:#6b7280;line-height:1.5;">The linked website is having technical problems on their end. Visitors may see an error page. Usually temporary if it persists, consider replacing the link.</div>
                 </div>
               </div>
               <div style="display:flex;gap:8px;align-items:flex-start;">
@@ -634,17 +638,17 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
                 <span style="margin-top:3px;width:8px;height:8px;border-radius:50%;background:#6b7280;flex-shrink:0;display:inline-block;"></span>
                 <div>
                   <div style="font-size:8.5pt;font-weight:700;color:#4b5563;margin-bottom:2px;">Failed to Load</div>
-                  <div style="font-size:8pt;color:#6b7280;line-height:1.5;">Our checker could not reach this link at all — it may be temporarily down, very slow, or the address is mistyped. Try clicking the link yourself to confirm.</div>
+                  <div style="font-size:8pt;color:#6b7280;line-height:1.5;">Our checker could not reach this link at all it may be temporarily down, very slow, or the address is mistyped. Try clicking the link yourself to confirm.</div>
                 </div>
               </div>
             </div>
             <div style="background:#fefce8;border:1px solid #fde68a;border-radius:6px;padding:10px 12px;">
               <div style="font-size:8.5pt;font-weight:700;color:#a16207;margin-bottom:4px;">Why the numbers might not be 100% accurate</div>
-              <div style="font-size:8pt;color:#78350f;line-height:1.5;margin-bottom:6px;">Our checker works like an automated visitor browsing your site. Some websites — especially large platforms like Instagram, Facebook, LinkedIn, Google, or e-commerce sites — are designed to block automated tools. This means:</div>
+              <div style="font-size:8pt;color:#78350f;line-height:1.5;margin-bottom:6px;">Our checker works like an automated visitor browsing your site. Some websites especially large platforms like Instagram, Facebook, LinkedIn, Google, or e-commerce sites are designed to block automated tools. This means:</div>
               <div style="font-size:8pt;color:#78350f;line-height:1.5;">• Links that are perfectly fine for real visitors may still appear as <strong>Blocked</strong> or <strong>Failed</strong> in this report.</div>
               <div style="font-size:8pt;color:#78350f;line-height:1.5;">• The total "Issues" count may be slightly inflated. The actual number of real broken links is likely lower.</div>
               <div style="font-size:8pt;color:#78350f;line-height:1.5;">• We recommend manually clicking any <strong>Blocked</strong> or <strong>Failed</strong> links yourself to confirm whether they are truly broken before making changes.</div>
-              <div style="font-size:8pt;color:#78350f;margin-top:6px;padding-top:6px;border-top:1px solid #fde68a;"><strong>Tip:</strong> Focus on fixing <strong style="color:#dc2626;">Broken</strong> links first — these directly impact your visitors.</div>
+              <div style="font-size:8pt;color:#78350f;margin-top:6px;padding-top:6px;border-top:1px solid #fde68a;"><strong>Tip:</strong> Focus on fixing <strong style="color:#dc2626;">Broken</strong> links first these directly impact your visitors.</div>
             </div>
           </div>
           ${renderLinkCards(lr.broken, "broken", "Broken (404/410)")}
@@ -719,6 +723,9 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
   // ── UI Advice ─────────────────────────────────────────────────────────
   if (result.uiAdviceReport) {
     const ur = result.uiAdviceReport;
+    const urItems = ur.improvements ?? ur.quickWins ?? [];
+    const urCount = urItems.length || ur.advice?.length || ur.totalAdvice || 0;
+    const urSummary = ur.executiveSummary ?? ur.summary;
 
     sections.push(`
       <div class="section" style="page-break-before:always;">
@@ -726,21 +733,38 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
           <div class="icon-badge">UI</div>
           <div>
             <div class="section-title">UI/UX Recommendations</div>
-            <div class="section-sub">${ur.improvements.length} improvement${ur.improvements.length !== 1 ? "s" : ""} identified</div>
+            <div class="section-sub">${urCount} improvement${urCount !== 1 ? "s" : ""} identified</div>
           </div>
         </div>
 
-        ${ur.summary ? `<div class="exec-box">${escapeHtml(ur.summary)}</div>` : ""}
+        ${urSummary ? `<div class="exec-box">${escapeHtml(urSummary)}</div>` : ""}
 
         ${
-          ur.improvements.length > 0
+          ur.advice && ur.advice.length > 0
             ? `
           <div class="qw-box">
-            <div class="qw-title">Improvement Opportunities</div>
-            ${ur.improvements.map((item, i) => `<div class="qw-item">${i + 1}. ${escapeHtml(item)}</div>`).join("")}
+            <div class="qw-title">Recommendations</div>
+            ${ur.advice.map((item, i) => `<div class="qw-item"><strong>${i + 1}. [${item.severity}] ${escapeHtml(item.issue)}</strong><div style="font-size:8pt;margin-top:2px;opacity:0.8;">${escapeHtml(item.recommendation)}</div></div>`).join("")}
           </div>
         `
-            : `<div class="success-msg">No UI/UX improvements identified.</div>`
+            : urItems.length > 0
+              ? `
+          <div class="qw-box">
+            <div class="qw-title">Improvement Opportunities</div>
+            ${urItems.map((item, i) => `<div class="qw-item">${i + 1}. ${escapeHtml(item)}</div>`).join("")}
+          </div>
+        `
+              : `<div class="success-msg">No UI/UX improvements identified.</div>`
+        }
+        ${
+          ur.advice && ur.advice.length > 0 && urItems.length > 0
+            ? `
+          <div class="qw-box" style="margin-top:12px;">
+            <div class="qw-title">Quick Wins</div>
+            ${urItems.map((item, i) => `<div class="qw-item">${i + 1}. ${escapeHtml(item)}</div>`).join("")}
+          </div>
+        `
+            : ""
         }
       </div>
     `);

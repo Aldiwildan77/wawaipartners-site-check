@@ -38,10 +38,29 @@ export interface ContentCheckReport {
   pagesChecked?: number;
 }
 
+export interface UIAdviceAdviceItem {
+  device: string;
+  category: string;
+  severity: string;
+  issue: string;
+  detail: string;
+  recommendation: string;
+  codeExample?: string;
+}
+
 export interface UIAdviceReport {
   url: string;
   summary: string;
-  improvements: string[];
+  // Old format
+  improvements?: string[];
+  // New format
+  advice?: UIAdviceAdviceItem[];
+  quickWins?: string[];
+  executiveSummary?: string;
+  totalAdvice?: number;
+  desktopIssues?: number;
+  mobileIssues?: number;
+  tabletIssues?: number;
 }
 
 export interface AICheckMetrics {
