@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { adminPath } from '../../config/domains';
 
 interface URLListEntry {
   id: number;
@@ -76,7 +77,7 @@ export function URLListPage() {
         const response = await fetch(apiUrl.toString(), { credentials: 'include' });
 
         if (response.status === 401) {
-          navigate('/admin/login');
+          navigate(adminPath('/login'));
           return;
         }
         if (!response.ok) throw new Error('Failed to fetch URL lists');
@@ -112,7 +113,7 @@ export function URLListPage() {
       if (search.trim()) apiUrl.searchParams.set('search', search.trim());
 
       const response = await fetch(apiUrl.toString(), { credentials: 'include' });
-      if (response.status === 401) { navigate('/admin/login'); return; }
+      if (response.status === 401) { navigate(adminPath('/login')); return; }
       if (!response.ok) throw new Error('Failed to fetch URL lists');
 
       const data = await response.json();
@@ -219,7 +220,7 @@ export function URLListPage() {
       });
 
       if (response.status === 401) {
-        navigate('/admin/login');
+        navigate(adminPath('/login'));
         return;
       }
       if (response.status === 409) {
@@ -255,7 +256,7 @@ export function URLListPage() {
       });
 
       if (response.status === 401) {
-        navigate('/admin/login');
+        navigate(adminPath('/login'));
         return;
       }
       if (!response.ok) throw new Error('Failed to delete entry');

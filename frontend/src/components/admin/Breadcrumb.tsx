@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { adminPath } from '../../config/domains';
 
 export interface BreadcrumbCrumb {
   label: string;
@@ -38,7 +39,7 @@ function display(crumb: BreadcrumbCrumb) {
 export function Breadcrumb({ crumbs }: BreadcrumbProps) {
   return (
     <div className='flex items-center gap-2 text-sm text-text-secondary flex-wrap'>
-      <Link to='/admin' className='hover:text-text-primary transition-colors' aria-label='Home'>
+      <Link to={adminPath('/')} className='hover:text-text-primary transition-colors' aria-label='Home'>
         <HomeIcon />
       </Link>
       {crumbs.map((crumb, i) => (

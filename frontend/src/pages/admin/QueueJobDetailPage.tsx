@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { IoRefreshCircleOutline } from 'react-icons/io5';
 import { Breadcrumb } from '../../components/admin/Breadcrumb';
+import { adminPath } from '../../config/domains';
 
 interface JobDetail {
   id: string | null;
@@ -86,7 +87,7 @@ export function QueueJobDetailPage() {
         method: 'POST',
         credentials: 'include',
       });
-      if (res.status === 401) { navigate('/admin/login'); return; }
+      if (res.status === 401) { navigate(adminPath('/login')); return; }
       const data = await res.json();
       if (!res.ok) throw new Error(data.message ?? 'Stop failed');
       setStopMsg({ ok: true, text: data.message });
@@ -107,7 +108,7 @@ export function QueueJobDetailPage() {
         method: 'POST',
         credentials: 'include',
       });
-      if (res.status === 401) { navigate('/admin/login'); return; }
+      if (res.status === 401) { navigate(adminPath('/login')); return; }
       const data = await res.json();
       if (!res.ok) throw new Error(data.message ?? 'Retry failed');
       setRetryMsg({ ok: true, text: data.message });
@@ -127,7 +128,7 @@ export function QueueJobDetailPage() {
       const res = await fetch(`/api/admin/queues/${queueName}/jobs/${jobId}`, {
         credentials: 'include',
       });
-      if (res.status === 401) { navigate('/admin/login'); return; }
+      if (res.status === 401) { navigate(adminPath('/login')); return; }
       if (res.status === 404) throw new Error('Job not found');
       if (!res.ok) throw new Error('Failed to fetch job');
       const data = await res.json();
@@ -171,8 +172,8 @@ export function QueueJobDetailPage() {
     return (
       <div className='space-y-6'>
         <Breadcrumb crumbs={[
-          { label: 'Queues', href: '/admin/queues' },
-          { label: queueName ?? '', href: `/admin/queues?queue=${queueName}` },
+          { label: 'Queues', href: adminPath('/queues') },
+          { label: queueName ?? '', href: adminPath(`/queues?queue=${queueName}`) },
           { label: 'Job Detail' },
         ]} />
         <div className='flex items-center justify-center h-64 text-red-600 dark:text-red-400'>
@@ -189,8 +190,8 @@ export function QueueJobDetailPage() {
       {/* Breadcrumb */}
       <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3'>
         <Breadcrumb crumbs={[
-          { label: 'Queues', href: '/admin/queues' },
-          { label: queueName ?? '', href: `/admin/queues?queue=${queueName}` },
+          { label: 'Queues', href: adminPath('/queues') },
+          { label: queueName ?? '', href: adminPath(`/queues?queue=${queueName}`) },
           { label: jobId ?? '', mono: true },
         ]} />
         <div className='flex items-center gap-2 self-start sm:self-auto'>
@@ -295,7 +296,7 @@ export function QueueJobDetailPage() {
               <div className='flex items-center gap-2 flex-wrap'>
                 <span>{scanId}</span>
                 <Link
-                  to={`/admin/submissions/${scanId}`}
+                  to={adminPath(`/submissions/${scanId}`)}
                   className='text-xs text-primary hover:underline'
                 >
                   View submission →

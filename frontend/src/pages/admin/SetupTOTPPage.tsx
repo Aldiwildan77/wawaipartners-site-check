@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { adminPath } from '../../config/domains';
 
 type ScanData = {
   qrCodeDataUrl: string;
@@ -29,7 +30,7 @@ export function SetupTOTPPage() {
         credentials: 'include',
       });
       if (res.status === 401) {
-        navigate('/admin/login');
+        navigate(adminPath('/login'));
         return;
       }
       const data = await res.json();

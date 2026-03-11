@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { adminPath } from '../../config/domains';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -83,7 +84,7 @@ export function LoginPage() {
         throw new Error(data.message || 'Failed to verify code');
       }
 
-      navigate('/admin');
+      navigate(adminPath('/'));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
       setCode('');
@@ -111,7 +112,7 @@ export function LoginPage() {
         throw new Error(data.message || 'Failed to verify code');
       }
 
-      navigate('/admin');
+      navigate(adminPath('/'));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
       setCode('');

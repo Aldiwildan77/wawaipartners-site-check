@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { IoRefreshCircleOutline } from 'react-icons/io5';
 import { useNavigate } from 'react-router-dom';
+import { adminPath } from '../../config/domains';
 
 interface AIUsageCredits {
   totalCredits: number;
@@ -67,7 +68,7 @@ export function AIUsagePage() {
       });
 
       if (response.status === 401) {
-        navigate('/admin/login');
+        navigate(adminPath('/login'));
         return;
       }
 

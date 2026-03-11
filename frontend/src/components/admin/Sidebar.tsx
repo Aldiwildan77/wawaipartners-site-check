@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../../hooks/useTheme';
+import { adminPath } from '../../config/domains';
 
 interface SidebarItem {
   name: string;
-  path: string;
+  rel: string;
   icon: string;
 }
 
@@ -14,12 +15,12 @@ interface SidebarProps {
 }
 
 const sidebarItems: SidebarItem[] = [
-  { name: 'Submissions', path: '/admin', icon: '📋' },
-  { name: 'Emails', path: '/admin/emails', icon: '📧' },
-  { name: 'AI Usage', path: '/admin/ai-usage', icon: '🤖' },
-  { name: 'Queues', path: '/admin/queues', icon: '⚙️' },
-  { name: 'URL Lists', path: '/admin/url-lists', icon: '🔒' },
-  { name: 'Authenticator', path: '/admin/totp-setup', icon: '🔑' },
+  { name: 'Submissions', rel: '/', icon: '📋' },
+  { name: 'Emails', rel: '/emails', icon: '📧' },
+  { name: 'AI Usage', rel: '/ai-usage', icon: '🤖' },
+  { name: 'Queues', rel: '/queues', icon: '⚙️' },
+  { name: 'URL Lists', rel: '/url-lists', icon: '🔒' },
+  { name: 'Authenticator', rel: '/totp-setup', icon: '🔑' },
 ];
 
 export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
@@ -28,11 +29,10 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
 
-  const isActive = (path: string) => {
-    if (path === '/admin') {
-      return location.pathname === '/admin' || location.pathname === '/admin/';
-    }
-    return location.pathname.startsWith(path);
+  const isActive = (rel: string) => {
+    const full = adminPath(rel);
+    if (rel === '/') return location.pathname === full || location.pathname === full + '/';
+    return location.pathname.startsWith(full);
   };
 
   const handleLogout = async () => {
@@ -44,7 +44,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
     } catch (err) {
       console.error('Logout error:', err);
     }
-    navigate('/admin/login');
+    navigate(adminPath('/login'));
   };
 
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
@@ -143,11 +143,11 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         {/* Nav */}
         <nav className='flex-1 px-3 py-4 space-y-0.5'>
           {sidebarItems.map((item) => {
-            const active = isActive(item.path);
+            const active = isActive(item.rel);
             return (
-              <div key={item.path} className='relative group'>
+              <div key={item.rel} className='relative group'>
                 <Link
-                  to={item.path}
+                  to={adminPath(item.rel)}
                   onClick={closeMobileMenu}
                   className={`
                     flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium

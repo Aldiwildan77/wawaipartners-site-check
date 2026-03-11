@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from '../../components/admin/Sidebar';
 import { refreshAdminToken, startTokenRefresh } from '../../utils/auth';
+import { adminPath } from '../../config/domains';
 
 export function AdminLayout() {
   const [authChecked, setAuthChecked] = useState(false);
@@ -14,7 +15,7 @@ export function AdminLayout() {
 
     refreshAdminToken().then((ok) => {
       if (!ok) {
-        window.location.href = '/admin/login';
+        window.location.href = adminPath('/login');
         return;
       }
       setAuthChecked(true);

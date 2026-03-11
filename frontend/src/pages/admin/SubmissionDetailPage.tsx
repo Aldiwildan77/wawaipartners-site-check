@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Breadcrumb } from '../../components/admin/Breadcrumb';
+import { adminPath } from '../../config/domains';
 import { PdfReportModal } from '../../components/results/PdfReportModal';
 import { ResultsView } from '../../components/results';
 import type { CrawlResult } from '../../lib/api';
@@ -289,7 +290,7 @@ export function SubmissionDetailPage() {
     try {
       setMetaLoading(true);
       const response = await fetch(`/api/admin/submissions/${id}`, { credentials: 'include' });
-      if (response.status === 401) { navigate('/admin/login'); return; }
+      if (response.status === 401) { navigate(adminPath('/login')); return; }
       if (!response.ok) throw new Error('Failed to fetch submission details');
       const data: SubmissionMeta = await response.json();
       setMeta(data);
@@ -307,7 +308,7 @@ export function SubmissionDetailPage() {
     try {
       setResultLoading(true);
       const response = await fetch(`/api/admin/submissions/${id}/result`, { credentials: 'include' });
-      if (response.status === 401) { navigate('/admin/login'); return; }
+      if (response.status === 401) { navigate(adminPath('/login')); return; }
       if (!response.ok) return;
       const data: { result: CrawlResult | null } = await response.json();
       setResult(data.result);
@@ -402,7 +403,7 @@ export function SubmissionDetailPage() {
   if (metaError || !meta) {
     return (
       <div className='space-y-6'>
-        <Breadcrumb crumbs={[{ label: 'Submissions', href: '/admin' }, { label: 'Submission Details' }]} />
+        <Breadcrumb crumbs={[{ label: 'Submissions', href: adminPath('/') }, { label: 'Submission Details' }]} />
         <div className='flex items-center justify-center h-64'>
           <div className='text-red-600 dark:text-red-400'>Error: {metaError || 'Submission not found'}</div>
         </div>
@@ -413,7 +414,7 @@ export function SubmissionDetailPage() {
   return (
     <div className='space-y-6'>
       <Breadcrumb crumbs={[
-        { label: 'Submissions', href: '/admin' },
+        { label: 'Submissions', href: adminPath('/') },
         { label: meta.serial, mono: true, truncate: true },
       ]} />
 
@@ -529,7 +530,7 @@ export function SubmissionDetailPage() {
                 completedAt={meta.completedAt}
                 className='w-full space-y-6 md:space-y-8 animate-fade-in'
                 onPdf={() => setShowPdf(true)}
-                onQueue={() => navigate(`/admin/queues?queue=sitecheck-crawl&scanId=${id}`)}
+                onQueue={() => navigate(adminPath(`/queues?queue=sitecheck-crawl&scanId=${id}`))}
                 toolbarSlot={adminToolbar}
               />
               {showPdf && (
@@ -568,7 +569,7 @@ export function SubmissionDetailPage() {
                   </button>
                 )}
                 <Link
-                  to={`/admin/queues?queue=sitecheck-crawl&scanId=${id}`}
+                  to={adminPath(`/queues?queue=sitecheck-crawl&scanId=${id}`)}
                   className='inline-flex items-center gap-1.5 px-4 py-2 text-sm bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors'
                 >
                   <span>⚙️</span>

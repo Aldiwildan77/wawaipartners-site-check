@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { IoRefreshCircleOutline, IoDownloadOutline } from 'react-icons/io5';
 import { useNavigate } from 'react-router-dom';
+import { adminPath } from '../../config/domains';
 
 interface Submission {
   id: string;
@@ -50,7 +51,7 @@ export function SubmissionsPage() {
         });
 
         if (response.status === 401) {
-          navigate('/admin/login');
+          navigate(adminPath('/login'));
           return;
         }
         if (!response.ok) throw new Error('Failed to fetch submissions');
@@ -352,7 +353,7 @@ export function SubmissionsPage() {
           submissions.map((submission) => (
             <div
               key={submission.id}
-              onClick={() => navigate(`/admin/submissions/${submission.id}`)}
+              onClick={() => navigate(adminPath(`/submissions/${submission.id}`))}
               className='bg-surface border border-border rounded-xl p-4 hover:border-primary hover:bg-background transition-all cursor-pointer'
             >
               <div className='flex items-start justify-between gap-3 mb-2'>
@@ -459,7 +460,7 @@ export function SubmissionsPage() {
                   <tr
                     key={submission.id}
                     onClick={() =>
-                      navigate(`/admin/submissions/${submission.id}`)
+                      navigate(adminPath(`/submissions/${submission.id}`))
                     }
                     className='hover:bg-background transition-colors cursor-pointer'
                   >

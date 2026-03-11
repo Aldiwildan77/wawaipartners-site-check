@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { IoRefreshCircleOutline, IoDownloadOutline } from 'react-icons/io5';
 import { useNavigate } from 'react-router-dom';
+import { adminPath } from '../../config/domains';
 
 interface EmailItem {
   email: string;
@@ -47,7 +48,7 @@ export function EmailsPage() {
         });
 
         if (response.status === 401) {
-          navigate('/admin/login');
+          navigate(adminPath('/login'));
           return;
         }
         if (!response.ok) throw new Error('Failed to fetch emails');
@@ -85,7 +86,7 @@ export function EmailsPage() {
 
       const response = await fetch(url.toString(), { credentials: 'include' });
       if (response.status === 401) {
-        navigate('/admin/login');
+        navigate(adminPath('/login'));
         return;
       }
       if (!response.ok) throw new Error('Failed to fetch emails');
@@ -150,7 +151,7 @@ export function EmailsPage() {
       const response = await fetch(url.toString(), { credentials: 'include' });
 
       if (response.status === 401) {
-        navigate('/admin/login');
+        navigate(adminPath('/login'));
         return;
       }
       if (!response.ok) throw new Error('Failed to export emails');

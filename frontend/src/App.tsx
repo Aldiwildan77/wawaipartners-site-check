@@ -12,9 +12,28 @@ import { QueueJobDetailPage } from './pages/admin/QueueJobDetailPage';
 import { URLListPage } from './pages/admin/URLListPage';
 import { LoginPage } from './pages/admin/LoginPage';
 import { SetupTOTPPage } from './pages/admin/SetupTOTPPage';
+import { isAdminDomain } from './config/domains';
 import './index.css';
 
 function App() {
+  if (isAdminDomain()) {
+    return (
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/" element={<AdminLayout />}>
+          <Route index element={<SubmissionsPage />} />
+          <Route path="submissions/:id" element={<SubmissionDetailPage />} />
+          <Route path="emails" element={<EmailsPage />} />
+          <Route path="ai-usage" element={<AIUsagePage />} />
+          <Route path="queues" element={<QueuesPage />} />
+          <Route path="queues/:queueName/jobs/:jobId" element={<QueueJobDetailPage />} />
+          <Route path="url-lists" element={<URLListPage />} />
+          <Route path="totp-setup" element={<SetupTOTPPage />} />
+        </Route>
+      </Routes>
+    );
+  }
+
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />

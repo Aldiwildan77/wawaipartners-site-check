@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { IoRefreshCircleOutline } from 'react-icons/io5';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { adminPath } from '../../config/domains';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -123,7 +124,7 @@ function RetryButton({ queueName, jobId, onRetried }: { queueName: string; jobId
         method: 'POST',
         credentials: 'include',
       });
-      if (res.status === 401) { navigate('/admin/login'); return; }
+      if (res.status === 401) { navigate(adminPath('/login')); return; }
       const data = await res.json();
       if (!res.ok) throw new Error(data.message ?? 'Retry failed');
       setMsg({ ok: true, text: data.message });
@@ -174,7 +175,7 @@ function StopButton({ queueName, jobId, onStopped }: { queueName: string; jobId:
         method: 'POST',
         credentials: 'include',
       });
-      if (res.status === 401) { navigate('/admin/login'); return; }
+      if (res.status === 401) { navigate(adminPath('/login')); return; }
       const data = await res.json();
       if (!res.ok) throw new Error(data.message ?? 'Stop failed');
       setMsg({ ok: true, text: data.message });
@@ -305,7 +306,7 @@ export function QueuesPage() {
   const fetchCounts = async () => {
     try {
       const res = await fetch('/api/admin/queues', { credentials: 'include' });
-      if (res.status === 401) { navigate('/admin/login'); return; }
+      if (res.status === 401) { navigate(adminPath('/login')); return; }
       if (!res.ok) throw new Error('Failed to fetch queue stats');
       const data = await res.json();
       setCounts(data.queues);
@@ -332,7 +333,7 @@ export function QueuesPage() {
       url.searchParams.set('start', String(start));
       url.searchParams.set('end', String(end));
       const res = await fetch(url.toString(), { credentials: 'include' });
-      if (res.status === 401) { navigate('/admin/login'); return; }
+      if (res.status === 401) { navigate(adminPath('/login')); return; }
       if (!res.ok) throw new Error('Failed to fetch jobs');
       const data = await res.json();
       const fetched: JobItem[] = data.jobs;
@@ -458,7 +459,7 @@ export function QueuesPage() {
         <div className='flex items-center gap-3 px-4 py-3 rounded-lg border border-primary bg-primary-subtle text-sm text-primary'>
           <span>🔍 Filtering by scan ID: <span className='font-mono font-medium'>{scanIdParam}</span></span>
           <button
-            onClick={() => navigate('/admin/queues')}
+            onClick={() => navigate(adminPath('/queues'))}
             className='ml-auto text-xs underline hover:no-underline cursor-pointer'
           >
             Clear filter
@@ -579,7 +580,7 @@ export function QueuesPage() {
                     <div className='flex items-center gap-2 min-w-0'>
                       {job.id ? (
                         <Link
-                          to={`/admin/queues/${selectedQueue}/jobs/${job.id}`}
+                          to={adminPath(`/queues/${selectedQueue}/jobs/${job.id}`)}
                           onClick={(e) => e.stopPropagation()}
                           className='font-mono text-xs text-primary hover:underline truncate'
                         >
@@ -696,7 +697,7 @@ export function QueuesPage() {
                           <td className='px-6 py-4'>
                             {job.id ? (
                               <Link
-                                to={`/admin/queues/${selectedQueue}/jobs/${job.id}`}
+                                to={adminPath(`/queues/${selectedQueue}/jobs/${job.id}`)}
                                 onClick={(e) => e.stopPropagation()}
                                 className='font-mono text-xs text-primary hover:underline truncate max-w-[80px] inline-block'
                               >

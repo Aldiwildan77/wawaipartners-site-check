@@ -1,3 +1,5 @@
+import { adminPath } from '../config/domains';
+
 /**
  * Refresh the admin session cookie.
  * Returns true if the server confirmed the session is still valid, false otherwise.
@@ -28,7 +30,7 @@ export function startTokenRefresh(): () => void {
     const ok = await refreshAdminToken();
     if (!ok) {
       clearInterval(intervalId);
-      window.location.href = '/admin/login';
+      window.location.href = adminPath('/login');
     }
   }, REFRESH_INTERVAL);
 
