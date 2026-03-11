@@ -1,10 +1,10 @@
+import { logger } from "../../infrastructure/logger/index.js";
+import { RedisClient } from "../../infrastructure/redis/redis-client.js";
 import {
   AIUsageResponse,
   OpenRouterActivityDTO,
   OpenRouterCreditsDTO,
 } from "../entities/ai-usage.js";
-import { logger } from "../../infrastructure/logger/index.js";
-import { RedisClient } from "../../infrastructure/redis/redis-client.js";
 
 const OPENROUTER_BASE = "https://openrouter.ai/api/v1";
 
@@ -60,19 +60,19 @@ export class AIUsageService {
 
     if (!creditsRes.ok) {
       const body = await creditsRes.text().catch(() => "(no body)");
-      throw new Error(`OpenRouter credits API error: ${creditsRes.status} — ${body}`);
+      throw new Error(`OpenRouter credits API error: ${creditsRes.status} ${body}`);
     }
 
     const creditsData = (await creditsRes.json()) as OpenRouterCreditsDTO;
 
-    // Activity endpoint requires a management key — degrade gracefully if unavailable,
+    // Activity endpoint requires a management key degrade gracefully if unavailable,
     // but throw if a date filter was provided so the caller gets a useful error.
     let activityData: OpenRouterActivityDTO = { data: [] };
     if (activityRes.ok) {
       activityData = (await activityRes.json()) as OpenRouterActivityDTO;
     } else if (date) {
       const body = await activityRes.text().catch(() => "(no body)");
-      throw new Error(`OpenRouter activity API error: ${activityRes.status} — ${body}`);
+      throw new Error(`OpenRouter activity API error: ${activityRes.status} ${body}`);
     }
 
     const totalCredits = creditsData?.data?.total_credits ?? 0;

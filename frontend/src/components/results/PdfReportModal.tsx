@@ -316,7 +316,7 @@ function buildCrawlErrorBanner(crawlError: string, isBlocked?: boolean): string 
 
 function buildSummaryCards(result: CrawlResult, totalLinkIssues: number): string {
   const contentIssues = result.contentReport?.totalIssues || 0;
-  const uiTips = result.uiAdviceReport?.totalAdvice || 0;
+  const uiTips = result.uiAdviceReport?.improvements.length || 0;
   const linksOk = result.linkReport?.ok || 0;
   return `
     <div class="stat-grid stat-grid-5" style="margin-bottom:28px;">
@@ -533,6 +533,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
               ${issue.context ? `<div class="content-ctx">"${escapeHtml(issue.context)}"</div>` : ''}
               ${issue.suggestion ? `<div class="content-sug">Suggestion: ${escapeHtml(issue.suggestion)}</div>` : ''}
               ${issue.location ? `<div class="content-loc">${escapeHtml(issue.location)}</div>` : ''}
+              ${issue.pageUrl ? `<div class="content-loc" style="margin-top:4px;"><a href="${escapeHtml(issue.pageUrl)}" style="color:#2563eb;text-decoration:none;">${escapeHtml(issue.pageUrl)}</a></div>` : ''}
             </div>
           `,
                 )
@@ -545,12 +546,6 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
   // ── UI Advice ─────────────────────────────────────────────────────────────
   if (result.uiAdviceReport) {
     const ur = result.uiAdviceReport;
-    const deviceLabel: Record<string, string> = {
-      desktop: 'Desktop',
-      mobile: 'Mobile',
-      tablet: 'Tablet',
-      general: 'General',
-    };
 
     sections.push(`
       <div id="section-ui-advice" class="section">
@@ -558,44 +553,17 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
           <div class="icon-badge">UI</div>
           <div>
             <div class="section-title">UI/UX Recommendations</div>
-            <div class="section-sub">${ur.summary || `${ur.totalAdvice} recommendation${ur.totalAdvice !== 1 ? 's' : ''} found`}</div>
+            <div class="section-sub">${ur.improvements.length} improvement${ur.improvements.length !== 1 ? 's' : ''} identified</div>
           </div>
         </div>
-        ${ur.executiveSummary ? `<div class="exec-box">${escapeHtml(ur.executiveSummary)}</div>` : ''}
-        <div class="stat-grid stat-grid-3" style="margin-bottom:14px;">
-          <div class="stat-card"><div class="stat-label">Desktop</div><div class="stat-value stat-dark">${ur.desktopIssues}</div></div>
-          <div class="stat-card"><div class="stat-label">Mobile</div><div class="stat-value stat-dark">${ur.mobileIssues}</div></div>
-          <div class="stat-card"><div class="stat-label">Tablet</div><div class="stat-value stat-dark">${ur.tabletIssues}</div></div>
-        </div>
+        ${ur.summary ? `<div class="exec-box">${escapeHtml(ur.summary)}</div>` : ''}
         ${
-          (ur.quickWins || []).length > 0
+          ur.improvements.length > 0
             ? `<div class="qw-box">
-                <div class="qw-title">Quick Wins</div>
-                ${ur.quickWins!.map((w, i) => `<div class="qw-item">${i + 1}. ${escapeHtml(w)}</div>`).join('')}
+                <div class="qw-title">Improvement Opportunities</div>
+                ${ur.improvements.map((item, i) => `<div class="qw-item">${i + 1}. ${escapeHtml(item)}</div>`).join('')}
                </div>`
-            : ''
-        }
-        ${
-          ur.advice.length === 0
-            ? `<div class="success-msg">No UI/UX issues detected!</div>`
-            : `<div class="sub-label">Detailed Findings (${ur.advice.length})</div>
-               ${ur.advice
-                 .map(
-                   (item) => `
-                <div class="advice-card ${item.severity}">
-                  <div class="advice-card-head">
-                    <span class="type-badge" style="background:#f3f4f6;color:#374151;">${deviceLabel[item.device] || capitalize(item.device)}</span>
-                    <span class="type-badge" style="background:#e0f2fe;color:#0284c7;">${capitalize((item.category || '').replace(/_/g, ' '))}</span>
-                    <span class="type-badge sb-${item.severity}">${capitalize(item.severity)}</span>
-                  </div>
-                  <div class="advice-issue">${escapeHtml(item.issue)}</div>
-                  ${item.detail ? `<div class="advice-detail">${escapeHtml(item.detail)}</div>` : ''}
-                  <div class="advice-rec">Fix: ${escapeHtml(item.recommendation)}</div>
-                  ${item.codeExample ? `<div class="code-block">${escapeHtml(item.codeExample)}</div>` : ''}
-                </div>
-              `,
-                 )
-                 .join('')}`
+            : `<div class="success-msg">No UI/UX improvements identified.</div>`
         }
       </div>
     `);

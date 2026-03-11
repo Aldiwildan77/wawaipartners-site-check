@@ -5,7 +5,7 @@ import { fetchHtml } from "./fetcher.js";
 import { checkLinks } from "./link.js";
 import { extractLinks } from "./parser.js";
 import { fetchRobotsTxt, fetchSitemap } from "./robots.js";
-import { ContentCheckReport, ContentIssue, CrawlOptions, CrawlResult, UIAdviceReport } from "./types.js";
+import { AICheckMetrics, AIMetrics, ContentCheckReport, ContentIssue, CrawlOptions, CrawlResult, UIAdviceReport } from "./types.js";
 import { analyzeUI } from "./ui-advisor.js";
 import { isBlockError } from "./fetcher.js";
 import { isHtmlUrl, isSameRootDomain, isSubdomain, normalizeUrl } from "./url.js";
@@ -32,6 +32,14 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
   let crawlError: string | undefined;
   let isBlocked = false;
 
+  // AI token usage accumulators
+  let contentCheckerMetrics: AICheckMetrics | null = null;
+  let uiAdviceMetrics: AICheckMetrics | null = null;
+  let contentPromptTokens = 0;
+  let contentCompletionTokens = 0;
+  let contentTotalTokens = 0;
+  let contentModel = "";
+
   const normalizedStartUrl = normalizeUrl(startUrl);
 
   const queue: Array<{ url: string; depth: number }> = [];
@@ -51,12 +59,20 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
 
     // Run content checker and UI advisor on the start URL
     if (shouldCheckContent) {
-      const pageReport = await checkContent(html, normalizedStartUrl);
+      const { report: pageReport, aiMetrics: pageAIMetrics } = await checkContent(html, normalizedStartUrl);
       allContentIssues.push(...pageReport.issues);
       contentPagesChecked++;
+      if (pageAIMetrics) {
+        contentPromptTokens += pageAIMetrics.promptTokens;
+        contentCompletionTokens += pageAIMetrics.completionTokens;
+        contentTotalTokens += pageAIMetrics.totalTokens;
+        contentModel = pageAIMetrics.model;
+      }
     }
     if (shouldCheckUI) {
-      uiAdviceReport = await analyzeUI(html, normalizedStartUrl);
+      const { report: uiReport, aiMetrics: uiAIMetrics } = await analyzeUI(html, normalizedStartUrl);
+      uiAdviceReport = uiReport;
+      uiAdviceMetrics = uiAIMetrics;
     }
 
     pages.push({ url: normalizedStartUrl, html, links });
@@ -164,9 +180,15 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
 
       // Run content checker on additional pages up to configured limit
       if (shouldCheckContent && contentPagesChecked < env.CONTENT_CHECK_MAX_PAGES) {
-        const pageReport = await checkContent(html, current.url);
+        const { report: pageReport, aiMetrics: pageAIMetrics } = await checkContent(html, current.url);
         allContentIssues.push(...pageReport.issues);
         contentPagesChecked++;
+        if (pageAIMetrics) {
+          contentPromptTokens += pageAIMetrics.promptTokens;
+          contentCompletionTokens += pageAIMetrics.completionTokens;
+          contentTotalTokens += pageAIMetrics.totalTokens;
+          contentModel = pageAIMetrics.model;
+        }
       }
 
       pages.push({
@@ -248,6 +270,30 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
     sitemapOnly: sitemapOnlyPages.length,
   });
 
+  // Build content checker metrics from accumulators
+  if (contentModel) {
+    contentCheckerMetrics = {
+      model: contentModel,
+      promptTokens: contentPromptTokens,
+      completionTokens: contentCompletionTokens,
+      totalTokens: contentTotalTokens,
+    };
+  }
+
+  // Build aggregated AI metrics
+  const totalPromptTokens = (contentCheckerMetrics?.promptTokens ?? 0) + (uiAdviceMetrics?.promptTokens ?? 0);
+  const totalCompletionTokens = (contentCheckerMetrics?.completionTokens ?? 0) + (uiAdviceMetrics?.completionTokens ?? 0);
+  const aiMetrics: AIMetrics | undefined =
+    contentCheckerMetrics || uiAdviceMetrics
+      ? {
+          contentChecker: contentCheckerMetrics ?? undefined,
+          uiAdvice: uiAdviceMetrics ?? undefined,
+          totalPromptTokens,
+          totalCompletionTokens,
+          totalTokens: totalPromptTokens + totalCompletionTokens,
+        }
+      : undefined;
+
   return {
     pages,
     visited: visited.size,
@@ -263,5 +309,6 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
     linkReport: checkLinkResult,
     crawlError,
     isBlocked: isBlocked || undefined,
+    aiMetrics,
   };
 }

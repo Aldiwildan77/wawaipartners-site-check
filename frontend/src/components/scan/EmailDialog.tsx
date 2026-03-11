@@ -20,7 +20,7 @@ export function EmailDialog({ email, onEmailChange, onSubmit, result, url, error
       (result.contentReport?.totalIssues || 0)
     : 0;
 
-  const totalAdvice = result?.uiAdviceReport?.totalAdvice || 0;
+  const totalAdvice = result?.uiAdviceReport?.improvements.length || 0;
   const totalPages = result
     ? (result.pages?.length || 0) + (result.subdomainPageCount || 0) + (result.sitemapOnlyPages?.length || 0)
     : 0;

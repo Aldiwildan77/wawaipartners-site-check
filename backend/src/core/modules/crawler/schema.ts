@@ -35,38 +35,10 @@ export const contentCheckReportSchema = z.object({
   pagesChecked: z.number().optional(),
 });
 
-export const uiAdviceItemSchema = z.object({
-  device: z.enum(["desktop", "mobile", "tablet", "general"]),
-  category: z.enum([
-    "layout",
-    "navigation",
-    "typography",
-    "accessibility",
-    "performance",
-    "responsive",
-    "ux",
-    "visual_design",
-    "content",
-    "trust",
-    "cta",
-  ]),
-  severity: z.enum(["low", "medium", "high"]),
-  issue: z.string(),
-  detail: z.string(),
-  recommendation: z.string(),
-  codeExample: z.string().optional(),
-});
-
 export const uiAdviceReportSchema = z.object({
   url: z.string().url(),
-  advice: z.array(uiAdviceItemSchema),
-  quickWins: z.array(z.string()),
-  executiveSummary: z.string(),
-  totalAdvice: z.number(),
-  desktopIssues: z.number(),
-  mobileIssues: z.number(),
-  tabletIssues: z.number(),
   summary: z.string(),
+  improvements: z.array(z.string()),
 });
 
 export const crawledPageSchema = z.object({

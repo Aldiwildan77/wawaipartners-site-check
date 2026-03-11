@@ -62,6 +62,7 @@ function generateScanReportHtml(data: ScanReportData): string {
     checks.includes("link_checker") ? generateLinkCheckerSection(result) : "",
     checks.includes("content_checker") ? generateContentCheckerSection(result) : "",
     checks.includes("ui_advice") ? generateUIAdviceSection(result) : "",
+    generateWawaiOfferSection(),
   ]
     .filter(Boolean)
     .join("\n");
@@ -449,7 +450,6 @@ const CONTENT_TYPE_LABEL: Record<string, string> = {
   spelling: "Spelling Error",
   grammar: "Grammar Issue",
   placeholder: "Placeholder Content",
-  quality: "Content Quality",
 };
 
 /**
@@ -519,39 +519,63 @@ function generatePageCounterSection(result: CrawlResult): string {
           <div class="stat-value">${totalPages}</div>
           <div class="stat-label">Total Unique Pages</div>
         </div>
-        ${hasSubdomain ? `
+        ${
+          hasSubdomain
+            ? `
         <div class="stat-card">
           <div class="stat-value">${subdomainPageCount}</div>
           <div class="stat-label">Subdomain Pages</div>
         </div>
-        ` : ""}
-        ${hasSitemap ? `
+        `
+            : ""
+        }
+        ${
+          hasSitemap
+            ? `
         <div class="stat-card">
           <div class="stat-value">${sitemapUrlsFound}</div>
           <div class="stat-label">Sitemap URLs Found</div>
         </div>
-        ` : ""}
+        `
+            : ""
+        }
       </div>
 
-      ${allPages.length > 0 ? `
+      ${
+        allPages.length > 0
+          ? `
         <h3 class="subsection-title">All Pages (${allPages.length})</h3>
         <div class="url-list">
-          ${allPages.map((url, i) => `
+          ${allPages
+            .map(
+              (url, i) => `
             <div class="url-list-item">
               <span class="url-list-counter">${i + 1}.</span>${escapeHtml(url)}
             </div>
-          `).join("")}
+          `,
+            )
+            .join("")}
         </div>
-      ` : ""}
+      `
+          : ""
+      }
 
-      ${emailList.length > 0 ? `
+      ${
+        emailList.length > 0
+          ? `
         <h3 class="subsection-title">Email Addresses Found (${emailList.length})</h3>
         <div class="url-list">
-          ${emailList.map((email) => `
+          ${emailList
+            .map(
+              (email) => `
             <div class="url-list-item">${escapeHtml(email)}</div>
-          `).join("")}
+          `,
+            )
+            .join("")}
         </div>
-      ` : ""}
+      `
+          : ""
+      }
     </div>
   `;
 }
@@ -574,7 +598,9 @@ function generateLinkCheckerSection(result: CrawlResult): string {
     return `
       <h3 class="subsection-title">${escapeHtml(title)} (${items.length})</h3>
       <div class="issue-list">
-        ${items.map((link) => `
+        ${items
+          .map(
+            (link) => `
           <div class="issue-item">
             <div class="issue-header">
               <span class="label">${escapeHtml(labelText)}</span>
@@ -583,7 +609,9 @@ function generateLinkCheckerSection(result: CrawlResult): string {
             <div class="url-mono">${escapeHtml(link.url)}</div>
             ${link.foundOn ? `<div class="url-mono-found">Found on: ${escapeHtml(link.foundOn)}</div>` : ""}
           </div>
-        `).join("")}
+        `,
+          )
+          .join("")}
       </div>
     `;
   }
@@ -610,9 +638,47 @@ function generateLinkCheckerSection(result: CrawlResult): string {
         </div>
       </div>
 
-      ${totalIssues === 0
-        ? `<div class="empty-state"><span class="status-ok">All links are working properly.</span></div>`
-        : `
+      ${
+        totalIssues === 0
+          ? `<div class="empty-state"><span class="status-ok">All links are working properly.</span></div>`
+          : `
+          <div style="background:#f7f7f7; border:1px solid #e0e0e0; border-radius:4px; padding:14px 16px; margin-bottom:16px;">
+            <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:#555; margin-bottom:10px;">What do these errors mean?</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; margin-bottom:12px;">
+              <div style="display:flex; align-items:flex-start; gap:7px;">
+                <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#ef4444; margin-top:3px; flex-shrink:0;"></span>
+                <div>
+                  <div style="font-size:10px; font-weight:700; color:#1a1a1a;">Broken</div>
+                  <div style="font-size:10px; color:#444; line-height:1.4;">Page no longer exists visitors see a 404. Fix or remove the link.</div>
+                </div>
+              </div>
+              <div style="display:flex; align-items:flex-start; gap:7px;">
+                <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#f97316; margin-top:3px; flex-shrink:0;"></span>
+                <div>
+                  <div style="font-size:10px; font-weight:700; color:#1a1a1a;">Server Error</div>
+                  <div style="font-size:10px; color:#444; line-height:1.4;">The linked site has technical problems. Usually temporary.</div>
+                </div>
+              </div>
+              <div style="display:flex; align-items:flex-start; gap:7px;">
+                <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#eab308; margin-top:3px; flex-shrink:0;"></span>
+                <div>
+                  <div style="font-size:10px; font-weight:700; color:#1a1a1a;">Blocked</div>
+                  <div style="font-size:10px; color:#444; line-height:1.4;">Works for real visitors but blocked automated tools (e.g. Facebook, LinkedIn). Safe to ignore.</div>
+                </div>
+              </div>
+              <div style="display:flex; align-items:flex-start; gap:7px;">
+                <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#6b7280; margin-top:3px; flex-shrink:0;"></span>
+                <div>
+                  <div style="font-size:10px; font-weight:700; color:#1a1a1a;">Failed to Load</div>
+                  <div style="font-size:10px; color:#444; line-height:1.4;">Checker couldn't reach it may be temporarily down or a mistyped URL.</div>
+                </div>
+              </div>
+            </div>
+            <div style="background:#fffbf0; border:1px solid #fde68a; border-radius:3px; padding:9px 12px;">
+              <div style="font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:#b45309; margin-bottom:4px;">Why the numbers might not be 100% accurate</div>
+              <div style="font-size:10px; color:#444; line-height:1.4;">Some sites block automated tools, so Blocked and Failed to Load counts may be inflated. Focus on fixing Broken links first, and manually verify any Blocked or Failed ones that look suspicious.</div>
+            </div>
+          </div>
           ${renderLinkGroup("Broken Links (4xx)", broken, "Broken")}
           ${renderLinkGroup("Server Errors (5xx)", serverError, "Server Error")}
           ${renderLinkGroup("Blocked", blocked, "Blocked")}
@@ -650,25 +716,35 @@ function generateContentCheckerSection(result: CrawlResult): string {
     if (!pageMap.has(key)) pageMap.set(key, []);
     pageMap.get(key)!.push(issue);
   }
-  const groups = [...pageMap.entries()].sort(([a], [b]) => a.length - b.length || a.localeCompare(b));
+  const groups = [...pageMap.entries()].sort(
+    ([a], [b]) => a.length - b.length || a.localeCompare(b),
+  );
 
   return `
     <div class="section">
       <h2 class="section-title">Content Checker</h2>
 
-      ${summary ? `
+      ${
+        summary
+          ? `
         <div class="callout" style="margin-bottom:14px;">
           <div class="callout-label">Summary</div>
           <div class="callout-text">${escapeHtml(summary)}</div>
         </div>
-      ` : ""}
+      `
+          : ""
+      }
 
-      ${hasPlaceholder ? `
+      ${
+        hasPlaceholder
+          ? `
         <div class="callout callout-warning" style="margin-bottom:14px;">
           <div class="callout-label">Warning</div>
           <div class="callout-text">Placeholder content (e.g. Lorem Ipsum) was detected on this site. Replace it with real content before launch.</div>
         </div>
-      ` : ""}
+      `
+          : ""
+      }
 
       <div class="stats-grid stats-grid-4">
         <div class="stat-card">
@@ -689,21 +765,34 @@ function generateContentCheckerSection(result: CrawlResult): string {
         </div>
       </div>
 
-      ${pagesChecked !== undefined ? `
+      ${
+        pagesChecked !== undefined
+          ? `
         <div style="font-size:11px;color:#6b7280;margin-bottom:12px;">Checked ${pagesChecked} page${pagesChecked !== 1 ? "s" : ""}</div>
-      ` : ""}
+      `
+          : ""
+      }
 
-      ${issues.length > 0
-        ? `
+      ${
+        issues.length > 0
+          ? `
           <div class="issue-list">
-            ${groups.map(([pageUrl, pageIssues]) => `
-              ${pageUrl ? `
+            ${groups
+              .map(
+                ([pageUrl, pageIssues]) => `
+              ${
+                pageUrl
+                  ? `
                 <div style="margin-top:12px;margin-bottom:6px;font-size:11px;color:#6b7280;">
                   Page: <a href="${escapeHtml(pageUrl)}" style="color:#2563eb;word-break:break-all;">${escapeHtml(pageUrl)}</a>
                   (${pageIssues.length} issue${pageIssues.length !== 1 ? "s" : ""})
                 </div>
-              ` : ""}
-              ${pageIssues.map((issue) => `
+              `
+                  : ""
+              }
+              ${pageIssues
+                .map(
+                  (issue) => `
                 <div class="issue-item">
                   <div class="issue-header">
                     <span class="label label-${issue.severity}">${escapeHtml(issue.severity)} severity</span>
@@ -713,12 +802,17 @@ function generateContentCheckerSection(result: CrawlResult): string {
                   ${issue.context ? `<div class="issue-body">"${escapeHtml(issue.context)}"</div>` : ""}
                   ${issue.suggestion ? `<div class="issue-suggestion">Suggestion: ${escapeHtml(issue.suggestion)}</div>` : ""}
                   ${issue.location ? `<div class="url-mono">Location: ${escapeHtml(issue.location)}</div>` : ""}
+                  ${issue.pageUrl ? `<div class="url-mono-found"><a href="${escapeHtml(issue.pageUrl)}" style="color:#2563eb;">View page →</a></div>` : ""}
                 </div>
-              `).join("")}
-            `).join("")}
+              `,
+                )
+                .join("")}
+            `,
+              )
+              .join("")}
           </div>
         `
-        : `<div class="empty-state"><span class="status-ok">No content issues found.</span></div>`
+          : `<div class="empty-state"><span class="status-ok">No content issues found.</span></div>`
       }
     </div>
   `;
@@ -739,67 +833,59 @@ function generateUIAdviceSection(result: CrawlResult): string {
     `;
   }
 
-  const { totalAdvice, desktopIssues, mobileIssues, tabletIssues, advice, executiveSummary, quickWins } = uiAdviceReport;
+  const { summary, improvements } = uiAdviceReport;
 
   return `
     <div class="section">
       <h2 class="section-title">UI/UX Advice</h2>
 
-      ${executiveSummary ? `
+      ${
+        summary
+          ? `
         <div class="callout" style="margin-bottom:14px;">
-          <div class="callout-label">Executive Summary</div>
-          <div class="callout-text">${escapeHtml(executiveSummary)}</div>
+          <div class="callout-label">Overview</div>
+          <div class="callout-text">${escapeHtml(summary)}</div>
         </div>
-      ` : ""}
+      `
+          : ""
+      }
 
-      ${quickWins && quickWins.length > 0 ? `
+      ${
+        improvements.length > 0
+          ? `
         <div class="quick-wins">
-          <div class="quick-wins-label">Quick Wins</div>
+          <div class="quick-wins-label">Improvement Opportunities</div>
           <ol>
-            ${quickWins.map((win) => `<li>${escapeHtml(win)}</li>`).join("")}
+            ${improvements.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
           </ol>
         </div>
-      ` : ""}
-
-      <div class="stats-grid stats-grid-4">
-        <div class="stat-card">
-          <div class="stat-value">${totalAdvice}</div>
-          <div class="stat-label">Total Items</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">${desktopIssues}</div>
-          <div class="stat-label">Desktop</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">${mobileIssues}</div>
-          <div class="stat-label">Mobile</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">${tabletIssues}</div>
-          <div class="stat-label">Tablet</div>
-        </div>
-      </div>
-
-      ${advice.length > 0
-        ? `
-          <div class="issue-list">
-            ${advice.map((item) => `
-              <div class="issue-item">
-                <div class="issue-header">
-                  <span class="label label-${item.severity}">${escapeHtml(item.severity)}</span>
-                  <span class="label">${escapeHtml(item.device)}</span>
-                  <span class="label">${escapeHtml(item.category)}</span>
-                </div>
-                ${item.issue ? `<div class="issue-title">${escapeHtml(item.issue)}</div>` : ""}
-                ${item.detail ? `<div class="issue-detail">${escapeHtml(item.detail)}</div>` : ""}
-                ${item.recommendation ? `<div class="issue-body"><strong>Recommendation:</strong> ${escapeHtml(item.recommendation)}</div>` : ""}
-                ${item.codeExample ? `<div class="code-block">${escapeHtml(item.codeExample)}</div>` : ""}
-              </div>
-            `).join("")}
-          </div>
-        `
-        : `<div class="empty-state"><span class="status-ok">No UI/UX improvements needed.</span></div>`
+      `
+          : `<div class="empty-state"><span class="status-ok">No UI/UX improvements identified.</span></div>`
       }
+    </div>
+  `;
+}
+
+/**
+ * Generate Wawai Partners offer section at end of report
+ */
+function generateWawaiOfferSection(): string {
+  return `
+    <div class="section" style="background:#f0f7ff; border:1px solid #bfdbfe; border-radius:6px; padding:18px 20px;">
+      <h2 style="font-size:13px; font-weight:700; color:#1e40af; margin-bottom:10px; letter-spacing:-0.1px;">Ready to Fix These Issues? Wawai Partners Can Help.</h2>
+      <p style="font-size:11px; color:#1e3a8a; line-height:1.6; margin-bottom:10px;">
+        This report has identified areas where your website can be improved from broken links and content errors to user experience gaps that may be costing you visitors and enquiries. Addressing these issues quickly can make a real difference to how your site performs and how potential customers perceive your business.
+      </p>
+      <p style="font-size:11px; color:#1e3a8a; line-height:1.6; margin-bottom:10px;">
+        Wawai Partners is a digital agency specialising in website optimisation, UX improvement, and content quality for businesses. Our team can review your full site, prioritise the fixes that matter most, and implement improvements in a structured, efficient way so you're not left guessing what to tackle first or spending time on issues that won't move the needle.
+      </p>
+      <p style="font-size:11px; color:#1e3a8a; line-height:1.6; margin-bottom:14px;">
+        Whether you need a quick clean-up or a more comprehensive website overhaul, we offer flexible engagements tailored to your goals and budget. Our work is practical, jargon-free, and focused on outcomes that matter to your business.
+      </p>
+      <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+        <a href="https://wawaipartners.com" style="display:inline-block; background:#1d4ed8; color:#fff; font-size:11px; font-weight:700; text-decoration:none; padding:8px 16px; border-radius:4px; letter-spacing:0.2px;">Contact Wawai Partners →</a>
+        <span style="font-size:10px; color:#3b82f6;">wawaipartners.com</span>
+      </div>
     </div>
   `;
 }

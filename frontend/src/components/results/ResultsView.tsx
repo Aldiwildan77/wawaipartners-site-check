@@ -302,7 +302,7 @@ export function ResultsView({
         </button>
         <button onClick={() => scrollToSection('ui_advice')} className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'>
           <div className='text-lg md:text-xl font-bold text-primary'>
-            {result.uiAdviceReport?.totalAdvice || 0}
+            {result.uiAdviceReport?.improvements.length || 0}
           </div>
           <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
             UI Tips

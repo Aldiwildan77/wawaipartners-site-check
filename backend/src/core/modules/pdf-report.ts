@@ -411,7 +411,7 @@ function buildReportContent(
       </div>
       <div class="meta-item">
         <span class="meta-label">Scan ID:</span>
-        <span class="meta-value">${scanId}</span>
+        <a href="https://sitecheck.wawaipartners.com/result/${scanId}" target="_blank" class="meta-value">${scanId}</a>
       </div>
       <div class="meta-item">
         <span class="meta-label">Completed:</span>
@@ -434,6 +434,22 @@ function buildReportContent(
     <!-- Detailed sections -->
     ${checksSections}
 
+    <!-- Wawai Partners offer -->
+    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:20px 22px;margin-top:32px;page-break-before:always;">
+      <div style="font-size:13pt;font-weight:700;color:#1e40af;margin-bottom:10px;">Ready to Fix These Issues? Wawai Partners Can Help.</div>
+      <p style="font-size:9.5pt;color:#1e3a8a;line-height:1.7;margin-bottom:10px;">
+        This report has identified areas where your website can be improved from broken links and content errors to user experience gaps that may be costing you visitors and enquiries. Addressing these issues quickly can make a real difference to how your site performs and how potential customers perceive your business.
+      </p>
+      <p style="font-size:9.5pt;color:#1e3a8a;line-height:1.7;margin-bottom:10px;">
+        Wawai Partners is a digital agency specialising in website optimisation, UX improvement, and content quality for businesses. Our team can review your full site, prioritise the fixes that matter most, and implement improvements in a structured, efficient way so you're not left guessing what to tackle first or spending time on issues that won't move the needle.
+      </p>
+      <p style="font-size:9.5pt;color:#1e3a8a;line-height:1.7;margin-bottom:16px;">
+        Whether you need a quick clean-up or a more comprehensive website overhaul, we offer flexible engagements tailored to your goals and budget. Our work is practical, jargon-free, and focused on outcomes that matter to your business.
+      </p>
+      <a href="https://wawaipartners.com" style="display:inline-block;background:#1d4ed8;color:#ffffff;font-size:10pt;font-weight:700;text-decoration:none;padding:9px 18px;border-radius:5px;">Contact Wawai Partners →</a>
+      <span style="font-size:9pt;color:#3b82f6;margin-left:16px;">wawaipartners.com</span>
+    </div>
+
     <div class="footer">
       <p><strong>Made with love by Wawai Partners</strong></p>
       <p>https://sitecheck.wawaipartners.com</p>
@@ -452,7 +468,7 @@ function buildReportContent(
 /** Five-card summary row */
 function buildSummaryCards(result: CrawlResult, totalLinkIssues: number): string {
   const contentIssues = result.contentReport?.totalIssues || 0;
-  const uiTips = result.uiAdviceReport?.totalAdvice || 0;
+  const uiTips = result.uiAdviceReport?.improvements.length || 0;
   const linksOk = result.linkReport?.ok || 0;
 
   return `
@@ -507,7 +523,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
     const gridClass = sitemapCount > 0 ? "stat-grid-2" : "stat-grid-2";
 
     sections.push(`
-      <div class="section">
+      <div class="section" style="page-break-before:always;">
         <div class="section-head">
           <div class="icon-badge">PG</div>
           <div>
@@ -562,7 +578,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
     };
 
     sections.push(`
-      <div class="section">
+      <div class="section" style="page-break-before:always;">
         <div class="section-head">
           <div class="icon-badge">LK</div>
           <div>
@@ -590,8 +606,46 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
           totalLinkIssues === 0
             ? `<div class="success-msg">All links are working correctly!</div>`
             : `
-          <div class="warn-box" style="margin-bottom:14px;">
-            <strong>Note:</strong> Some of these links might be blocking our crawler and therefore falsely marked as broken.
+          <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;margin-bottom:16px;">
+            <div style="font-size:9pt;font-weight:700;color:#111827;margin-bottom:10px;">What do these errors mean?</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+              <div style="display:flex;gap:8px;align-items:flex-start;">
+                <span style="margin-top:3px;width:8px;height:8px;border-radius:50%;background:#ef4444;flex-shrink:0;display:inline-block;"></span>
+                <div>
+                  <div style="font-size:8.5pt;font-weight:700;color:#dc2626;margin-bottom:2px;">Broken Link</div>
+                  <div style="font-size:8pt;color:#6b7280;line-height:1.5;">This link leads to a page that no longer exists. When a visitor clicks it, they will see a "Page Not Found" error. Update the link to the correct address or remove it entirely.</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:flex-start;">
+                <span style="margin-top:3px;width:8px;height:8px;border-radius:50%;background:#f97316;flex-shrink:0;display:inline-block;"></span>
+                <div>
+                  <div style="font-size:8.5pt;font-weight:700;color:#ea580c;margin-bottom:2px;">Server Error</div>
+                  <div style="font-size:8pt;color:#6b7280;line-height:1.5;">The linked website is having technical problems on their end. Visitors may see an error page. Usually temporary — if it persists, consider replacing the link.</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:flex-start;">
+                <span style="margin-top:3px;width:8px;height:8px;border-radius:50%;background:#eab308;flex-shrink:0;display:inline-block;"></span>
+                <div>
+                  <div style="font-size:8.5pt;font-weight:700;color:#a16207;margin-bottom:2px;">Blocked</div>
+                  <div style="font-size:8pt;color:#6b7280;line-height:1.5;">The link works for real visitors, but the website blocked our automated checker. Common for Facebook, LinkedIn, Instagram, and banking sites. You can safely ignore these.</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:flex-start;">
+                <span style="margin-top:3px;width:8px;height:8px;border-radius:50%;background:#6b7280;flex-shrink:0;display:inline-block;"></span>
+                <div>
+                  <div style="font-size:8.5pt;font-weight:700;color:#4b5563;margin-bottom:2px;">Failed to Load</div>
+                  <div style="font-size:8pt;color:#6b7280;line-height:1.5;">Our checker could not reach this link at all — it may be temporarily down, very slow, or the address is mistyped. Try clicking the link yourself to confirm.</div>
+                </div>
+              </div>
+            </div>
+            <div style="background:#fefce8;border:1px solid #fde68a;border-radius:6px;padding:10px 12px;">
+              <div style="font-size:8.5pt;font-weight:700;color:#a16207;margin-bottom:4px;">Why the numbers might not be 100% accurate</div>
+              <div style="font-size:8pt;color:#78350f;line-height:1.5;margin-bottom:6px;">Our checker works like an automated visitor browsing your site. Some websites — especially large platforms like Instagram, Facebook, LinkedIn, Google, or e-commerce sites — are designed to block automated tools. This means:</div>
+              <div style="font-size:8pt;color:#78350f;line-height:1.5;">• Links that are perfectly fine for real visitors may still appear as <strong>Blocked</strong> or <strong>Failed</strong> in this report.</div>
+              <div style="font-size:8pt;color:#78350f;line-height:1.5;">• The total "Issues" count may be slightly inflated. The actual number of real broken links is likely lower.</div>
+              <div style="font-size:8pt;color:#78350f;line-height:1.5;">• We recommend manually clicking any <strong>Blocked</strong> or <strong>Failed</strong> links yourself to confirm whether they are truly broken before making changes.</div>
+              <div style="font-size:8pt;color:#78350f;margin-top:6px;padding-top:6px;border-top:1px solid #fde68a;"><strong>Tip:</strong> Focus on fixing <strong style="color:#dc2626;">Broken</strong> links first — these directly impact your visitors.</div>
+            </div>
           </div>
           ${renderLinkCards(lr.broken, "broken", "Broken (404/410)")}
           ${renderLinkCards(lr.serverError, "server_error", "Server Error (5xx)")}
@@ -611,7 +665,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
     const lowCount = cr.issues.filter((i) => i.severity === "low").length;
 
     sections.push(`
-      <div class="section">
+      <div class="section" style="page-break-before:always;">
         <div class="section-head">
           <div class="icon-badge">CQ</div>
           <div>
@@ -624,7 +678,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
           cr.hasPlaceholder
             ? `
           <div class="warn-box">
-            <strong>Warning: Placeholder content detected</strong> — Lorem ipsum or similar filler text was found on one or more pages.
+            <strong>Warning: Placeholder content detected</strong> Lorem ipsum or similar filler text was found on one or more pages.
           </div>
         `
             : ""
@@ -652,6 +706,7 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
             ${issue.context ? `<div class="content-ctx">"${escapeHtml(issue.context)}"</div>` : ""}
             ${issue.suggestion ? `<div class="content-sug">Suggestion: ${escapeHtml(issue.suggestion)}</div>` : ""}
             ${issue.location ? `<div class="content-loc">${escapeHtml(issue.location)}</div>` : ""}
+            ${issue.pageUrl ? `<div class="content-loc" style="margin-top:4px;"><a href="${escapeHtml(issue.pageUrl)}" style="color:#2563eb;text-decoration:none;">${escapeHtml(issue.pageUrl)}</a></div>` : ""}
           </div>
         `,
                 )
@@ -664,78 +719,28 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
   // ── UI Advice ─────────────────────────────────────────────────────────
   if (result.uiAdviceReport) {
     const ur = result.uiAdviceReport;
-    const deviceLabel: Record<string, string> = {
-      desktop: "Desktop",
-      mobile: "Mobile",
-      tablet: "Tablet",
-      general: "General",
-    };
 
     sections.push(`
-      <div class="section">
+      <div class="section" style="page-break-before:always;">
         <div class="section-head">
           <div class="icon-badge">UI</div>
           <div>
             <div class="section-title">UI/UX Recommendations</div>
-            <div class="section-sub">${ur.summary || `${ur.totalAdvice} recommendation${ur.totalAdvice !== 1 ? "s" : ""} found`}</div>
+            <div class="section-sub">${ur.improvements.length} improvement${ur.improvements.length !== 1 ? "s" : ""} identified</div>
           </div>
         </div>
 
-        ${
-          ur.executiveSummary
-            ? `<div class="exec-box">${escapeHtml(ur.executiveSummary)}</div>`
-            : ""
-        }
-
-        <div class="stat-grid stat-grid-3" style="margin-bottom:14px;">
-          <div class="stat-card">
-            <div class="stat-label">Desktop</div>
-            <div class="stat-value stat-dark">${ur.desktopIssues}</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Mobile</div>
-            <div class="stat-value stat-dark">${ur.mobileIssues}</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Tablet</div>
-            <div class="stat-value stat-dark">${ur.tabletIssues}</div>
-          </div>
-        </div>
+        ${ur.summary ? `<div class="exec-box">${escapeHtml(ur.summary)}</div>` : ""}
 
         ${
-          ur.quickWins?.length > 0
+          ur.improvements.length > 0
             ? `
           <div class="qw-box">
-            <div class="qw-title">Quick Wins</div>
-            ${ur.quickWins.map((w, i) => `<div class="qw-item">${i + 1}. ${escapeHtml(w)}</div>`).join("")}
+            <div class="qw-title">Improvement Opportunities</div>
+            ${ur.improvements.map((item, i) => `<div class="qw-item">${i + 1}. ${escapeHtml(item)}</div>`).join("")}
           </div>
         `
-            : ""
-        }
-
-        ${
-          ur.advice.length === 0
-            ? `<div class="success-msg">No UI/UX issues detected!</div>`
-            : `
-          <div class="sub-label">Detailed Findings (${ur.advice.length})</div>
-          ${ur.advice
-            .map(
-              (item) => `
-            <div class="advice-card ${item.severity}">
-              <div class="advice-card-head">
-                <span class="type-badge" style="background:#f3f4f6;color:#374151;">${deviceLabel[item.device] || capitalize(item.device)}</span>
-                <span class="type-badge" style="background:#e0f2fe;color:#0284c7;">${capitalize(item.category.replace(/_/g, " "))}</span>
-                <span class="type-badge sb-${item.severity}">${capitalize(item.severity)}</span>
-              </div>
-              <div class="advice-issue">${escapeHtml(item.issue)}</div>
-              <div class="advice-detail">${escapeHtml(item.detail)}</div>
-              <div class="advice-rec">Fix: ${escapeHtml(item.recommendation)}</div>
-              ${item.codeExample ? `<div class="code-block">${escapeHtml(item.codeExample)}</div>` : ""}
-            </div>
-          `,
-            )
-            .join("")}
-        `
+            : `<div class="success-msg">No UI/UX improvements identified.</div>`
         }
       </div>
     `);

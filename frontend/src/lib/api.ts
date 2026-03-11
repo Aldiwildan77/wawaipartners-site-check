@@ -22,16 +22,6 @@ export interface ContentIssue {
   pageUrl?: string;
 }
 
-export interface UIAdviceItem {
-  device: string;
-  category: string;
-  severity: string;
-  issue: string;
-  recommendation: string;
-  detail?: string;
-  codeExample?: string;
-}
-
 export interface CrawlResult {
   visited: number;
   pageCount: number;
@@ -58,19 +48,21 @@ export interface CrawlResult {
     pagesChecked?: number;
   };
   uiAdviceReport?: {
-    totalAdvice: number;
-    desktopIssues: number;
-    mobileIssues: number;
-    tabletIssues: number;
     summary: string;
-    executiveSummary?: string;
-    quickWins?: string[];
-    advice: UIAdviceItem[];
+    improvements: string[];
   };
   /** Error message when the start URL could not be fetched */
   crawlError?: string;
   /** True when the site actively blocked the crawler */
   isBlocked?: boolean;
+  /** AI token usage metrics for checks that used LLM */
+  aiMetrics?: {
+    contentChecker?: { model: string; promptTokens: number; completionTokens: number; totalTokens: number };
+    uiAdvice?: { model: string; promptTokens: number; completionTokens: number; totalTokens: number };
+    totalPromptTokens: number;
+    totalCompletionTokens: number;
+    totalTokens: number;
+  };
 }
 
 // -- API request/response types --

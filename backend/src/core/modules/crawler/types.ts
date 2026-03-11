@@ -7,7 +7,7 @@ export interface CrawlOptions {
   checks?: CheckType[];
   /** Called after each page is crawled with current counts */
   onProgress?: (pagesVisited: number, maxPages: number) => void;
-  /** Optional external whitelist checker — if returns true, skip HTTP check and count link as OK (status 200) */
+  /** Optional external whitelist checker if returns true, skip HTTP check and count link as OK (status 200) */
   isURLWhitelisted?: (url: string) => Promise<boolean>;
 }
 
@@ -38,37 +38,25 @@ export interface ContentCheckReport {
   pagesChecked?: number;
 }
 
-export interface UIAdviceItem {
-  device: "desktop" | "mobile" | "tablet" | "general";
-  category:
-    | "layout"
-    | "navigation"
-    | "typography"
-    | "accessibility"
-    | "performance"
-    | "responsive"
-    | "ux"
-    | "visual_design"
-    | "content"
-    | "trust"
-    | "cta";
-  severity: "low" | "medium" | "high";
-  issue: string;
-  detail: string;
-  recommendation: string;
-  codeExample?: string;
-}
-
 export interface UIAdviceReport {
   url: string;
-  advice: UIAdviceItem[];
-  quickWins: string[];
-  executiveSummary: string;
-  totalAdvice: number;
-  desktopIssues: number;
-  mobileIssues: number;
-  tabletIssues: number;
   summary: string;
+  improvements: string[];
+}
+
+export interface AICheckMetrics {
+  model: string;
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+}
+
+export interface AIMetrics {
+  contentChecker?: AICheckMetrics;
+  uiAdvice?: AICheckMetrics;
+  totalPromptTokens: number;
+  totalCompletionTokens: number;
+  totalTokens: number;
 }
 
 /**
@@ -91,6 +79,8 @@ export interface CrawlResult {
   crawlError?: string;
   /** True when the site actively blocked the crawler (4xx rate-limit/firewall response) */
   isBlocked?: boolean;
+  /** AI token usage metrics for checks that used LLM */
+  aiMetrics?: AIMetrics;
 }
 
 export interface LinkReport {

@@ -1,6 +1,6 @@
+import { RedisClient } from "../../infrastructure/redis/redis-client.js";
 import { CreateURLListEntry, URLListCheckResult, URLListEntry } from "../entities/url-list.js";
 import { IURLListRepository } from "../repositories/url-list.js";
-import { RedisClient } from "../../infrastructure/redis/redis-client.js";
 
 const DOMAIN_CACHE_KEY = "url-lists:domains";
 const DOMAIN_CACHE_TTL = 60; // seconds
@@ -20,14 +20,12 @@ export class URLListService {
     try {
       const parsed = new URL(url);
       hostname = parsed.hostname.toLowerCase();
-      normalized = (parsed.origin + parsed.pathname)
-        .toLowerCase()
-        .replace(/\/$/, "");
+      normalized = (parsed.origin + parsed.pathname).toLowerCase().replace(/\/$/, "");
     } catch {
       return null;
     }
 
-    // 1. Check exact match (direct DB query — indexed)
+    // 1. Check exact match (direct DB query indexed)
     const exactMatch = await this.config.repository.findExact(normalized);
     if (exactMatch) {
       return {
@@ -55,24 +53,29 @@ export class URLListService {
     return null;
   }
 
-  async getAllEntries(filter?: { type?: 'whitelist' | 'blacklist' }): Promise<URLListEntry[]> {
+  async getAllEntries(filter?: { type?: "whitelist" | "blacklist" }): Promise<URLListEntry[]> {
     return this.config.repository.findAll(filter);
   }
 
   async getEntriesPaginated(
     limit: number,
     cursor?: string,
-    filter?: { type?: 'whitelist' | 'blacklist'; search?: string },
+    filter?: { type?: "whitelist" | "blacklist"; search?: string },
   ): Promise<{ entries: URLListEntry[]; nextCursor: string | null }> {
-    const { results, nextCursor } = await this.config.repository.findWithCursor(limit, cursor, filter);
+    const { results, nextCursor } = await this.config.repository.findWithCursor(
+      limit,
+      cursor,
+      filter,
+    );
     return { entries: results, nextCursor };
   }
 
   async createEntry(data: CreateURLListEntry): Promise<URLListEntry> {
     // Normalize value before storing
-    const normalizedValue = data.matchType === "domain"
-      ? data.value.toLowerCase().trim()
-      : data.value.toLowerCase().trim().replace(/\/$/, "");
+    const normalizedValue =
+      data.matchType === "domain"
+        ? data.value.toLowerCase().trim()
+        : data.value.toLowerCase().trim().replace(/\/$/, "");
 
     const entry = await this.config.repository.create({
       ...data,

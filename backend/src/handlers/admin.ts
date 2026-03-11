@@ -5,14 +5,14 @@ import QRCode from "qrcode";
 import { z } from "zod";
 import { AdminService } from "../core/modules/admin.js";
 import { AIUsageService } from "../core/modules/ai-usage.js";
-import { URLListService } from "../core/modules/url-list.js";
 import { AuthService } from "../core/modules/auth.js";
+import { URLListService } from "../core/modules/url-list.js";
+import { queueManager } from "../infrastructure/bullmq/queue-manager.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { Mailer } from "../infrastructure/mailer/mailer.js";
-import { queueManager } from "../infrastructure/bullmq/queue-manager.js";
 
 const KNOWN_QUEUES = ["sitecheck-crawl", "sitecheck-email"] as const;
-type KnownQueue = typeof KNOWN_QUEUES[number];
+type KnownQueue = (typeof KNOWN_QUEUES)[number];
 
 const COOKIE_ACCESS = "admin_session";
 const COOKIE_REFRESH = "admin_refresh";
@@ -110,7 +110,7 @@ class AdminHandler {
       {
         schema: {
           tags: ["Admin"],
-          summary: "Initiate admin login — sends OTP email",
+          summary: "Initiate admin login sends OTP email",
           body: z.object({
             email: z.string().email(),
           }),
@@ -420,7 +420,7 @@ class AdminHandler {
   /**
    * GET /api/admin/totp/setup
    * Check whether the authenticated user already has a confirmed TOTP secret.
-   * No side effects — does not generate or overwrite anything.
+   * No side effects does not generate or overwrite anything.
    */
   async handleTOTPSetup() {
     const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
@@ -455,7 +455,7 @@ class AdminHandler {
   /**
    * POST /api/admin/totp/setup
    * Generate a new TOTP secret and return the QR code.
-   * Overwrites any existing pending secret — only call after user explicitly chooses to replace.
+   * Overwrites any existing pending secret only call after user explicitly chooses to replace.
    */
   async handleTOTPSetupGenerate() {
     const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
@@ -725,7 +725,7 @@ class AdminHandler {
       {
         schema: {
           tags: ["Admin"],
-          summary: "Get submission metadata by ID — no result payload (admin only)",
+          summary: "Get submission metadata by ID no result payload (admin only)",
           params: z.object({
             id: z.string().uuid(),
           }),
@@ -1079,7 +1079,10 @@ class AdminHandler {
             queueName: z.string(),
           }),
           querystring: z.object({
-            status: z.enum(["active", "waiting", "completed", "failed", "delayed"]).optional().default("active"),
+            status: z
+              .enum(["active", "waiting", "completed", "failed", "delayed"])
+              .optional()
+              .default("active"),
             start: z.coerce.number().min(0).optional().default(0),
             end: z.coerce.number().min(0).optional().default(49),
           }),
@@ -1377,7 +1380,7 @@ class AdminHandler {
       async (req, reply) => {
         try {
           const { type, limit, cursor, search } = req.query;
-          const filter: { type?: 'whitelist' | 'blacklist'; search?: string } = {};
+          const filter: { type?: "whitelist" | "blacklist"; search?: string } = {};
           if (type) filter.type = type;
           if (search) filter.search = search;
           const result = await this.urlListService.getEntriesPaginated(

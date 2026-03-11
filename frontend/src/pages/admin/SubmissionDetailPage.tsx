@@ -455,6 +455,62 @@ export function SubmissionDetailPage() {
         </div>
       </div>
 
+      {/* AI Token Metrics */}
+      {!resultLoading && result?.aiMetrics && (
+        <div className='bg-surface rounded-lg border border-border p-6'>
+          <h2 className='text-base font-semibold text-text-primary mb-4'>AI Token Usage</h2>
+          <div className='grid grid-cols-2 md:grid-cols-4 gap-4'>
+            <div className='bg-background rounded-lg border border-border px-4 py-3'>
+              <p className='text-xs text-text-secondary uppercase tracking-wide mb-1'>Total Prompt</p>
+              <p className='text-xl font-bold text-text-primary'>
+                {result.aiMetrics.totalPromptTokens.toLocaleString()}
+              </p>
+            </div>
+            <div className='bg-background rounded-lg border border-border px-4 py-3'>
+              <p className='text-xs text-text-secondary uppercase tracking-wide mb-1'>Total Completion</p>
+              <p className='text-xl font-bold text-text-primary'>
+                {result.aiMetrics.totalCompletionTokens.toLocaleString()}
+              </p>
+            </div>
+            <div className='bg-background rounded-lg border border-border px-4 py-3'>
+              <p className='text-xs text-text-secondary uppercase tracking-wide mb-1'>Total Tokens</p>
+              <p className='text-xl font-bold text-primary'>
+                {result.aiMetrics.totalTokens.toLocaleString()}
+              </p>
+            </div>
+            <div className='bg-background rounded-lg border border-border px-4 py-3'>
+              <p className='text-xs text-text-secondary uppercase tracking-wide mb-1'>Checks with AI</p>
+              <p className='text-xl font-bold text-text-primary'>
+                {[result.aiMetrics.contentChecker, result.aiMetrics.uiAdvice].filter(Boolean).length}
+              </p>
+            </div>
+          </div>
+
+          {(result.aiMetrics.contentChecker || result.aiMetrics.uiAdvice) && (
+            <div className='mt-4 space-y-2'>
+              {result.aiMetrics.contentChecker && (
+                <div className='flex flex-wrap items-center gap-x-6 gap-y-1 text-sm border-t border-border pt-3'>
+                  <span className='font-medium text-text-primary w-36 shrink-0'>Content Checker</span>
+                  <span className='text-text-secondary'>Model: <span className='text-text-primary font-mono text-xs'>{result.aiMetrics.contentChecker.model}</span></span>
+                  <span className='text-text-secondary'>Prompt: <span className='text-text-primary'>{result.aiMetrics.contentChecker.promptTokens.toLocaleString()}</span></span>
+                  <span className='text-text-secondary'>Completion: <span className='text-text-primary'>{result.aiMetrics.contentChecker.completionTokens.toLocaleString()}</span></span>
+                  <span className='text-text-secondary'>Total: <span className='text-text-primary font-semibold'>{result.aiMetrics.contentChecker.totalTokens.toLocaleString()}</span></span>
+                </div>
+              )}
+              {result.aiMetrics.uiAdvice && (
+                <div className='flex flex-wrap items-center gap-x-6 gap-y-1 text-sm border-t border-border pt-3'>
+                  <span className='font-medium text-text-primary w-36 shrink-0'>UI/UX Advice</span>
+                  <span className='text-text-secondary'>Model: <span className='text-text-primary font-mono text-xs'>{result.aiMetrics.uiAdvice.model}</span></span>
+                  <span className='text-text-secondary'>Prompt: <span className='text-text-primary'>{result.aiMetrics.uiAdvice.promptTokens.toLocaleString()}</span></span>
+                  <span className='text-text-secondary'>Completion: <span className='text-text-primary'>{result.aiMetrics.uiAdvice.completionTokens.toLocaleString()}</span></span>
+                  <span className='text-text-secondary'>Total: <span className='text-text-primary font-semibold'>{result.aiMetrics.uiAdvice.totalTokens.toLocaleString()}</span></span>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Results */}
       {resultLoading ? (
         <div className='bg-surface rounded-lg border border-border p-12'>
