@@ -754,30 +754,50 @@ function generateUIAdviceSection(result) {
       </div>
     `;
     }
-    const { summary, improvements } = uiAdviceReport;
+    const simpleItems = uiAdviceReport.improvements ?? uiAdviceReport.quickWins ?? [];
+    const displaySummary = uiAdviceReport.executiveSummary ?? uiAdviceReport.summary;
     return `
     <div class="section">
       <h2 class="section-title">UI/UX Advice</h2>
 
-      ${summary
+      ${displaySummary
         ? `
         <div class="callout" style="margin-bottom:14px;">
           <div class="callout-label">Overview</div>
-          <div class="callout-text">${escapeHtml(summary)}</div>
+          <div class="callout-text">${escapeHtml(displaySummary)}</div>
         </div>
       `
         : ""}
 
-      ${improvements.length > 0
+      ${uiAdviceReport.advice && uiAdviceReport.advice.length > 0
         ? `
+        <div class="quick-wins">
+          <div class="quick-wins-label">Recommendations</div>
+          <ol>
+            ${uiAdviceReport.advice.map((item) => `<li><strong>[${item.severity}] ${escapeHtml(item.issue)}</strong><br/><span style="font-size:0.9em;opacity:0.85;">${escapeHtml(item.recommendation)}</span></li>`).join("")}
+          </ol>
+        </div>
+        ${simpleItems.length > 0
+            ? `
+        <div class="quick-wins" style="margin-top:12px;">
+          <div class="quick-wins-label">Quick Wins</div>
+          <ol>
+            ${simpleItems.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+          </ol>
+        </div>
+        `
+            : ""}
+      `
+        : simpleItems.length > 0
+            ? `
         <div class="quick-wins">
           <div class="quick-wins-label">Improvement Opportunities</div>
           <ol>
-            ${improvements.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+            ${simpleItems.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
           </ol>
         </div>
       `
-        : `<div class="empty-state"><span class="status-ok">No UI/UX improvements identified.</span></div>`}
+            : `<div class="empty-state"><span class="status-ok">No UI/UX improvements identified.</span></div>`}
     </div>
   `;
 }
