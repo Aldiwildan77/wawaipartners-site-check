@@ -316,7 +316,7 @@ function buildCrawlErrorBanner(crawlError: string, isBlocked?: boolean): string 
 
 function buildSummaryCards(result: CrawlResult, totalLinkIssues: number): string {
   const contentIssues = result.contentReport?.totalIssues || 0;
-  const uiTips = result.uiAdviceReport?.improvements.length || 0;
+  const uiTips = result.uiAdviceReport?.improvements?.length ?? result.uiAdviceReport?.advice?.length ?? result.uiAdviceReport?.totalAdvice ?? 0;
   const linksOk = result.linkReport?.ok || 0;
   return `
     <div class="stat-grid stat-grid-5" style="margin-bottom:28px;">
@@ -546,6 +546,9 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
   // ── UI Advice ─────────────────────────────────────────────────────────────
   if (result.uiAdviceReport) {
     const ur = result.uiAdviceReport;
+    const urItems = ur.improvements ?? ur.quickWins ?? [];
+    const urCount = urItems.length || ur.advice?.length || ur.totalAdvice || 0;
+    const urSummary = ur.executiveSummary ?? ur.summary;
 
     sections.push(`
       <div id="section-ui-advice" class="section">
@@ -553,17 +556,30 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
           <div class="icon-badge">UI</div>
           <div>
             <div class="section-title">UI/UX Recommendations</div>
-            <div class="section-sub">${ur.improvements.length} improvement${ur.improvements.length !== 1 ? 's' : ''} identified</div>
+            <div class="section-sub">${urCount} improvement${urCount !== 1 ? 's' : ''} identified</div>
           </div>
         </div>
-        ${ur.summary ? `<div class="exec-box">${escapeHtml(ur.summary)}</div>` : ''}
+        ${urSummary ? `<div class="exec-box">${escapeHtml(urSummary)}</div>` : ''}
         ${
-          ur.improvements.length > 0
+          ur.advice && ur.advice.length > 0
             ? `<div class="qw-box">
-                <div class="qw-title">Improvement Opportunities</div>
-                ${ur.improvements.map((item, i) => `<div class="qw-item">${i + 1}. ${escapeHtml(item)}</div>`).join('')}
+                <div class="qw-title">Recommendations</div>
+                ${ur.advice.map((item, i) => `<div class="qw-item"><strong>${i + 1}. [${item.severity}] ${escapeHtml(item.issue)}</strong><div style="font-size:8pt;margin-top:2px;opacity:0.8;">${escapeHtml(item.recommendation)}</div></div>`).join('')}
                </div>`
-            : `<div class="success-msg">No UI/UX improvements identified.</div>`
+            : urItems.length > 0
+              ? `<div class="qw-box">
+                  <div class="qw-title">Improvement Opportunities</div>
+                  ${urItems.map((item, i) => `<div class="qw-item">${i + 1}. ${escapeHtml(item)}</div>`).join('')}
+                 </div>`
+              : `<div class="success-msg">No UI/UX improvements identified.</div>`
+        }
+        ${
+          ur.advice && ur.advice.length > 0 && urItems.length > 0
+            ? `<div class="qw-box" style="margin-top:12px;">
+                <div class="qw-title">Quick Wins</div>
+                ${urItems.map((item, i) => `<div class="qw-item">${i + 1}. ${escapeHtml(item)}</div>`).join('')}
+               </div>`
+            : ''
         }
       </div>
     `);

@@ -49,7 +49,25 @@ export interface CrawlResult {
   };
   uiAdviceReport?: {
     summary: string;
-    improvements: string[];
+    // Old format
+    improvements?: string[];
+    // New format
+    advice?: Array<{
+      device: string;
+      category: string;
+      severity: string;
+      issue: string;
+      detail: string;
+      recommendation: string;
+      codeExample?: string;
+    }>;
+    quickWins?: string[];
+    executiveSummary?: string;
+    totalAdvice?: number;
+    desktopIssues?: number;
+    mobileIssues?: number;
+    tabletIssues?: number;
+    url?: string;
   };
   /** Error message when the start URL could not be fetched */
   crawlError?: string;

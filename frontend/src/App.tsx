@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { HomePage } from './pages/HomePage';
 import { ResultPage } from './pages/ResultPage';
 import { ShareResultPage } from './pages/ShareResultPage';
@@ -15,6 +15,13 @@ import { SetupTOTPPage } from './pages/admin/SetupTOTPPage';
 import { isAdminDomain } from './config/domains';
 import './index.css';
 
+/** Strips the /admin prefix and redirects — handles old bookmarked /admin/* URLs on the admin domain. */
+function StripAdminPrefix() {
+  const location = useLocation();
+  const newPath = location.pathname.replace(/^\/admin/, '') || '/';
+  return <Navigate to={newPath + location.search + location.hash} replace />;
+}
+
 function App() {
   if (isAdminDomain()) {
     return (
@@ -30,6 +37,9 @@ function App() {
           <Route path="url-lists" element={<URLListPage />} />
           <Route path="totp-setup" element={<SetupTOTPPage />} />
         </Route>
+        {/* Backward compat: redirect old /admin/* URLs to their unprefixed equivalents */}
+        <Route path="/admin" element={<Navigate to="/" replace />} />
+        <Route path="/admin/*" element={<StripAdminPrefix />} />
       </Routes>
     );
   }
