@@ -60,6 +60,9 @@ jobs:
           pnpm install --frozen-lockfile
 
       - name: Build frontend
+        env:
+          VITE_ADMIN_DOMAIN: ${{ secrets.VITE_ADMIN_DOMAIN }}
+          VITE_PUBLIC_DOMAIN: ${{ secrets.VITE_PUBLIC_DOMAIN }}
         run: |
           cd frontend
           pnpm build

@@ -8,12 +8,10 @@ export function isAdminDomain(): boolean {
 }
 
 /**
- * Convert an admin-relative path to the correct absolute path.
- *   On admin domain:  adminPath('/login') → '/login'
- *   On public/local:  adminPath('/login') → '/admin/login'
- *   adminPath('/')  → '/' or '/admin'
+ * Always returns an /admin-prefixed path — same on every domain.
+ *   adminPath('/login') → '/admin/login'
+ *   adminPath('/')      → '/admin'
  */
 export function adminPath(rel: string): string {
-  if (isAdminDomain()) return rel;
   return rel === '/' ? '/admin' : `/admin${rel}`;
 }
