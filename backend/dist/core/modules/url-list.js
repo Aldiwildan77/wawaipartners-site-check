@@ -11,14 +11,12 @@ export class URLListService {
         try {
             const parsed = new URL(url);
             hostname = parsed.hostname.toLowerCase();
-            normalized = (parsed.origin + parsed.pathname)
-                .toLowerCase()
-                .replace(/\/$/, "");
+            normalized = (parsed.origin + parsed.pathname).toLowerCase().replace(/\/$/, "");
         }
         catch {
             return null;
         }
-        // 1. Check exact match (direct DB query — indexed)
+        // 1. Check exact match (direct DB query indexed)
         const exactMatch = await this.config.repository.findExact(normalized);
         if (exactMatch) {
             return {

@@ -38,10 +38,10 @@ export class AIUsageService {
         ]);
         if (!creditsRes.ok) {
             const body = await creditsRes.text().catch(() => "(no body)");
-            throw new Error(`OpenRouter credits API error: ${creditsRes.status} — ${body}`);
+            throw new Error(`OpenRouter credits API error: ${creditsRes.status} ${body}`);
         }
         const creditsData = (await creditsRes.json());
-        // Activity endpoint requires a management key — degrade gracefully if unavailable,
+        // Activity endpoint requires a management key degrade gracefully if unavailable,
         // but throw if a date filter was provided so the caller gets a useful error.
         let activityData = { data: [] };
         if (activityRes.ok) {
@@ -49,7 +49,7 @@ export class AIUsageService {
         }
         else if (date) {
             const body = await activityRes.text().catch(() => "(no body)");
-            throw new Error(`OpenRouter activity API error: ${activityRes.status} — ${body}`);
+            throw new Error(`OpenRouter activity API error: ${activityRes.status} ${body}`);
         }
         const totalCredits = creditsData?.data?.total_credits ?? 0;
         const totalUsage = creditsData?.data?.total_usage ?? 0;

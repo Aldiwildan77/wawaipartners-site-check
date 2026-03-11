@@ -99,9 +99,9 @@ async function checkContentWithAI(html, url) {
     $stripped("script, style, noscript, svg").remove();
     const strippedHtml = $stripped.html()?.substring(0, env.CONTENT_TEXT_LIMIT) ?? "";
     if (!strippedHtml || strippedHtml.trim().length < 50) {
-        return [];
+        return { issues: [], metrics: null };
     }
-    const systemPrompt = `You are an expert proofreader. You detect spelling errors and grammar issues. You are thorough and precise — you always include the correction for each issue you find. You always produce valid JSON output and nothing else.`;
+    const systemPrompt = `You are an expert proofreader. You detect spelling errors and grammar issues. You are thorough and precise you always include the correction for each issue you find. You always produce valid JSON output and nothing else.`;
     const userPrompt = `Analyze the following HTML content from ${url}. Scripts and styles have been stripped; all visible content, structure, and attributes are preserved.
 
 HTML:
@@ -110,8 +110,8 @@ ${strippedHtml}
 """
 
 Identify ALL issues across these two categories:
-1. **Spelling errors** — misspelled words, typos
-2. **Grammar issues** — subject-verb agreement, tense inconsistency, sentence fragments, run-on sentences
+1. **Spelling errors** misspelled words, typos
+2. **Grammar issues** subject-verb agreement, tense inconsistency, sentence fragments, run-on sentences
 
 Return ONLY a JSON object (no markdown fences, no extra text) with this exact shape:
 
@@ -181,25 +181,30 @@ If no significant issues are found, return {"issues": []}.`;
                 duration_ms: llmDuration,
                 body: errorBody,
             });
-            return [];
+            return { issues: [], metrics: null };
         }
         logger.info("[content-checker] LLM response received", {
             status: response.status,
             duration_ms: llmDuration,
         });
         const data = (await response.json());
+        const promptTokens = data.usage?.prompt_tokens ?? 0;
+        const completionTokens = data.usage?.completion_tokens ?? 0;
+        const totalTokens = data.usage?.total_tokens ?? promptTokens + completionTokens;
+        const model = data.model || env.LLM_MODEL;
         logger.info("[content-checker] LLM token usage", {
-            model: data.model,
-            prompt_tokens: data.usage?.prompt_tokens,
-            completion_tokens: data.usage?.completion_tokens,
-            total_tokens: data.usage?.total_tokens,
+            model,
+            prompt_tokens: promptTokens,
+            completion_tokens: completionTokens,
+            total_tokens: totalTokens,
         });
+        const metrics = { model, promptTokens, completionTokens, totalTokens };
         const content = data.choices?.[0]?.message?.content;
         if (!content) {
             logger.warn("[content-checker] LLM returned empty content", {
                 finish_reason: data.choices?.[0]?.finish_reason,
             });
-            return [];
+            return { issues: [], metrics };
         }
         // Parse JSON response
         const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -207,11 +212,13 @@ If no significant issues are found, return {"issues": []}.`;
             logger.warn("[content-checker] LLM response did not contain valid JSON", {
                 content_preview: content.substring(0, 300),
             });
-            return [];
+            return { issues: [], metrics };
         }
         const result = JSON.parse(jsonMatch[0]);
-        logger.info("[content-checker] LLM parsed result", { issues_found: result.issues?.length ?? 0 });
-        return result.issues || [];
+        logger.info("[content-checker] LLM parsed result", {
+            issues_found: result.issues?.length ?? 0,
+        });
+        return { issues: result.issues || [], metrics };
     }
     catch (err) {
         const llmDuration = Date.now() - llmStart;
@@ -220,7 +227,7 @@ If no significant issues are found, return {"issues": []}.`;
             stack: err instanceof Error ? err.stack : undefined,
             duration_ms: llmDuration,
         });
-        return [];
+        return { issues: [], metrics: null };
     }
 }
 /**
@@ -231,10 +238,10 @@ export async function checkContent(html, url) {
     // Check for placeholder content (fast, no API call)
     const placeholderIssues = detectPlaceholderContent(text);
     // Check content quality with AI (slower, API call)
-    const aiIssues = await checkContentWithAI(html, url);
+    const aiResult = await checkContentWithAI(html, url);
     // Combine all issues (deduplicate by context to avoid regex + AI double-reporting the same thing)
     const seenContexts = new Set(placeholderIssues.map((i) => i.context?.toLowerCase()));
-    const filteredAiIssues = aiIssues.filter((i) => !i.context || !seenContexts.has(i.context.toLowerCase()));
+    const filteredAiIssues = aiResult.issues.filter((i) => !i.context || !seenContexts.has(i.context.toLowerCase()));
     // Tag every issue with the page URL where it was found
     const allIssues = [...placeholderIssues, ...filteredAiIssues].map((issue) => ({
         ...issue,
@@ -250,10 +257,13 @@ export async function checkContent(html, url) {
         summary = `Found ${allIssues.length} issue(s): ${highCount} high, ${mediumCount} medium, ${lowCount} low severity.`;
     }
     return {
-        url,
-        issues: allIssues,
-        totalIssues: allIssues.length,
-        hasPlaceholder,
-        summary,
+        report: {
+            url,
+            issues: allIssues,
+            totalIssues: allIssues.length,
+            hasPlaceholder,
+            summary,
+        },
+        aiMetrics: aiResult.metrics,
     };
 }

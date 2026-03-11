@@ -1,8 +1,8 @@
 import "@fastify/cookie";
 import QRCode from "qrcode";
 import { z } from "zod";
-import { logger } from "../infrastructure/logger/index.js";
 import { queueManager } from "../infrastructure/bullmq/queue-manager.js";
+import { logger } from "../infrastructure/logger/index.js";
 const KNOWN_QUEUES = ["sitecheck-crawl", "sitecheck-email"];
 const COOKIE_ACCESS = "admin_session";
 const COOKIE_REFRESH = "admin_refresh";
@@ -78,7 +78,7 @@ class AdminHandler {
         appRouter.post("/api/admin/login", {
             schema: {
                 tags: ["Admin"],
-                summary: "Initiate admin login — sends OTP email",
+                summary: "Initiate admin login sends OTP email",
                 body: z.object({
                     email: z.string().email(),
                 }),
@@ -354,7 +354,7 @@ class AdminHandler {
     /**
      * GET /api/admin/totp/setup
      * Check whether the authenticated user already has a confirmed TOTP secret.
-     * No side effects — does not generate or overwrite anything.
+     * No side effects does not generate or overwrite anything.
      */
     async handleTOTPSetup() {
         const appRouter = this.app.withTypeProvider();
@@ -384,7 +384,7 @@ class AdminHandler {
     /**
      * POST /api/admin/totp/setup
      * Generate a new TOTP secret and return the QR code.
-     * Overwrites any existing pending secret — only call after user explicitly chooses to replace.
+     * Overwrites any existing pending secret only call after user explicitly chooses to replace.
      */
     async handleTOTPSetupGenerate() {
         const appRouter = this.app.withTypeProvider();
@@ -607,7 +607,7 @@ class AdminHandler {
         appRouter.get("/api/admin/submissions/:id", {
             schema: {
                 tags: ["Admin"],
-                summary: "Get submission metadata by ID — no result payload (admin only)",
+                summary: "Get submission metadata by ID no result payload (admin only)",
                 params: z.object({
                     id: z.string().uuid(),
                 }),
@@ -909,7 +909,10 @@ class AdminHandler {
                     queueName: z.string(),
                 }),
                 querystring: z.object({
-                    status: z.enum(["active", "waiting", "completed", "failed", "delayed"]).optional().default("active"),
+                    status: z
+                        .enum(["active", "waiting", "completed", "failed", "delayed"])
+                        .optional()
+                        .default("active"),
                     start: z.coerce.number().min(0).optional().default(0),
                     end: z.coerce.number().min(0).optional().default(49),
                 }),

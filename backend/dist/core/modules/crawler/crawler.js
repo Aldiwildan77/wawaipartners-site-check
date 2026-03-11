@@ -27,6 +27,13 @@ export async function crawl(startUrl, options) {
     let sitemapUrlsFound = 0;
     let crawlError;
     let isBlocked = false;
+    // AI token usage accumulators
+    let contentCheckerMetrics = null;
+    let uiAdviceMetrics = null;
+    let contentPromptTokens = 0;
+    let contentCompletionTokens = 0;
+    let contentTotalTokens = 0;
+    let contentModel = "";
     const normalizedStartUrl = normalizeUrl(startUrl);
     const queue = [];
     // --- Phase 1: Crawl the start URL first and discover links from it ---
@@ -40,12 +47,20 @@ export async function crawl(startUrl, options) {
         emails.forEach((email) => allEmails.add(email));
         // Run content checker and UI advisor on the start URL
         if (shouldCheckContent) {
-            const pageReport = await checkContent(html, normalizedStartUrl);
+            const { report: pageReport, aiMetrics: pageAIMetrics } = await checkContent(html, normalizedStartUrl);
             allContentIssues.push(...pageReport.issues);
             contentPagesChecked++;
+            if (pageAIMetrics) {
+                contentPromptTokens += pageAIMetrics.promptTokens;
+                contentCompletionTokens += pageAIMetrics.completionTokens;
+                contentTotalTokens += pageAIMetrics.totalTokens;
+                contentModel = pageAIMetrics.model;
+            }
         }
         if (shouldCheckUI) {
-            uiAdviceReport = await analyzeUI(html, normalizedStartUrl);
+            const { report: uiReport, aiMetrics: uiAIMetrics } = await analyzeUI(html, normalizedStartUrl);
+            uiAdviceReport = uiReport;
+            uiAdviceMetrics = uiAIMetrics;
         }
         pages.push({ url: normalizedStartUrl, html, links });
         options.onProgress?.(visited.size, options.maxPages);
@@ -141,9 +156,15 @@ export async function crawl(startUrl, options) {
             emails.forEach((email) => allEmails.add(email));
             // Run content checker on additional pages up to configured limit
             if (shouldCheckContent && contentPagesChecked < env.CONTENT_CHECK_MAX_PAGES) {
-                const pageReport = await checkContent(html, current.url);
+                const { report: pageReport, aiMetrics: pageAIMetrics } = await checkContent(html, current.url);
                 allContentIssues.push(...pageReport.issues);
                 contentPagesChecked++;
+                if (pageAIMetrics) {
+                    contentPromptTokens += pageAIMetrics.promptTokens;
+                    contentCompletionTokens += pageAIMetrics.completionTokens;
+                    contentTotalTokens += pageAIMetrics.totalTokens;
+                    contentModel = pageAIMetrics.model;
+                }
             }
             pages.push({
                 url: current.url,
@@ -216,6 +237,27 @@ export async function crawl(startUrl, options) {
         crawled: pages.length,
         sitemapOnly: sitemapOnlyPages.length,
     });
+    // Build content checker metrics from accumulators
+    if (contentModel) {
+        contentCheckerMetrics = {
+            model: contentModel,
+            promptTokens: contentPromptTokens,
+            completionTokens: contentCompletionTokens,
+            totalTokens: contentTotalTokens,
+        };
+    }
+    // Build aggregated AI metrics
+    const totalPromptTokens = (contentCheckerMetrics?.promptTokens ?? 0) + (uiAdviceMetrics?.promptTokens ?? 0);
+    const totalCompletionTokens = (contentCheckerMetrics?.completionTokens ?? 0) + (uiAdviceMetrics?.completionTokens ?? 0);
+    const aiMetrics = contentCheckerMetrics || uiAdviceMetrics
+        ? {
+            contentChecker: contentCheckerMetrics ?? undefined,
+            uiAdvice: uiAdviceMetrics ?? undefined,
+            totalPromptTokens,
+            totalCompletionTokens,
+            totalTokens: totalPromptTokens + totalCompletionTokens,
+        }
+        : undefined;
     return {
         pages,
         visited: visited.size,
@@ -231,5 +273,6 @@ export async function crawl(startUrl, options) {
         linkReport: checkLinkResult,
         crawlError,
         isBlocked: isBlocked || undefined,
+        aiMetrics,
     };
 }
