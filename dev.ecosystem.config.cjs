@@ -10,6 +10,7 @@ module.exports = {
       wait_ready: true,
       listen_timeout: 15000,
       kill_timeout: 10000,
+      max_memory_restart: '300M',
       env: { NODE_ENV: 'production' },
     },
     {
@@ -17,10 +18,12 @@ module.exports = {
       name: 'sitecheck-worker',
       script: 'dist/cmd/worker.js',
       cwd: './backend',
-      instances: 1,          // scale up if needed — BullMQ Redis locking prevents duplicate job processing
+      instances: 1,          // keep at 1 — 4 GB RAM can't safely run 2 workers with Puppeteer
+      exec_mode: 'fork',     // explicit fork — worker is a queue consumer, not an HTTP server
       wait_ready: true,
       listen_timeout: 15000,
-      kill_timeout: 10000,
+      kill_timeout: 90000,   // allow in-flight crawls (up to 90 s) to finish before SIGKILL
+      max_memory_restart: '1500M',
       env: { NODE_ENV: 'production' },
     },
   ],
