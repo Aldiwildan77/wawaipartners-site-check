@@ -32,7 +32,7 @@ export function ConfirmationDialog({
     <div className='fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in'>
       <div className='bg-surface rounded-2xl border border-border shadow-2xl max-w-md w-full overflow-hidden animate-scale-in'>
         {/* Header */}
-        <div className='bg-gradient-to-br from-primary/10 to-orange-500/10 border-b border-border px-6 py-6 text-center animate-slide-down'>
+        <div className='bg-linear-to-br from-primary/10 to-orange-500/10 border-b border-border px-6 py-6 text-center animate-slide-down'>
           <h2 className='text-xl font-bold text-text-primary mb-2'>
             Confirm Your Scan
           </h2>

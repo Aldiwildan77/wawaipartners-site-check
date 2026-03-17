@@ -55,7 +55,7 @@ export function ScanForm({
       {/* Header */}
       <div className='text-center space-y-2 md:space-y-4 animate-slide-down'>
         <h1 className='text-2xl md:text-4xl lg:text-5xl font-bold'>
-          <span className='bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent'>
+          <span className='bg-linear-to-r from-primary via-accent to-primary bg-clip-text text-transparent'>
             Website Quality Check
           </span>
         </h1>
@@ -77,6 +77,7 @@ export function ScanForm({
               </p>
               <div className='relative'>
                 <input
+                  id='field-url'
                   type='url'
                   placeholder='Enter your website URL'
                   value={url}
@@ -147,6 +148,7 @@ export function ScanForm({
               </p>
               <div className='relative'>
                 <input
+                  id='field-email'
                   type='email'
                   required
                   placeholder='your@email.com'
