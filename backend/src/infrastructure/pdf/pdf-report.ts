@@ -674,10 +674,6 @@ function generateLinkCheckerSection(result: CrawlResult): string {
                 </div>
               </div>
             </div>
-            <div style="background:#fffbf0; border:1px solid #fde68a; border-radius:3px; padding:9px 12px;">
-              <div style="font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:#b45309; margin-bottom:4px;">Why the numbers might not be 100% accurate</div>
-              <div style="font-size:10px; color:#444; line-height:1.4;">Some sites block automated tools, so Blocked and Failed to Load counts may be inflated. Focus on fixing Broken links first, and manually verify any Blocked or Failed ones that look suspicious.</div>
-            </div>
           </div>
           ${renderLinkGroup("Broken Links (4xx)", broken, "Broken")}
           ${renderLinkGroup("Server Errors (5xx)", serverError, "Server Error")}
@@ -893,20 +889,20 @@ function generateUIAdviceSection(result: CrawlResult): string {
  */
 function generateWawaiOfferSection(): string {
   return `
-    <div class="section" style="background:#f0f7ff; border:1px solid #bfdbfe; border-radius:6px; padding:18px 20px;">
-      <h2 style="font-size:13px; font-weight:700; color:#1e40af; margin-bottom:10px; letter-spacing:-0.1px;">Ready to Fix These Issues? Wawai Partners Can Help.</h2>
-      <p style="font-size:11px; color:#1e3a8a; line-height:1.6; margin-bottom:10px;">
+    <div class="section" style="background:#ffffff; border:1px solid #cbd5e1; border-top:4px solid #0f2a4a; border-radius:2px; padding:18px 20px;">
+      <h2 style="font-size:13px; font-weight:700; color:#0f2a4a; margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid #e2e8f0; letter-spacing:-0.1px;">Ready to Fix These Issues? Wawai Partners Can Help.</h2>
+      <p style="font-size:11px; color:#374151; line-height:1.6; margin-bottom:10px;">
         This report has identified areas where your website can be improved from broken links and content errors to user experience gaps that may be costing you visitors and enquiries. Addressing these issues quickly can make a real difference to how your site performs and how potential customers perceive your business.
       </p>
-      <p style="font-size:11px; color:#1e3a8a; line-height:1.6; margin-bottom:10px;">
+      <p style="font-size:11px; color:#374151; line-height:1.6; margin-bottom:10px;">
         Wawai Partners is a digital agency specialising in website optimisation, UX improvement, and content quality for businesses. Our team can review your full site, prioritise the fixes that matter most, and implement improvements in a structured, efficient way so you're not left guessing what to tackle first or spending time on issues that won't move the needle.
       </p>
-      <p style="font-size:11px; color:#1e3a8a; line-height:1.6; margin-bottom:14px;">
+      <p style="font-size:11px; color:#374151; line-height:1.6; margin-bottom:14px;">
         Whether you need a quick clean-up or a more comprehensive website overhaul, we offer flexible engagements tailored to your goals and budget. Our work is practical, jargon-free, and focused on outcomes that matter to your business.
       </p>
       <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
-        <a href="https://wawaipartners.com" style="display:inline-block; background:#1d4ed8; color:#fff; font-size:11px; font-weight:700; text-decoration:none; padding:8px 16px; border-radius:4px; letter-spacing:0.2px;">Contact Wawai Partners →</a>
-        <span style="font-size:10px; color:#3b82f6;">wawaipartners.com</span>
+        <a href="https://wawaipartners.com" style="display:inline-block; background:#0f2a4a; color:#fff; font-size:11px; font-weight:700; text-decoration:none; padding:8px 16px; border-radius:2px; letter-spacing:0.2px;">Contact Wawai Partners →</a>
+        <span style="font-size:10px; color:#64748b;">wawaipartners.com</span>
       </div>
     </div>
   `;

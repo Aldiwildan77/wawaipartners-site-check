@@ -435,23 +435,23 @@ function buildReportContent(
     ${checksSections}
 
     <!-- Wawai Partners offer -->
-    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:20px 22px;margin-top:32px;page-break-before:always;">
-      <div style="font-size:13pt;font-weight:700;color:#1e40af;margin-bottom:10px;">Ready to Fix These Issues? Wawai Partners Can Help.</div>
-      <p style="font-size:9.5pt;color:#1e3a8a;line-height:1.7;margin-bottom:10px;">
+    <div style="background:#ffffff;border:1px solid #cbd5e1;border-top:4px solid #0f2a4a;border-radius:2px;padding:20px 22px;margin-top:32px;page-break-before:always;">
+      <div style="font-size:13pt;font-weight:700;color:#0f2a4a;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;">Ready to Fix These Issues? Wawai Partners Can Help.</div>
+      <p style="font-size:9.5pt;color:#374151;line-height:1.7;margin-bottom:10px;">
         This report has identified areas where your website can be improved from broken links and content errors to user experience gaps that may be costing you visitors and enquiries. Addressing these issues quickly can make a real difference to how your site performs and how potential customers perceive your business.
       </p>
-      <p style="font-size:9.5pt;color:#1e3a8a;line-height:1.7;margin-bottom:10px;">
+      <p style="font-size:9.5pt;color:#374151;line-height:1.7;margin-bottom:10px;">
         Wawai Partners is a digital agency specialising in website optimisation, UX improvement, and content quality for businesses. Our team can review your full site, prioritise the fixes that matter most, and implement improvements in a structured, efficient way so you're not left guessing what to tackle first or spending time on issues that won't move the needle.
       </p>
-      <p style="font-size:9.5pt;color:#1e3a8a;line-height:1.7;margin-bottom:16px;">
+      <p style="font-size:9.5pt;color:#374151;line-height:1.7;margin-bottom:16px;">
         Whether you need a quick clean-up or a more comprehensive website overhaul, we offer flexible engagements tailored to your goals and budget. Our work is practical, jargon-free, and focused on outcomes that matter to your business.
       </p>
-      <a href="https://wawaipartners.com" style="display:inline-block;background:#1d4ed8;color:#ffffff;font-size:10pt;font-weight:700;text-decoration:none;padding:9px 18px;border-radius:5px;">Contact Wawai Partners →</a>
-      <span style="font-size:9pt;color:#3b82f6;margin-left:16px;">wawaipartners.com</span>
+      <a href="https://wawaipartners.com" style="display:inline-block;background:#0f2a4a;color:#ffffff;font-size:10pt;font-weight:700;text-decoration:none;padding:9px 18px;border-radius:2px;">Contact Wawai Partners →</a>
+      <span style="font-size:9pt;color:#64748b;margin-left:16px;">wawaipartners.com</span>
     </div>
 
     <div class="footer">
-      <p><strong>Made with love by Wawai Partners</strong></p>
+      <p><strong>Developed by Wawai Partners</strong></p>
       <p>https://sitecheck.wawaipartners.com</p>
     </div>
 
@@ -641,14 +641,6 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
                   <div style="font-size:8pt;color:#6b7280;line-height:1.5;">Our checker could not reach this link at all it may be temporarily down, very slow, or the address is mistyped. Try clicking the link yourself to confirm.</div>
                 </div>
               </div>
-            </div>
-            <div style="background:#fefce8;border:1px solid #fde68a;border-radius:6px;padding:10px 12px;">
-              <div style="font-size:8.5pt;font-weight:700;color:#a16207;margin-bottom:4px;">Why the numbers might not be 100% accurate</div>
-              <div style="font-size:8pt;color:#78350f;line-height:1.5;margin-bottom:6px;">Our checker works like an automated visitor browsing your site. Some websites especially large platforms like Instagram, Facebook, LinkedIn, Google, or e-commerce sites are designed to block automated tools. This means:</div>
-              <div style="font-size:8pt;color:#78350f;line-height:1.5;">• Links that are perfectly fine for real visitors may still appear as <strong>Blocked</strong> or <strong>Failed</strong> in this report.</div>
-              <div style="font-size:8pt;color:#78350f;line-height:1.5;">• The total "Issues" count may be slightly inflated. The actual number of real broken links is likely lower.</div>
-              <div style="font-size:8pt;color:#78350f;line-height:1.5;">• We recommend manually clicking any <strong>Blocked</strong> or <strong>Failed</strong> links yourself to confirm whether they are truly broken before making changes.</div>
-              <div style="font-size:8pt;color:#78350f;margin-top:6px;padding-top:6px;border-top:1px solid #fde68a;"><strong>Tip:</strong> Focus on fixing <strong style="color:#dc2626;">Broken</strong> links first these directly impact your visitors.</div>
             </div>
           </div>
           ${renderLinkCards(lr.broken, "broken", "Broken (404/410)")}

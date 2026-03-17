@@ -12,9 +12,15 @@ const CHECK_LABELS: Record<string, string> = {
   ui_advice: 'Reviewing UI/UX',
 };
 
-export function ScanningState({ url, progress, status, checks }: ScanningStateProps) {
+export function ScanningState({
+  url,
+  progress,
+  status,
+  checks,
+}: ScanningStateProps) {
   const progressPercent = Math.min(Math.round(progress), 99);
-  const statusLabel = status === 'pending' ? 'Starting scan...' : 'Scanning in progress...';
+  const statusLabel =
+    status === 'pending' ? 'Starting scan...' : 'Scanning in progress...';
 
   return (
     <div className='w-full max-w-lg space-y-6 text-center px-4 animate-fade-in'>
@@ -67,6 +73,13 @@ export function ScanningState({ url, progress, status, checks }: ScanningStatePr
       <p className='text-xs text-text-secondary animate-fade-in [animation-delay:500ms]'>
         This usually takes 1-3 minutes depending on site size
       </p>
+
+      <button
+        className='w-full h-10 px-5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-sm md:text-base transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-sm cursor-pointer'
+        onClick={() => (window.location.href = '/')}
+      >
+        Back to Home
+      </button>
     </div>
   );
 }

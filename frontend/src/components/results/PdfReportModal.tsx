@@ -296,7 +296,10 @@ const REPORT_CSS = `
 
 // ─── HTML builders (mirror backend pdf-report.ts) ────────────────────────────
 
-function buildCrawlErrorBanner(crawlError: string, isBlocked?: boolean): string {
+function buildCrawlErrorBanner(
+  crawlError: string,
+  isBlocked?: boolean,
+): string {
   const bg = isBlocked ? '#fefce8' : '#fef2f2';
   const border = isBlocked ? '#f59e0b' : '#ef4444';
   const color = isBlocked ? '#78350f' : '#991b1b';
@@ -314,9 +317,16 @@ function buildCrawlErrorBanner(crawlError: string, isBlocked?: boolean): string 
   `;
 }
 
-function buildSummaryCards(result: CrawlResult, totalLinkIssues: number): string {
+function buildSummaryCards(
+  result: CrawlResult,
+  totalLinkIssues: number,
+): string {
   const contentIssues = result.contentReport?.totalIssues || 0;
-  const uiTips = result.uiAdviceReport?.improvements?.length ?? result.uiAdviceReport?.advice?.length ?? result.uiAdviceReport?.totalAdvice ?? 0;
+  const uiTips =
+    result.uiAdviceReport?.improvements?.length ??
+    result.uiAdviceReport?.advice?.length ??
+    result.uiAdviceReport?.totalAdvice ??
+    0;
   const linksOk = result.linkReport?.ok || 0;
   return `
     <div class="stat-grid stat-grid-5" style="margin-bottom:28px;">
@@ -344,7 +354,10 @@ function buildSummaryCards(result: CrawlResult, totalLinkIssues: number): string
   `;
 }
 
-function buildChecksSections(result: CrawlResult, totalLinkIssues: number): string {
+function buildChecksSections(
+  result: CrawlResult,
+  totalLinkIssues: number,
+): string {
   const sections: string[] = [];
 
   // ── Page Counter ──────────────────────────────────────────────────────────
@@ -396,7 +409,12 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
     const lr = result.linkReport;
 
     const renderLinkCards = (
-      links: Array<{ url: string; httpCode: number; httpCodeText?: string; foundOn?: string }>,
+      links: Array<{
+        url: string;
+        httpCode: number;
+        httpCodeText?: string;
+        foundOn?: string;
+      }>,
       typeKey: string,
       typeLabel: string,
     ) => {
@@ -469,14 +487,6 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
                   <div style="font-size:8pt;color:#6b7280;line-height:1.5;">Our checker could not reach this link at all — it may be temporarily down, very slow, or the address is mistyped. Try clicking the link yourself to confirm.</div>
                 </div>
               </div>
-            </div>
-            <div style="background:#fefce8;border:1px solid #fde68a;border-radius:6px;padding:10px 12px;">
-              <div style="font-size:8.5pt;font-weight:700;color:#a16207;margin-bottom:4px;">Why the numbers might not be 100% accurate</div>
-              <div style="font-size:8pt;color:#78350f;line-height:1.5;margin-bottom:6px;">Our checker works like an automated visitor browsing your site. Some websites — especially large platforms like Instagram, Facebook, LinkedIn, Google, or e-commerce sites — are designed to block automated tools. This means:</div>
-              <div style="font-size:8pt;color:#78350f;line-height:1.5;">• Links that are perfectly fine for real visitors may still appear as <strong>Blocked</strong> or <strong>Failed</strong> in this report.</div>
-              <div style="font-size:8pt;color:#78350f;line-height:1.5;">• The total "Issues" count may be slightly inflated. The actual number of real broken links is likely lower.</div>
-              <div style="font-size:8pt;color:#78350f;line-height:1.5;">• We recommend manually clicking any <strong>Blocked</strong> or <strong>Failed</strong> links yourself to confirm whether they are truly broken before making changes.</div>
-              <div style="font-size:8pt;color:#78350f;margin-top:6px;padding-top:6px;border-top:1px solid #fde68a;"><strong>Tip:</strong> Focus on fixing <strong style="color:#dc2626;">Broken</strong> links first — these directly impact your visitors.</div>
             </div>
           </div>
           ${renderLinkCards(lr.broken, 'broken', 'Broken (404/410)')}
@@ -597,8 +607,8 @@ function buildChecksSections(result: CrawlResult, totalLinkIssues: number): stri
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          ${result.emails!
-            .map(
+          ${result
+            .emails!.map(
               (e) =>
                 `<span style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:4px;padding:4px 10px;font-family:'Courier New',Courier,monospace;font-size:8.5pt;color:#374151;">${escapeHtml(e)}</span>`,
             )
@@ -630,7 +640,10 @@ function buildReportHtml(
   const summaryCards = buildSummaryCards(result, totalLinkIssues);
   const checksSections = buildChecksSections(result, totalLinkIssues);
 
-  const filename = url.replace(/^https?:\/\//, '').replace(/\/$/, '').replace(/[^a-zA-Z0-9.-]/g, '-');
+  const filename = url
+    .replace(/^https?:\/\//, '')
+    .replace(/\/$/, '')
+    .replace(/[^a-zA-Z0-9.-]/g, '-');
 
   return `<!DOCTYPE html>
 <html>
@@ -681,7 +694,7 @@ function buildReportHtml(
     ${checksSections}
 
     <div class="footer">
-      <p><strong>Made with love by Wawai Partners</strong></p>
+      <p><strong>Developed by Wawai Partners</strong></p>
       <p>https://sitecheck.wawaipartners.com</p>
     </div>
   </div>

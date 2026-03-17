@@ -2,7 +2,7 @@ export function Footer() {
   return (
     <div className='w-full bg-background/80 backdrop-blur-sm border-t border-border py-3 mt-8'>
       <p className='text-xs text-text-secondary text-center'>
-        Made with love by{' '}
+        Developed by{' '}
         <a
           href='https://wawaipartners.com'
           target='_blank'

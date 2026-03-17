@@ -60,8 +60,9 @@ export function ScanForm({
           </span>
         </h1>
         <p className='text-text-secondary text-sm md:text-lg max-w-2xl mx-auto px-2 mb-7 md:mb-0'>
-          Get a free, comprehensive quality report for your website. Find broken
-          links, content issues, and UX improvements in minutes.
+          Receive a comprehensive, complimentary quality report for your
+          website. Identify broken links, content issues, and UI/UX improvements
+          within minutes.
         </p>
       </div>
 
@@ -71,9 +72,12 @@ export function ScanForm({
           <div className='flex flex-col gap-3'>
             {/* URL Input */}
             <div className='relative'>
+              <p className='text-text-secondary text-xs md:text-sm mb-2'>
+                Website URL
+              </p>
               <input
                 type='url'
-                placeholder='Enter website URL...'
+                placeholder='Enter your website URL'
                 value={url}
                 required
                 onChange={(e) => onUrlChange(e.target.value)}
@@ -87,8 +91,8 @@ export function ScanForm({
                   urlError
                     ? 'border-red-500 focus:ring-red-500/50'
                     : urlValid && url.length > 0
-                    ? 'border-green-500 focus:ring-green-500/50'
-                    : 'border-border focus:ring-primary/50'
+                      ? 'border-green-500 focus:ring-green-500/50'
+                      : 'border-border focus:ring-primary/50'
                 }`}
               />
               {url.length > 0 && (
@@ -130,12 +134,15 @@ export function ScanForm({
             {/* URL Error Message */}
             {urlError && (
               <p className='text-xs text-red-400 -mt-2 px-1'>
-                Please enter a valid URL (e.g., example.com)
+                Please provide a valid URL (e.g., example.com)
               </p>
             )}
 
             {/* Email Input */}
             <div className='relative'>
+              <p className='text-text-secondary text-xs md:text-sm mb-2'>
+                Email Address
+              </p>
               <input
                 type='email'
                 required
@@ -152,8 +159,8 @@ export function ScanForm({
                   emailError
                     ? 'border-red-500 focus:ring-red-500/50'
                     : emailValid && email.length > 0
-                    ? 'border-green-500 focus:ring-green-500/50'
-                    : 'border-border focus:ring-primary/50'
+                      ? 'border-green-500 focus:ring-green-500/50'
+                      : 'border-border focus:ring-primary/50'
                 }`}
               />
               {email.length > 0 && (
@@ -195,14 +202,15 @@ export function ScanForm({
             {/* Email Error Message */}
             {emailError && (
               <p className='text-xs text-red-400 -mt-2 px-1'>
-                Please enter a valid email address
+                Please provide a valid email address
               </p>
             )}
 
             {/* Check Selection */}
             <div className='space-y-2 pt-1'>
               <p className='text-xs text-text-secondary px-1'>
-                Select checks to run <span className='text-red-400'>*</span>
+                Select analyses to perform{' '}
+                <span className='text-red-400'>*</span>
               </p>
               <div className='flex flex-wrap gap-2'>
                 {availableChecks.map((check) => {
@@ -228,7 +236,7 @@ export function ScanForm({
               </div>
               {checksError && (
                 <p className='text-xs text-red-400 px-1'>
-                  Please select at least one check
+                  Please select at least one analysis
                 </p>
               )}
             </div>
@@ -239,7 +247,7 @@ export function ScanForm({
               disabled={!isFormValid}
               className='w-full h-10 px-5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-sm md:text-base transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-sm mt-1 cursor-pointer'
             >
-              Scan Now
+              Begin Scan
             </button>
           </div>
         </div>
@@ -259,7 +267,7 @@ export function ScanForm({
           >
             <path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'></path>
           </svg>
-          No account required
+          No registration required
         </span>
         <span className='flex items-center gap-1'>
           <svg
@@ -273,7 +281,7 @@ export function ScanForm({
           >
             <polyline points='20 6 9 17 4 12'></polyline>
           </svg>
-          100% free
+          Complimentary service
         </span>
         <span className='flex items-center gap-1'>
           <svg
@@ -288,7 +296,7 @@ export function ScanForm({
             <circle cx='12' cy='12' r='10'></circle>
             <polyline points='12 6 12 12 16 14'></polyline>
           </svg>
-          Results in minutes
+          Results within minutes
         </span>
       </div>
     </div>

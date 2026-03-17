@@ -54,7 +54,10 @@ function getHttpDescription(code: number): string | null {
 export function LinkChecker({ report }: LinkCheckerProps) {
   const issues: Array<LinkItem & { type: IssueType }> = [
     ...report.broken.map((item) => ({ ...item, type: 'broken' as const })),
-    ...report.serverError.map((item) => ({ ...item, type: 'server_error' as const })),
+    ...report.serverError.map((item) => ({
+      ...item,
+      type: 'server_error' as const,
+    })),
     ...report.blocked.map((item) => ({ ...item, type: 'blocked' as const })),
     ...report.failed.map((item) => ({ ...item, type: 'failed' as const })),
   ];
@@ -84,7 +87,9 @@ export function LinkChecker({ report }: LinkCheckerProps) {
               </div>
             </div>
             <div className='bg-background px-4 py-3 rounded-lg'>
-              <div className='text-sm text-text-secondary'>Potential Issues</div>
+              <div className='text-sm text-text-secondary'>
+                Potential Issues
+              </div>
               <div className='text-2xl font-semibold text-red-500'>
                 {issues.length}
               </div>
@@ -98,59 +103,68 @@ export function LinkChecker({ report }: LinkCheckerProps) {
               </h4>
 
               <div className='bg-background rounded-lg p-3 border border-border space-y-3 mb-2'>
-                <p className='text-xs font-semibold text-text-primary'>What do these errors mean?</p>
+                <p className='text-xs font-semibold text-text-primary'>
+                  What do these errors mean?
+                </p>
                 <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
                   <div className='flex items-start gap-2.5'>
                     <span className='mt-1 w-2.5 h-2.5 rounded-full bg-red-500 shrink-0' />
                     <div>
-                      <p className='text-xs font-semibold text-red-500 mb-0.5'>Broken Link</p>
+                      <p className='text-xs font-semibold text-red-500 mb-0.5'>
+                        Broken Link
+                      </p>
                       <p className='text-xs text-text-secondary leading-relaxed'>
-                        This link leads to a page that no longer exists. When a visitor clicks it, they will see a "Page Not Found" error. This is a real problem that needs to be fixed — either update the link to the correct address or remove it entirely.
+                        This link leads to a page that no longer exists. When a
+                        visitor clicks it, they will see a "Page Not Found"
+                        error. This is a real problem that needs to be fixed —
+                        either update the link to the correct address or remove
+                        it entirely.
                       </p>
                     </div>
                   </div>
                   <div className='flex items-start gap-2.5'>
                     <span className='mt-1 w-2.5 h-2.5 rounded-full bg-orange-500 shrink-0' />
                     <div>
-                      <p className='text-xs font-semibold text-orange-500 mb-0.5'>Server Error</p>
+                      <p className='text-xs font-semibold text-orange-500 mb-0.5'>
+                        Server Error
+                      </p>
                       <p className='text-xs text-text-secondary leading-relaxed'>
-                        The linked website is having technical problems on their end. When visitors click this link, they may see an error page. This is usually temporary, but if it keeps happening, consider replacing the link with a more reliable source.
+                        The linked website is having technical problems on their
+                        end. When visitors click this link, they may see an
+                        error page. This is usually temporary, but if it keeps
+                        happening, consider replacing the link with a more
+                        reliable source.
                       </p>
                     </div>
                   </div>
                   <div className='flex items-start gap-2.5'>
                     <span className='mt-1 w-2.5 h-2.5 rounded-full bg-yellow-500 shrink-0' />
                     <div>
-                      <p className='text-xs font-semibold text-yellow-500 mb-0.5'>Blocked</p>
+                      <p className='text-xs font-semibold text-yellow-500 mb-0.5'>
+                        Blocked
+                      </p>
                       <p className='text-xs text-text-secondary leading-relaxed'>
-                        This link works fine for regular visitors, but the website actively blocked our automated checker. This is common for large platforms like Facebook, LinkedIn, or banking sites. You can safely ignore these — no action needed.
+                        This link works fine for regular visitors, but the
+                        website actively blocked our automated checker. This is
+                        common for large platforms like Facebook, LinkedIn, or
+                        banking sites. You can safely ignore these — no action
+                        needed.
                       </p>
                     </div>
                   </div>
                   <div className='flex items-start gap-2.5'>
                     <span className='mt-1 w-2.5 h-2.5 rounded-full bg-gray-500 shrink-0' />
                     <div>
-                      <p className='text-xs font-semibold text-gray-500 mb-0.5'>Failed to Load</p>
+                      <p className='text-xs font-semibold text-gray-500 mb-0.5'>
+                        Failed to Load
+                      </p>
                       <p className='text-xs text-text-secondary leading-relaxed'>
-                        Our checker could not reach this link at all — it may be temporarily down, very slow, or the address might be mistyped. Try clicking the link yourself to see if it opens. If it does not, it should be fixed or removed.
+                        Our checker could not reach this link at all — it may be
+                        temporarily down, very slow, or the address might be
+                        mistyped. Try clicking the link yourself to see if it
+                        opens. If it does not, it should be fixed or removed.
                       </p>
                     </div>
-                  </div>
-                </div>
-                <div className='pt-2 border-t border-border space-y-2'>
-                  <p className='text-xs text-text-secondary leading-relaxed'>
-                    <span className='font-medium text-text-primary'>Tip:</span> Focus on fixing <span className='text-red-500 font-medium'>Broken</span> links first — these directly impact your visitors. <span className='text-yellow-500 font-medium'>Blocked</span> links can usually be ignored as they are a limitation of automated checking, not a real issue on your site.
-                  </p>
-                  <div className='bg-yellow-500/10 border border-yellow-500/30 rounded-md p-2.5'>
-                    <p className='text-xs font-semibold text-yellow-600 dark:text-yellow-400 mb-1'>Why the numbers might not be 100% accurate</p>
-                    <p className='text-xs text-text-secondary leading-relaxed'>
-                      Our checker works like an automated visitor browsing your site. Some websites — especially large platforms like Instagram, Facebook, LinkedIn, Google, or e-commerce sites — are designed to block automated tools. This means:
-                    </p>
-                    <ul className='mt-1.5 space-y-1 text-xs text-text-secondary list-none'>
-                      <li className='flex items-start gap-1.5'><span className='shrink-0 mt-0.5'>•</span><span>Links that are perfectly fine for your real visitors may still appear as <span className='text-yellow-500 font-medium'>Blocked</span> or <span className='text-gray-500 font-medium'>Failed</span> in this report.</span></li>
-                      <li className='flex items-start gap-1.5'><span className='shrink-0 mt-0.5'>•</span><span>The total "Issues" count may be slightly inflated as a result. The actual number of real broken links is likely lower.</span></li>
-                      <li className='flex items-start gap-1.5'><span className='shrink-0 mt-0.5'>•</span><span>We recommend manually clicking any <span className='text-yellow-500 font-medium'>Blocked</span> or <span className='text-gray-500 font-medium'>Failed</span> links yourself to confirm whether they are truly broken before making changes.</span></li>
-                    </ul>
                   </div>
                 </div>
               </div>
@@ -170,7 +184,9 @@ export function LinkChecker({ report }: LinkCheckerProps) {
                       {issue.url}
                     </a>
                     <div className='flex items-center gap-2 text-xs'>
-                      <span className={`font-semibold ${SEVERITY_COLORS[issue.type]}`}>
+                      <span
+                        className={`font-semibold ${SEVERITY_COLORS[issue.type]}`}
+                      >
                         {issue.httpCodeText || `HTTP ${issue.httpCode}`}
                       </span>
                       <span className='text-text-secondary'>•</span>
