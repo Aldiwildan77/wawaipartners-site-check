@@ -1,6 +1,7 @@
 'use client';
 
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
+import { CopyToClipboard } from 'react-copy-to-clipboard-ts';
 import type { CrawlResult } from '../../lib/api';
 import { ContentChecker } from './ContentChecker';
 import { EmailsFound } from './EmailsFound';
@@ -41,12 +42,13 @@ export function ResultsView({
     ui_advice: false,
   });
   const [showRawJson, setShowRawJson] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [isRawResultCopied, setRawResultCopied] = useState(false);
+  const [isResultURLCopied, setResultURLCopied] = useState(false);
 
-  const handleCopy = () => {
+  const handleRawResultCopy = () => {
     navigator.clipboard.writeText(JSON.stringify(result, null, 2)).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setRawResultCopied(true);
+      setTimeout(() => setRawResultCopied(false), 2000);
     });
   };
 
@@ -57,9 +59,23 @@ export function ResultsView({
   const scrollToSection = (section: string) => {
     setExpandedSections((prev) => ({ ...prev, [section]: true }));
     setTimeout(() => {
-      document.getElementById(`section-${section}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document
+        .getElementById(`section-${section}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 50);
   };
+
+  useEffect(() => {
+    if (!isResultURLCopied) return;
+
+    const timeoutCopied = setTimeout(() => {
+      setResultURLCopied(false);
+    }, 2000);
+
+    return () => {
+      clearTimeout(timeoutCopied);
+    };
+  }, [isResultURLCopied]);
 
   const totalIssues =
     (result.linkReport?.broken?.length || 0) +
@@ -78,7 +94,12 @@ export function ResultsView({
     : '';
 
   return (
-    <div className={className ?? 'w-full max-w-full md:max-w-6xl py-8 md:py-12 space-y-6 md:space-y-8 animate-fade-in px-4'}>
+    <div
+      className={
+        className ??
+        'w-full max-w-full md:max-w-6xl py-8 md:py-12 space-y-6 md:space-y-8 animate-fade-in px-4'
+      }
+    >
       {/* Header */}
       <div className='mb-6 md:mb-8 animate-slide-down flex flex-col md:flex-row md:items-start md:justify-between gap-3 md:gap-x-4'>
         <div className='min-w-0 flex-1'>
@@ -103,11 +124,64 @@ export function ResultsView({
         <div className='flex flex-col items-start md:items-end gap-1.5 w-full md:w-auto shrink-0'>
           {/* Row 1: Queue, PDF, Raw */}
           <div className='flex items-center gap-1.5 w-full md:w-auto'>
-          {onQueue && (
+            {onQueue && (
+              <button
+                onClick={onQueue}
+                className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
+                title='View in Queue'
+              >
+                <svg
+                  width='13'
+                  height='13'
+                  viewBox='0 0 24 24'
+                  fill='none'
+                  stroke='currentColor'
+                  strokeWidth='2'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                >
+                  <circle cx='12' cy='12' r='3' />
+                  <path d='M19.07 4.93a10 10 0 0 1 0 14.14' />
+                  <path d='M4.93 4.93a10 10 0 0 0 0 14.14' />
+                </svg>
+                Queue
+              </button>
+            )}
+            {onPdf && (
+              <button
+                onClick={onPdf}
+                className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
+                title='Export as PDF'
+              >
+                <svg
+                  width='13'
+                  height='13'
+                  viewBox='0 0 24 24'
+                  fill='none'
+                  stroke='currentColor'
+                  strokeWidth='2'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                >
+                  <polyline points='6 9 6 2 18 2 18 9' />
+                  <path d='M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2' />
+                  <rect x='6' y='14' width='12' height='8' />
+                </svg>
+                PDF
+              </button>
+            )}
+            <CopyToClipboard
+              text={window.location.href}
+              onCopy={() => setResultURLCopied(true)}
+            >
+              <button className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium cursor-pointer'>
+                {isResultURLCopied ? 'Copied!' : 'Copy URL'}
+              </button>
+            </CopyToClipboard>
             <button
-              onClick={onQueue}
-              className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
-              title='View in Queue'
+              onClick={() => setShowRawJson((v) => !v)}
+              className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium cursor-pointer'
+              title='Toggle raw JSON'
             >
               <svg
                 width='13'
@@ -119,56 +193,11 @@ export function ResultsView({
                 strokeLinecap='round'
                 strokeLinejoin='round'
               >
-                <circle cx='12' cy='12' r='3' />
-                <path d='M19.07 4.93a10 10 0 0 1 0 14.14' />
-                <path d='M4.93 4.93a10 10 0 0 0 0 14.14' />
+                <polyline points='16 18 22 12 16 6' />
+                <polyline points='8 6 2 12 8 18' />
               </svg>
-              Queue
+              {showRawJson ? 'Hide' : 'Raw'}
             </button>
-          )}
-          {onPdf && (
-            <button
-              onClick={onPdf}
-              className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
-              title='Export as PDF'
-            >
-              <svg
-                width='13'
-                height='13'
-                viewBox='0 0 24 24'
-                fill='none'
-                stroke='currentColor'
-                strokeWidth='2'
-                strokeLinecap='round'
-                strokeLinejoin='round'
-              >
-                <polyline points='6 9 6 2 18 2 18 9' />
-                <path d='M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2' />
-                <rect x='6' y='14' width='12' height='8' />
-              </svg>
-              PDF
-            </button>
-          )}
-          <button
-            onClick={() => setShowRawJson((v) => !v)}
-            className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
-            title='Toggle raw JSON'
-          >
-            <svg
-              width='13'
-              height='13'
-              viewBox='0 0 24 24'
-              fill='none'
-              stroke='currentColor'
-              strokeWidth='2'
-              strokeLinecap='round'
-              strokeLinejoin='round'
-            >
-              <polyline points='16 18 22 12 16 6' />
-              <polyline points='8 6 2 12 8 18' />
-            </svg>
-            {showRawJson ? 'Hide' : 'Raw'}
-          </button>
           </div>
           {/* Row 2: admin toolbar slot */}
           {toolbarSlot && (
@@ -184,10 +213,10 @@ export function ResultsView({
         <div className='rounded-xl border border-border bg-[#1a1a1a] overflow-auto max-h-[60vh] animate-scale-in'>
           <div className='flex justify-end px-3 pt-2.5'>
             <button
-              onClick={handleCopy}
+              onClick={handleRawResultCopy}
               className='flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors bg-white/10 hover:bg-white/20 text-green-300'
             >
-              {copied ? (
+              {isRawResultCopied ? (
                 <>
                   <svg
                     width='12'
@@ -258,7 +287,10 @@ export function ResultsView({
 
       {/* Summary stats */}
       <div className='grid grid-cols-2 sm:grid-cols-5 gap-2 md:gap-4 animate-slide-up [animation-delay:100ms]'>
-        <button onClick={() => scrollToSection('page_counter')} className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'>
+        <button
+          onClick={() => scrollToSection('page_counter')}
+          className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'
+        >
           <div className='text-lg md:text-xl font-bold text-primary'>
             {result.pageCount}
           </div>
@@ -266,7 +298,10 @@ export function ResultsView({
             Pages
           </div>
         </button>
-        <button onClick={() => scrollToSection('link_checker')} className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'>
+        <button
+          onClick={() => scrollToSection('link_checker')}
+          className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'
+        >
           <div className='text-lg md:text-xl font-bold text-green-500'>
             {result.linkReport?.ok || 0}
           </div>
@@ -274,7 +309,10 @@ export function ResultsView({
             Links OK
           </div>
         </button>
-        <button onClick={() => scrollToSection('link_checker')} className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'>
+        <button
+          onClick={() => scrollToSection('link_checker')}
+          className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'
+        >
           <div
             className={`text-lg md:text-xl font-bold ${
               totalIssues > 0 ? 'text-red-400' : 'text-green-500'
@@ -286,7 +324,10 @@ export function ResultsView({
             Link Issues
           </div>
         </button>
-        <button onClick={() => scrollToSection('content_checker')} className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'>
+        <button
+          onClick={() => scrollToSection('content_checker')}
+          className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'
+        >
           <div
             className={`text-lg md:text-xl font-bold ${
               (result.contentReport?.totalIssues || 0) > 0
@@ -300,9 +341,15 @@ export function ResultsView({
             Content Issues
           </div>
         </button>
-        <button onClick={() => scrollToSection('ui_advice')} className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'>
+        <button
+          onClick={() => scrollToSection('ui_advice')}
+          className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'
+        >
           <div className='text-lg md:text-xl font-bold text-primary'>
-            {result.uiAdviceReport?.improvements?.length ?? result.uiAdviceReport?.advice?.length ?? result.uiAdviceReport?.totalAdvice ?? 0}
+            {result.uiAdviceReport?.improvements?.length ??
+              result.uiAdviceReport?.advice?.length ??
+              result.uiAdviceReport?.totalAdvice ??
+              0}
           </div>
           <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
             UI Tips
