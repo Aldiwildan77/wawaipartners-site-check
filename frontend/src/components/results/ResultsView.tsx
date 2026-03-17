@@ -174,8 +174,23 @@ export function ResultsView({
               text={window.location.href}
               onCopy={() => setResultURLCopied(true)}
             >
-              <button className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium cursor-pointer'>
-                {isResultURLCopied ? 'Copied!' : 'Copy URL'}
+              <button
+                disabled={isResultURLCopied}
+                className={`flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium ${isResultURLCopied ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
+              >
+                <svg
+                  xmlns='http://www.w3.org'
+                  width='10'
+                  height='10'
+                  fill='currentColor'
+                  viewBox='0 0 16 16'
+                >
+                  <path
+                    fill-rule='evenodd'
+                    d='M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V2Zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H6ZM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1H2Z'
+                  />
+                </svg>
+                {isResultURLCopied ? 'Result URL Copied!' : 'Share Results URL'}
               </button>
             </CopyToClipboard>
             <button
