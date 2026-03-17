@@ -71,47 +71,34 @@ export function ScanForm({
         <div className='bg-surface rounded-xl border border-border p-4 md:p-5 shadow-sm hover:shadow-md transition-shadow duration-300'>
           <div className='flex flex-col gap-3'>
             {/* URL Input */}
-            <div className='relative'>
+            <div>
               <p className='text-text-secondary text-xs md:text-sm mb-2'>
                 Website URL
               </p>
-              <input
-                type='url'
-                placeholder='Enter your website URL'
-                value={url}
-                required
-                onChange={(e) => onUrlChange(e.target.value)}
-                onBlur={() => setUrlTouched(true)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && isFormValid) {
-                    onSubmit();
-                  }
-                }}
-                className={`w-full h-10 bg-background border rounded-lg text-text-primary placeholder-text-secondary outline-none focus:ring-2 text-sm md:text-base px-3 pr-10 transition-colors ${
-                  urlError
-                    ? 'border-red-500 focus:ring-red-500/50'
-                    : urlValid && url.length > 0
-                      ? 'border-green-500 focus:ring-green-500/50'
-                      : 'border-border focus:ring-primary/50'
-                }`}
-              />
-              {url.length > 0 && (
-                <div className='absolute right-3 top-1/2 -translate-y-1/2'>
-                  {urlValid ? (
-                    <svg
-                      width='16'
-                      height='16'
-                      viewBox='0 0 24 24'
-                      fill='none'
-                      stroke='currentColor'
-                      strokeWidth='2'
-                      className='text-green-500'
-                    >
-                      <path d='M22 11.08V12a10 10 0 1 1-5.93-9.14'></path>
-                      <polyline points='22 4 12 14.01 9 11.01'></polyline>
-                    </svg>
-                  ) : (
-                    urlTouched && (
+              <div className='relative'>
+                <input
+                  type='url'
+                  placeholder='Enter your website URL'
+                  value={url}
+                  required
+                  onChange={(e) => onUrlChange(e.target.value)}
+                  onBlur={() => setUrlTouched(true)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && isFormValid) {
+                      onSubmit();
+                    }
+                  }}
+                  className={`w-full h-10 bg-background border rounded-lg text-text-primary placeholder-text-secondary outline-none focus:ring-2 text-sm md:text-base px-3 pr-10 transition-colors ${
+                    urlError
+                      ? 'border-red-500 focus:ring-red-500/50'
+                      : urlValid && url.length > 0
+                        ? 'border-green-500 focus:ring-green-500/50'
+                        : 'border-border focus:ring-primary/50'
+                  }`}
+                />
+                {url.length > 0 && (
+                  <div className='absolute right-3 top-1/2 -translate-y-1/2 flex items-center'>
+                    {urlValid ? (
                       <svg
                         width='16'
                         height='16'
@@ -119,16 +106,31 @@ export function ScanForm({
                         fill='none'
                         stroke='currentColor'
                         strokeWidth='2'
-                        className='text-red-500'
+                        className='text-green-500'
                       >
-                        <circle cx='12' cy='12' r='10'></circle>
-                        <line x1='15' y1='9' x2='9' y2='15'></line>
-                        <line x1='9' y1='9' x2='15' y2='15'></line>
+                        <path d='M22 11.08V12a10 10 0 1 1-5.93-9.14'></path>
+                        <polyline points='22 4 12 14.01 9 11.01'></polyline>
                       </svg>
-                    )
-                  )}
-                </div>
-              )}
+                    ) : (
+                      urlTouched && (
+                        <svg
+                          width='16'
+                          height='16'
+                          viewBox='0 0 24 24'
+                          fill='none'
+                          stroke='currentColor'
+                          strokeWidth='2'
+                          className='text-red-500'
+                        >
+                          <circle cx='12' cy='12' r='10'></circle>
+                          <line x1='15' y1='9' x2='9' y2='15'></line>
+                          <line x1='9' y1='9' x2='15' y2='15'></line>
+                        </svg>
+                      )
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* URL Error Message */}
@@ -139,47 +141,34 @@ export function ScanForm({
             )}
 
             {/* Email Input */}
-            <div className='relative'>
+            <div>
               <p className='text-text-secondary text-xs md:text-sm mb-2'>
                 Email Address
               </p>
-              <input
-                type='email'
-                required
-                placeholder='your@email.com'
-                value={email}
-                onChange={(e) => onEmailChange(e.target.value)}
-                onBlur={() => setEmailTouched(true)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && isFormValid) {
-                    onSubmit();
-                  }
-                }}
-                className={`w-full h-10 bg-background border rounded-lg text-text-primary placeholder-text-secondary outline-none focus:ring-2 text-sm md:text-base px-3 pr-10 transition-colors ${
-                  emailError
-                    ? 'border-red-500 focus:ring-red-500/50'
-                    : emailValid && email.length > 0
-                      ? 'border-green-500 focus:ring-green-500/50'
-                      : 'border-border focus:ring-primary/50'
-                }`}
-              />
-              {email.length > 0 && (
-                <div className='absolute right-3 top-1/2 -translate-y-1/2'>
-                  {emailValid ? (
-                    <svg
-                      width='16'
-                      height='16'
-                      viewBox='0 0 24 24'
-                      fill='none'
-                      stroke='currentColor'
-                      strokeWidth='2'
-                      className='text-green-500'
-                    >
-                      <path d='M22 11.08V12a10 10 0 1 1-5.93-9.14'></path>
-                      <polyline points='22 4 12 14.01 9 11.01'></polyline>
-                    </svg>
-                  ) : (
-                    emailTouched && (
+              <div className='relative'>
+                <input
+                  type='email'
+                  required
+                  placeholder='your@email.com'
+                  value={email}
+                  onChange={(e) => onEmailChange(e.target.value)}
+                  onBlur={() => setEmailTouched(true)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && isFormValid) {
+                      onSubmit();
+                    }
+                  }}
+                  className={`w-full h-10 bg-background border rounded-lg text-text-primary placeholder-text-secondary outline-none focus:ring-2 text-sm md:text-base px-3 pr-10 transition-colors ${
+                    emailError
+                      ? 'border-red-500 focus:ring-red-500/50'
+                      : emailValid && email.length > 0
+                        ? 'border-green-500 focus:ring-green-500/50'
+                        : 'border-border focus:ring-primary/50'
+                  }`}
+                />
+                {email.length > 0 && (
+                  <div className='absolute right-3 top-1/2 -translate-y-1/2 flex items-center'>
+                    {emailValid ? (
                       <svg
                         width='16'
                         height='16'
@@ -187,16 +176,31 @@ export function ScanForm({
                         fill='none'
                         stroke='currentColor'
                         strokeWidth='2'
-                        className='text-red-500'
+                        className='text-green-500'
                       >
-                        <circle cx='12' cy='12' r='10'></circle>
-                        <line x1='15' y1='9' x2='9' y2='15'></line>
-                        <line x1='9' y1='9' x2='15' y2='15'></line>
+                        <path d='M22 11.08V12a10 10 0 1 1-5.93-9.14'></path>
+                        <polyline points='22 4 12 14.01 9 11.01'></polyline>
                       </svg>
-                    )
-                  )}
-                </div>
-              )}
+                    ) : (
+                      emailTouched && (
+                        <svg
+                          width='16'
+                          height='16'
+                          viewBox='0 0 24 24'
+                          fill='none'
+                          stroke='currentColor'
+                          strokeWidth='2'
+                          className='text-red-500'
+                        >
+                          <circle cx='12' cy='12' r='10'></circle>
+                          <line x1='15' y1='9' x2='9' y2='15'></line>
+                          <line x1='9' y1='9' x2='15' y2='15'></line>
+                        </svg>
+                      )
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Email Error Message */}
