@@ -47,6 +47,7 @@ export default {
         "slide-down": "slide-down 0.5s ease-out",
         "scale-in": "scale-in 0.3s ease-out",
         "slide-in-right": "slide-in-right 0.5s ease-out",
+        "blink": "blink 1.5s step-start infinite",
       },
     },
   },
