@@ -228,7 +228,6 @@ async function startApiServer() {
   }
 
   // Declared before gracefulShutdown so the closure can reference it
-  // eslint-disable-next-line prefer-const
   let queuePollTimer: ReturnType<typeof setInterval> | undefined;
 
   // Graceful shutdown
