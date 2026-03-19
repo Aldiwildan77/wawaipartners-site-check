@@ -1,3 +1,27 @@
+/**
+ * PM2 Application Ecosystem — Production (Cloudways)
+ *
+ * Infrastructure (vmagent + VictoriaMetrics) is managed separately:
+ *   → see ecosystem.infra.config.cjs
+ *
+ * Common commands
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  pm2 start ecosystem.config.cjs           # first start
+ *  pm2 reload ecosystem.config.cjs          # zero-downtime reload (all)
+ *  pm2 reload ecosystem.config.cjs --only sitecheck-api     # API only
+ *  pm2 restart --update-env sitecheck-worker                # worker (picks up new env)
+ *  pm2 save                                 # persist process list across reboots
+ *  pm2 monit                                # live CPU/RAM monitor
+ *  pm2 logs                                 # tail all logs
+ *
+ * RAM budget at full load (~2.5 GB / 4 GB)
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  OS + Redis            ~700 MB
+ *  sitecheck-api  ×2    ~300 MB
+ *  sitecheck-worker ×1  ~1500 MB  (Puppeteer peak)
+ *  Headroom             ~1500 MB
+ */
+
 module.exports = {
   apps: [
     {
