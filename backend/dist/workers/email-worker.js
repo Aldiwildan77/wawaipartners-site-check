@@ -9,14 +9,14 @@ import { logger } from "../infrastructure/logger/index.js";
 export class EmailWorker extends BaseWorker {
     mailer;
     queueName;
-    constructor(queueName, mailer, concurrency = 10) {
+    constructor(queueName, mailer, concurrency = 10, metricsEnabled = false) {
         super(queueName, {
             concurrency,
             limiter: {
                 max: 20,
                 duration: 1000, // 20 emails per second max
             },
-        });
+        }, metricsEnabled);
         this.queueName = queueName;
         this.mailer = mailer;
     }

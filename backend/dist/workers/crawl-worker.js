@@ -1,8 +1,7 @@
 import { env } from "../config/index.js";
 import { crawl } from "../core/modules/crawler/crawler.js";
 import { generateScanReportPdf } from "../core/modules/pdf-report.js";
-import { queueManager } from "../infrastructure/bullmq/index.js";
-import { BaseWorker } from "../infrastructure/bullmq/index.js";
+import { BaseWorker, queueManager } from "../infrastructure/bullmq/index.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { pdfGenerator } from "../infrastructure/pdf/index.js";
 /**
@@ -14,15 +13,15 @@ export class CrawlWorker extends BaseWorker {
     queueName;
     emailQueueName;
     urlListService;
-    constructor(queueName, repository, emailQueueName, urlListService, concurrency = 3) {
-        super(queueName, {
+    constructor(crawlQueueName, emailQueueName, repository, urlListService, concurrency = 3, isMetricsEnabled = false) {
+        super(crawlQueueName, {
             concurrency,
             limiter: {
                 max: 5,
                 duration: 1000, // 5 crawls per second max
             },
-        });
-        this.queueName = queueName;
+        }, isMetricsEnabled);
+        this.queueName = crawlQueueName;
         this.repository = repository;
         this.emailQueueName = emailQueueName;
         this.urlListService = urlListService;
@@ -72,7 +71,10 @@ export class CrawlWorker extends BaseWorker {
             };
         }
         catch (error) {
-            logger.error("[CrawlWorker] Error processing crawl", { scanId, err: error.message });
+            logger.error("[CrawlWorker] Error processing crawl", {
+                scanId,
+                err: error.message,
+            });
             // Update scan with failure status
             await this.repository.update(scanId, {
                 status: "failed",
@@ -109,7 +111,10 @@ export class CrawlWorker extends BaseWorker {
                             logger.info("[CrawlWorker] PDF generated", { scanId });
                         }
                         catch (pdfError) {
-                            logger.error("[CrawlWorker] Failed to generate PDF", { scanId, err: pdfError.message });
+                            logger.error("[CrawlWorker] Failed to generate PDF", {
+                                scanId,
+                                err: pdfError.message,
+                            });
                             // Continue without PDF
                         }
                     }
@@ -137,7 +142,10 @@ export class CrawlWorker extends BaseWorker {
                 }
             }
             catch (error) {
-                logger.error("[CrawlWorker] Failed to queue email", { scanId, err: error.message });
+                logger.error("[CrawlWorker] Failed to queue email", {
+                    scanId,
+                    err: error.message,
+                });
             }
         }
     }

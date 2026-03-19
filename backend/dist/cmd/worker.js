@@ -5,6 +5,7 @@ import { URLListService } from "../core/modules/url-list.js";
 import { workerManager } from "../infrastructure/bullmq/index.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { Mailer } from "../infrastructure/mailer/mailer.js";
+import { startWorkerMetricsServer } from "../infrastructure/metrics/index.js";
 import { pdfGenerator } from "../infrastructure/pdf/index.js";
 import { RedisClient } from "../infrastructure/redis/redis-client.js";
 import { ScanRepository } from "../repositories/scan/repository.js";
@@ -68,18 +69,27 @@ async function startWorkers() {
     const urlListService = new URLListService({ repository: urlListRepository, cache: redis });
     // Initialize workers
     logger.info("[Worker] Initializing workers...");
-    const crawlWorker = new CrawlWorker(QUEUE_NAMES.CRAWL, scanRepository, QUEUE_NAMES.EMAIL, urlListService, 10);
-    const emailWorker = new EmailWorker(QUEUE_NAMES.EMAIL, mailer, 10);
+    const crawlWorker = new CrawlWorker(QUEUE_NAMES.CRAWL, QUEUE_NAMES.EMAIL, scanRepository, urlListService, env.CRAWL_WORKER_CONCURRENCY, env.METRICS_ENABLED);
+    const emailWorker = new EmailWorker(QUEUE_NAMES.EMAIL, mailer, env.EMAIL_WORKER_CONCURRENCY, env.METRICS_ENABLED);
     workerManager.registerWorker("crawl-worker", crawlWorker);
     workerManager.registerWorker("email-worker", emailWorker);
     logger.info("[Worker] Workers initialized and running", {
         crawlQueue: QUEUE_NAMES.CRAWL,
         emailQueue: QUEUE_NAMES.EMAIL,
     });
+    let metricsServer;
+    if (env.METRICS_ENABLED) {
+        metricsServer = startWorkerMetricsServer(env.WORKER_METRICS_PORT);
+        logger.info(`[Worker] Metrics server listening on 127.0.0.1:${env.WORKER_METRICS_PORT}`);
+    }
     // Graceful shutdown
     const gracefulShutdown = async (signal) => {
         logger.info(`[Worker] ${signal} received, starting graceful shutdown...`);
         try {
+            if (env.METRICS_ENABLED && metricsServer) {
+                await metricsServer?.close();
+                logger.info("[Worker] Metrics server closed");
+            }
             await workerManager.closeAll();
             logger.info("[Worker] All workers closed");
             if (env.ENABLE_PDF_GENERATION) {
@@ -102,7 +112,7 @@ async function startWorkers() {
     process.on("SIGINT", () => gracefulShutdown("SIGINT"));
     logger.info("[Worker] All workers started");
     if (process.send)
-        process.send('ready'); // signal PM2 wait_ready
+        process.send("ready"); // signal PM2 wait_ready
     logger.info("[Worker] Workers running - Press Ctrl+C to stop");
 }
 startWorkers().catch((err) => {
