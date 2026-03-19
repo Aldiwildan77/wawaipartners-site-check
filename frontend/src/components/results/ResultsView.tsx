@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard-ts';
 import type { CrawlResult } from '../../lib/api';
 import { ContentChecker } from './ContentChecker';
@@ -8,6 +8,11 @@ import { EmailsFound } from './EmailsFound';
 import { LinkChecker } from './LinkChecker';
 import { PageCounter } from './PageCounter';
 import { UIAdvice } from './UIAdvice';
+
+interface ResultShareEvent {
+  onShare?: () => void;
+  isShared: boolean;
+}
 
 interface ResultsViewProps {
   url: string;
@@ -18,6 +23,7 @@ interface ResultsViewProps {
   className?: string;
   onPdf?: () => void;
   onQueue?: () => void;
+  sharedEvent?: ResultShareEvent;
   toolbarSlot?: ReactNode;
 }
 
@@ -30,6 +36,7 @@ export function ResultsView({
   className,
   onPdf,
   onQueue,
+  sharedEvent,
   toolbarSlot,
 }: ResultsViewProps) {
   const [expandedSections, setExpandedSections] = useState<
@@ -43,7 +50,6 @@ export function ResultsView({
   });
   const [showRawJson, setShowRawJson] = useState(false);
   const [isRawResultCopied, setRawResultCopied] = useState(false);
-  const [isResultURLCopied, setResultURLCopied] = useState(false);
 
   const handleRawResultCopy = () => {
     navigator.clipboard.writeText(JSON.stringify(result, null, 2)).then(() => {
@@ -64,18 +70,6 @@ export function ResultsView({
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 50);
   };
-
-  useEffect(() => {
-    if (!isResultURLCopied) return;
-
-    const timeoutCopied = setTimeout(() => {
-      setResultURLCopied(false);
-    }, 2000);
-
-    return () => {
-      clearTimeout(timeoutCopied);
-    };
-  }, [isResultURLCopied]);
 
   const totalIssues =
     (result.linkReport?.broken?.length || 0) +
@@ -170,29 +164,33 @@ export function ResultsView({
                 PDF
               </button>
             )}
-            <CopyToClipboard
-              text={window.location.href}
-              onCopy={() => setResultURLCopied(true)}
-            >
-              <button
-                disabled={isResultURLCopied}
-                className={`flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium ${isResultURLCopied ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
+            {sharedEvent?.onShare && (
+              <CopyToClipboard
+                text={window.location.href}
+                onCopy={sharedEvent?.onShare}
               >
-                <svg
-                  xmlns='http://www.w3.org'
-                  width='10'
-                  height='10'
-                  fill='currentColor'
-                  viewBox='0 0 16 16'
+                <button
+                  disabled={sharedEvent?.isShared}
+                  className={`flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium ${sharedEvent?.isShared ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
                 >
-                  <path
-                    fill-rule='evenodd'
-                    d='M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V2Zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H6ZM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1H2Z'
-                  />
-                </svg>
-                {isResultURLCopied ? 'Result URL Copied!' : 'Share Results URL'}
-              </button>
-            </CopyToClipboard>
+                  <svg
+                    xmlns='http://www.w3.org'
+                    width='10'
+                    height='10'
+                    fill='currentColor'
+                    viewBox='0 0 16 16'
+                  >
+                    <path
+                      fill-rule='evenodd'
+                      d='M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V2Zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H6ZM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1H2Z'
+                    />
+                  </svg>
+                  {sharedEvent?.isShared
+                    ? 'Result URL Copied!'
+                    : 'Share Results URL'}
+                </button>
+              </CopyToClipboard>
+            )}
             <button
               onClick={() => setShowRawJson((v) => !v)}
               className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium cursor-pointer'

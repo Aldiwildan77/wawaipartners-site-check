@@ -22,10 +22,12 @@ export function ResultPage() {
   const [scanning, setScanning] = useState(true);
   const [progress, setProgress] = useState(0);
   const [displayProgress, setDisplayProgress] = useState(0);
-  const [scanStatus, setScanStatus] = useState<StatusResponse['status']>('pending');
+  const [scanStatus, setScanStatus] =
+    useState<StatusResponse['status']>('pending');
   const [error, setError] = useState<string | null>(null);
   const [resultData, setResultData] = useState<ScanResultResponse | null>(null);
   const [showToast, setShowToast] = useState(false);
+  const [isResultURLCopied, setResultURLCopied] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Keep latest backend progress in a ref so the animation interval
@@ -35,6 +37,18 @@ export function ResultPage() {
   useEffect(() => {
     progressRef.current = progress;
   }, [progress]);
+
+  useEffect(() => {
+    if (!isResultURLCopied) return;
+
+    const timeoutCopied = setTimeout(() => {
+      setResultURLCopied(false);
+    }, 2000);
+
+    return () => {
+      clearTimeout(timeoutCopied);
+    };
+  }, [isResultURLCopied]);
 
   useEffect(() => {
     if (!scanning) {
@@ -97,7 +111,9 @@ export function ResultPage() {
             pollRef.current = null;
           }
           setScanning(false);
-          setError('The scan ran into a hiccup on our end — this sometimes happens when our servers restart. Please try scanning again in a moment.');
+          setError(
+            'The scan ran into a hiccup on our end — this sometimes happens when our servers restart. Please try scanning again in a moment.',
+          );
           return true;
         }
         return false;
@@ -108,7 +124,9 @@ export function ResultPage() {
           pollRef.current = null;
         }
         setScanning(false);
-        setError('We lost connection to our servers. Please refresh the page or try again shortly.');
+        setError(
+          'We lost connection to our servers. Please refresh the page or try again shortly.',
+        );
         return true;
       }
     };
@@ -243,7 +261,10 @@ export function ResultPage() {
           <p className='text-sm text-text-secondary mb-8 animate-slide-up [animation-delay:100ms]'>
             This scan has not completed yet or the results are not available.
           </p>
-          <Button onClick={handleReset} className='animate-slide-up [animation-delay:200ms]'>
+          <Button
+            onClick={handleReset}
+            className='animate-slide-up [animation-delay:200ms]'
+          >
             ← Go Home
           </Button>
         </div>
@@ -266,6 +287,10 @@ export function ResultPage() {
           checks={resultData.checks}
           completedAt={resultData.completedAt}
           onReset={handleReset}
+          sharedEvent={{
+            onShare: () => setResultURLCopied(true),
+            isShared: isResultURLCopied,
+          }}
         />
       </div>
 
