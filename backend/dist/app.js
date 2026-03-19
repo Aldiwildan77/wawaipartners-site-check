@@ -14,6 +14,6 @@ export const app = Fastify({
 app.setValidatorCompiler(validatorCompiler);
 app.setSerializerCompiler(serializerCompiler);
 app.register(cookie);
-app.get("/health", async (_req, reply) => {
+app.get("/api/health", async (_req, reply) => {
     reply.send({ status: "ok", timestamp: new Date().toISOString() });
 });
