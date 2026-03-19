@@ -85,7 +85,7 @@ jobs:
           cp -r frontend/dist/* deploy-temp/
 
           # PM2 ecosystem config
-          cp ecosystem.config.cjs deploy-temp/
+          cp ecosystem*.config.cjs deploy-temp/
 
       ##################################################
       # Push to Deploy Branch
