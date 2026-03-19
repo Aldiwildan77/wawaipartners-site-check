@@ -44,8 +44,8 @@ module.exports = {
         // export GRAFANA_PASSWORD=glc_eyJ...
         ...(process.env.GRAFANA_REMOTE_WRITE_URL ? [
           `-remoteWrite.url=${process.env.GRAFANA_REMOTE_WRITE_URL}`,
-          `-remoteWrite.basicAuth.username[1]=${process.env.GRAFANA_USERNAME}`,
-          `-remoteWrite.basicAuth.password[1]=${process.env.GRAFANA_PASSWORD}`,
+          `-remoteWrite.basicAuth.username=${process.env.GRAFANA_USERNAME}`,
+          `-remoteWrite.basicAuth.password=${process.env.GRAFANA_PASSWORD}`,
         ] : []),
       ],
       cwd: BASE,
