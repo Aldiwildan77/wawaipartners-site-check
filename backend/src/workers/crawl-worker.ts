@@ -6,8 +6,7 @@ import { CrawlOptions, CrawlResult } from "../core/modules/crawler/types.js";
 import { generateScanReportPdf } from "../core/modules/pdf-report.js";
 import { URLListService } from "../core/modules/url-list.js";
 import { IScanRepository } from "../core/repositories/scan.js";
-import { queueManager } from "../infrastructure/bullmq/index.js";
-import { BaseWorker } from "../infrastructure/bullmq/index.js";
+import { BaseWorker, queueManager } from "../infrastructure/bullmq/index.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { pdfGenerator } from "../infrastructure/pdf/index.js";
 import { EmailJobPayload } from "./email-worker.js";
@@ -45,21 +44,26 @@ export class CrawlWorker extends BaseWorker<CrawlJobPayload, CrawlJobResult> {
   private urlListService: URLListService;
 
   constructor(
-    queueName: string,
-    repository: IScanRepository,
+    crawlQueueName: string,
     emailQueueName: string,
+    repository: IScanRepository,
     urlListService: URLListService,
     concurrency = 3,
+    isMetricsEnabled = false,
   ) {
-    super(queueName, {
-      concurrency,
-      limiter: {
-        max: 5,
-        duration: 1000, // 5 crawls per second max
+    super(
+      crawlQueueName,
+      {
+        concurrency,
+        limiter: {
+          max: 5,
+          duration: 1000, // 5 crawls per second max
+        },
       },
-    });
+      isMetricsEnabled,
+    );
 
-    this.queueName = queueName;
+    this.queueName = crawlQueueName;
     this.repository = repository;
     this.emailQueueName = emailQueueName;
     this.urlListService = urlListService;
@@ -120,7 +124,10 @@ export class CrawlWorker extends BaseWorker<CrawlJobPayload, CrawlJobResult> {
         result,
       };
     } catch (error) {
-      logger.error("[CrawlWorker] Error processing crawl", { scanId, err: (error as Error).message });
+      logger.error("[CrawlWorker] Error processing crawl", {
+        scanId,
+        err: (error as Error).message,
+      });
 
       // Update scan with failure status
       await this.repository.update(scanId, {
@@ -162,7 +169,10 @@ export class CrawlWorker extends BaseWorker<CrawlJobPayload, CrawlJobResult> {
               });
               logger.info("[CrawlWorker] PDF generated", { scanId });
             } catch (pdfError) {
-              logger.error("[CrawlWorker] Failed to generate PDF", { scanId, err: (pdfError as Error).message });
+              logger.error("[CrawlWorker] Failed to generate PDF", {
+                scanId,
+                err: (pdfError as Error).message,
+              });
               // Continue without PDF
             }
           }
@@ -196,7 +206,10 @@ export class CrawlWorker extends BaseWorker<CrawlJobPayload, CrawlJobResult> {
           logger.info("[CrawlWorker] No email provided, skipping email", { scanId });
         }
       } catch (error) {
-        logger.error("[CrawlWorker] Failed to queue email", { scanId, err: (error as Error).message });
+        logger.error("[CrawlWorker] Failed to queue email", {
+          scanId,
+          err: (error as Error).message,
+        });
       }
     }
   }

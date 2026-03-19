@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 15s
+  external_labels:
+    app: sitecheck
+    env: production
+
+scrape_configs:
+  # PM2 process metrics: CPU, memory, uptime, restart count per app
+  # Requires: pm2 install pm2-prometheus-exporter
+  - job_name: pm2
+    static_configs:
+      - targets: ["localhost:9209"]
+
+  # Node.js app metrics: HTTP request rate/duration, queue depth, GC, event loop
+  # Exposed by the API process at /metrics
+  - job_name: sitecheck-api
+    static_configs:
+      - targets: ["localhost:8001"]
+    metrics_path: /metrics
+  - job_name: sitecheck-worker
+    scrape_interval: 30s  # jobs run for minutes — 30s resolution is sufficient
+    static_configs:
+      - targets: ["localhost:9091"]
+    metrics_path: /metrics

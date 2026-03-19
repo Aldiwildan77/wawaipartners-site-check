@@ -1,6 +1,11 @@
 import { Job, Worker, WorkerOptions } from "bullmq";
 
 import { logger } from "../../logger/index.js";
+import {
+  workerActiveJobs,
+  workerJobDuration,
+  workerJobsTotal,
+} from "../../metrics/worker-registry.js";
 import { defaultWorkerOptions, redisConnection } from "../config.js";
 
 /**
@@ -10,9 +15,12 @@ import { defaultWorkerOptions, redisConnection } from "../config.js";
 export abstract class BaseWorker<T = unknown, R = unknown> {
   protected worker: Worker;
   protected workerName: string;
+  private jobStartTimes = new Map<string, bigint>();
+  private isMetricsEnabled: boolean;
 
-  constructor(queueName: string, options?: Partial<WorkerOptions>) {
+  constructor(queueName: string, options?: Partial<WorkerOptions>, metricsEnabled = false) {
     this.workerName = queueName;
+    this.isMetricsEnabled = metricsEnabled;
 
     this.worker = new Worker(
       queueName,
@@ -39,21 +47,54 @@ export abstract class BaseWorker<T = unknown, R = unknown> {
    */
   protected setupEventHandlers(): void {
     this.worker.on("completed", (job: Job<T>) => {
+      if (this.isMetricsEnabled) {
+        const start = this.jobStartTimes.get(job.id!);
+        if (start) {
+          workerJobDuration.observe(
+            { queue: this.workerName },
+            Number(process.hrtime.bigint() - start) / 1e9,
+          );
+          this.jobStartTimes.delete(job.id!);
+        }
+        workerJobsTotal.inc({ queue: this.workerName, result: "completed" });
+        workerActiveJobs.dec({ queue: this.workerName });
+      }
       logger.info(`[${this.workerName}] Job ${job.id} completed`);
       this.onCompleted(job);
     });
 
     this.worker.on("failed", (job: Job<T> | undefined, error: Error) => {
+      if (this.isMetricsEnabled && job?.id) {
+        const start = this.jobStartTimes.get(job.id);
+        if (start) {
+          workerJobDuration.observe(
+            { queue: this.workerName },
+            Number(process.hrtime.bigint() - start) / 1e9,
+          );
+          this.jobStartTimes.delete(job.id);
+        }
+        workerJobsTotal.inc({ queue: this.workerName, result: "failed" });
+        workerActiveJobs.dec({ queue: this.workerName });
+      }
       logger.error(`[${this.workerName}] Job ${job?.id} failed`, error);
       this.onFailed(job, error);
     });
 
     this.worker.on("active", (job: Job<T>) => {
+      if (this.isMetricsEnabled) {
+        this.jobStartTimes.set(job.id!, process.hrtime.bigint());
+        workerActiveJobs.inc({ queue: this.workerName });
+      }
       logger.info(`[${this.workerName}] Job ${job.id} started`);
       this.onActive(job);
     });
 
     this.worker.on("stalled", (jobId: string) => {
+      if (this.isMetricsEnabled) {
+        this.jobStartTimes.delete(jobId);
+        workerJobsTotal.inc({ queue: this.workerName, result: "stalled" });
+        workerActiveJobs.dec({ queue: this.workerName });
+      }
       logger.warn(`[${this.workerName}] Job ${jobId} stalled`);
       this.onStalled(jobId);
     });

@@ -75,6 +75,15 @@ const envSchema = z.object({
 
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
 
+  METRICS_ENABLED: z
+    .string()
+    .default("false")
+    .transform((val) => val === "true"),
+  METRICS_TOKEN: z.string().optional(), // if set, require Authorization: Bearer <token>
+  WORKER_METRICS_PORT: z.string().transform(Number).default(9091),
+
+  CRAWL_WORKER_CONCURRENCY: z.string().transform(Number).default(5),
+  EMAIL_WORKER_CONCURRENCY: z.string().transform(Number).default(10),
 });
 
 export const env = envSchema.parse(process.env);

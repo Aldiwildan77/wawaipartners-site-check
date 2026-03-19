@@ -4,19 +4,21 @@ import { app } from "../app.js";
 import { env } from "../config/index.js";
 import { AdminService } from "../core/modules/admin.js";
 import { AIUsageService } from "../core/modules/ai-usage.js";
+import { AuthService } from "../core/modules/auth.js";
 import { ScanService } from "../core/modules/scan.js";
 import { URLListService } from "../core/modules/url-list.js";
 import { AdminHandler } from "../handlers/admin.js";
-import { AuthService } from "../core/modules/auth.js";
-import { JoseTokenRepository } from "../infrastructure/auth/jose-token-repository.js";
-import { AdminTOTPRepository } from "../repositories/admin-totp/repository.js";
 import { ScanHandler } from "../handlers/scan.js";
+import { JoseTokenRepository } from "../infrastructure/auth/jose-token-repository.js";
+import { queueManager } from "../infrastructure/bullmq/index.js";
 import { Database } from "../infrastructure/database/index.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { Mailer } from "../infrastructure/mailer/mailer.js";
+import { queueDepth, registerMetricsHooks, registry } from "../infrastructure/metrics/index.js";
 import { pdfGenerator } from "../infrastructure/pdf/index.js";
 import { RateLimiter } from "../infrastructure/rate-limiter/rate-limiter.js";
 import { RedisClient } from "../infrastructure/redis/redis-client.js";
+import { AdminTOTPRepository } from "../repositories/admin-totp/repository.js";
 import { ScanRepository } from "../repositories/scan/repository.js";
 import { URLListRepository } from "../repositories/url-list/repository.js";
 
@@ -32,6 +34,22 @@ const QUEUE_NAMES = {
  */
 async function startApiServer() {
   logger.info("[API] Starting REST API server (workers disabled)...");
+
+  if (env.METRICS_ENABLED) {
+    registerMetricsHooks(app);
+    app.get("/metrics", async (req, reply) => {
+      if (env.METRICS_TOKEN) {
+        const auth = req.headers.authorization;
+        if (auth !== `Bearer ${env.METRICS_TOKEN}`) {
+          reply.code(401).send({ error: "Unauthorized" });
+          return;
+        }
+      }
+      reply.header("Content-Type", registry.contentType);
+      return registry.metrics();
+    });
+    logger.info("[API] Metrics enabled at /metrics");
+  }
 
   // Swagger setup (development only)
   if (env.NODE_ENV === "development") {
@@ -160,7 +178,15 @@ async function startApiServer() {
     apiKey: env.OPENROUTER_MANAGEMENT_KEY ?? env.OPENROUTER_API_KEY,
     cache: redis,
   });
-  const admin = new AdminHandler(adminService, mailer, app, env.ADMIN_EMAILS, auth, aiUsageService, urlListService);
+  const admin = new AdminHandler(
+    adminService,
+    mailer,
+    app,
+    env.ADMIN_EMAILS,
+    auth,
+    aiUsageService,
+    urlListService,
+  );
 
   await app.register(scan.handleScan.bind(scan));
   await app.register(scan.handleGetScanStatus.bind(scan));
@@ -201,11 +227,16 @@ async function startApiServer() {
     await app.register(admin.handleResendResultsEmail.bind(admin));
   }
 
+  // Declared before gracefulShutdown so the closure can reference it
+  // eslint-disable-next-line prefer-const
+  let queuePollTimer: ReturnType<typeof setInterval> | undefined;
+
   // Graceful shutdown
   const gracefulShutdown = async (signal: string) => {
     logger.info(`[API] ${signal} received, starting graceful shutdown...`);
 
     try {
+      clearInterval(queuePollTimer);
       await app.close();
       logger.info("[API] Fastify server closed");
 
@@ -230,8 +261,26 @@ async function startApiServer() {
   // Start server
   await app.listen({ port: env.PORT, host: env.HOST });
   logger.info(`[API] Server listening`, { host: env.HOST, port: env.PORT });
-  if (process.send) process.send('ready'); // signal PM2 wait_ready
+  if (process.send) process.send("ready"); // signal PM2 wait_ready
   logger.info("[API] Workers are DISABLED - run 'pnpm start:worker' separately");
+
+  if (env.METRICS_ENABLED) {
+    const QUEUE_POLL_INTERVAL = 15_000;
+    const pollQueueDepth = async () => {
+      for (const queueName of Object.values(QUEUE_NAMES)) {
+        try {
+          const counts = await queueManager.getJobCounts(queueName);
+          for (const [state, count] of Object.entries(counts)) {
+            queueDepth.set({ queue: queueName, state }, count as number);
+          }
+        } catch {
+          // Redis may be temporarily unavailable — skip this tick
+        }
+      }
+    };
+    await pollQueueDepth();
+    queuePollTimer = setInterval(pollQueueDepth, QUEUE_POLL_INTERVAL);
+  }
 }
 
 startApiServer().catch((err) => {

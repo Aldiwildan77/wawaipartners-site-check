@@ -38,14 +38,14 @@ export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
   private mailer: MailerService;
   private queueName: string;
 
-  constructor(queueName: string, mailer: MailerService, concurrency = 10) {
+  constructor(queueName: string, mailer: MailerService, concurrency = 10, metricsEnabled = false) {
     super(queueName, {
       concurrency,
       limiter: {
         max: 20,
         duration: 1000, // 20 emails per second max
       },
-    });
+    }, metricsEnabled);
 
     this.queueName = queueName;
     this.mailer = mailer;
