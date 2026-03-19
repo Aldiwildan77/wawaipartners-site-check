@@ -194,7 +194,6 @@ async function startApiServer() {
         await app.register(admin.handleResendResultsEmail.bind(admin));
     }
     // Declared before gracefulShutdown so the closure can reference it
-    // eslint-disable-next-line prefer-const
     let queuePollTimer;
     // Graceful shutdown
     const gracefulShutdown = async (signal) => {
