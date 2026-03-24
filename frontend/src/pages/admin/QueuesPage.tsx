@@ -222,6 +222,104 @@ function RetryButton({
   );
 }
 
+// ─── Stop All Waiting button ──────────────────────────────────────────────────
+
+function StopAllWaitingButton({
+  queueName,
+  waitingCount,
+  onStopped,
+}: {
+  queueName: string;
+  waitingCount: number;
+  onStopped: () => void;
+}) {
+  const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
+  const [stopping, setStopping] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const stopAll = async () => {
+    setStopping(true);
+    setConfirming(false);
+    setMsg(null);
+    try {
+      const res = await fetch(
+        `/api/admin/queues/${queueName}/drain`,
+        { method: 'POST', credentials: 'include' },
+      );
+      if (res.status === 401) {
+        navigate(adminPath('/login'));
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message ?? 'Stop all failed');
+      setMsg({ ok: true, text: data.message });
+      setTimeout(() => { onStopped(); setMsg(null); }, 1500);
+    } catch (err) {
+      setMsg({ ok: false, text: err instanceof Error ? err.message : 'Stop all failed' });
+    } finally {
+      setStopping(false);
+    }
+  };
+
+  if (confirming) {
+    return (
+      <div className='flex items-center gap-2'>
+        <span className='text-xs text-text-secondary'>
+          Remove {waitingCount} waiting job{waitingCount !== 1 ? 's' : ''}?
+        </span>
+        <button
+          onClick={stopAll}
+          className='px-3 py-1.5 text-xs font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors cursor-pointer'
+        >
+          Confirm
+        </button>
+        <button
+          onClick={() => setConfirming(false)}
+          className='px-3 py-1.5 text-xs font-medium text-text-secondary border border-border hover:bg-background rounded-lg transition-colors cursor-pointer'
+        >
+          Cancel
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className='flex items-center gap-3'>
+      <button
+        onClick={() => setConfirming(true)}
+        disabled={stopping || waitingCount === 0}
+        className='flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
+      >
+        <svg
+          className={`w-3 h-3 ${stopping ? 'animate-spin' : ''}`}
+          fill='none'
+          stroke='currentColor'
+          strokeWidth='2'
+          strokeLinecap='round'
+          strokeLinejoin='round'
+          viewBox='0 0 24 24'
+        >
+          {stopping ? (
+            <>
+              <circle className='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' strokeWidth='4' />
+              <path className='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z' />
+            </>
+          ) : (
+            <rect x='3' y='3' width='18' height='18' rx='2' ry='2' />
+          )}
+        </svg>
+        {stopping ? 'Stopping…' : `Stop All Waiting (${waitingCount})`}
+      </button>
+      {msg && (
+        <span className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+          {msg.text}
+        </span>
+      )}
+    </div>
+  );
+}
+
 // ─── Stop button (inline) ─────────────────────────────────────────────────────
 
 function StopButton({
@@ -234,19 +332,18 @@ function StopButton({
   onStopped: () => void;
 }) {
   const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
   const [stopping, setStopping] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const stop = async () => {
     setStopping(true);
+    setConfirming(false);
     setMsg(null);
     try {
       const res = await fetch(
         `/api/admin/queues/${queueName}/jobs/${jobId}/cancel`,
-        {
-          method: 'POST',
-          credentials: 'include',
-        },
+        { method: 'POST', credentials: 'include' },
       );
       if (res.status === 401) {
         navigate(adminPath('/login'));
@@ -266,10 +363,30 @@ function StopButton({
     }
   };
 
+  if (confirming) {
+    return (
+      <div className='flex items-center gap-2 flex-wrap'>
+        <span className='text-xs text-text-secondary'>Stop this job?</span>
+        <button
+          onClick={stop}
+          className='px-3 py-1.5 text-xs font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors cursor-pointer'
+        >
+          Confirm
+        </button>
+        <button
+          onClick={() => setConfirming(false)}
+          className='px-3 py-1.5 text-xs font-medium text-text-secondary border border-border hover:bg-background rounded-lg transition-colors cursor-pointer'
+        >
+          Cancel
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className='flex items-center gap-3 flex-wrap'>
       <button
-        onClick={stop}
+        onClick={() => setConfirming(true)}
         disabled={stopping}
         className='flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
       >
@@ -805,20 +922,29 @@ export function QueuesPage() {
       <SettingsCard />
 
       {/* Queue tab selector */}
-      <div className='flex gap-2'>
-        {(['sitecheck-crawl', 'sitecheck-email'] as const).map((q) => (
-          <button
-            key={q}
-            onClick={() => setSelectedQueue(q)}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors border cursor-pointer ${
-              selectedQueue === q
-                ? 'bg-primary text-white rounded-md'
-                : 'border-border text-text-secondary hover:bg-background hover:text-text-primary'
-            }`}
-          >
-            {q === 'sitecheck-crawl' ? '🕷️ Crawl' : '📧 Email'}
-          </button>
-        ))}
+      <div className='flex items-center justify-between gap-2 flex-wrap'>
+        <div className='flex gap-2'>
+          {(['sitecheck-crawl', 'sitecheck-email'] as const).map((q) => (
+            <button
+              key={q}
+              onClick={() => setSelectedQueue(q)}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors border cursor-pointer ${
+                selectedQueue === q
+                  ? 'bg-primary text-white rounded-md'
+                  : 'border-border text-text-secondary hover:bg-background hover:text-text-primary'
+              }`}
+            >
+              {q === 'sitecheck-crawl' ? '🕷️ Crawl' : '📧 Email'}
+            </button>
+          ))}
+        </div>
+        {selectedStatus === 'waiting' && (
+          <StopAllWaitingButton
+            queueName={selectedQueue}
+            waitingCount={selectedQueueStats?.counts.waiting ?? 0}
+            onStopped={refresh}
+          />
+        )}
       </div>
 
       {/* Status filter tabs */}
