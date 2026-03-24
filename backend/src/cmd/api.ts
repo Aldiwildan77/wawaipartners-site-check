@@ -277,7 +277,7 @@ async function startApiServer() {
             queueDepth.set({ queue: queueName, state }, count as number);
           }
         } catch {
-          // Redis may be temporarily unavailable — skip this tick
+          // Redis may be temporarily unavailable skip this tick
         }
       }
     };

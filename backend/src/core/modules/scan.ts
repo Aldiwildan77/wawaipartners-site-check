@@ -1,6 +1,6 @@
 import { env } from "../../config/index.js";
-import { logger } from "../../infrastructure/logger/index.js";
 import { queueManager } from "../../infrastructure/bullmq/index.js";
+import { logger } from "../../infrastructure/logger/index.js";
 import { MailerService } from "../../infrastructure/mailer/index.js";
 import { pdfGenerator } from "../../infrastructure/pdf/index.js";
 import { RedisClient } from "../../infrastructure/redis/redis-client.js";
@@ -64,7 +64,7 @@ export class ScanService {
         if (!isNaN(n) && n > 0) return n;
       }
     } catch {
-      // Redis unavailable — fall through to default
+      // Redis unavailable fall through to default
     }
     return this.maxQueueLength;
   }
@@ -95,7 +95,7 @@ export class ScanService {
         email,
       });
 
-      // Add job to crawl queue — use scanId as the BullMQ jobId for O(1) lookups
+      // Add job to crawl queue use scanId as the BullMQ jobId for O(1) lookups
       const jobPayload: CrawlJobPayload = {
         scanId,
         url,
@@ -167,7 +167,9 @@ export class ScanService {
 
     const safeEmails = (arr: unknown): string[] =>
       Array.isArray(arr)
-        ? (arr as string[]).filter((e) => typeof e === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
+        ? (arr as string[]).filter(
+            (e) => typeof e === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e),
+          )
         : [];
 
     const normalizedResult: CrawlResult | null = rawResult
@@ -312,11 +314,11 @@ export class ScanService {
     scanId: string,
     url: string,
     checks: string[],
-    match: { type: 'whitelist' | 'blacklist'; note: string | null },
+    match: { type: "whitelist" | "blacklist"; note: string | null },
     email: string,
   ): Promise<{ scanId: string; status: string }> {
-    const isWhitelist = match.type === 'whitelist';
-    const status = isWhitelist ? 'completed' as const : 'failed' as const;
+    const isWhitelist = match.type === "whitelist";
+    const status = isWhitelist ? ("completed" as const) : ("failed" as const);
 
     const stubResult: CrawlResult = {
       pages: [],
@@ -350,20 +352,28 @@ export class ScanService {
   }
 
   async getShareResult(id: string): Promise<
-    { forbidden: true } |
-    { forbidden: false; url: string; checks: string[]; completedAt: string; shareVisibility: 'unlisted' | 'public'; result: unknown }
+    | { forbidden: true }
+    | {
+        forbidden: false;
+        url: string;
+        checks: string[];
+        completedAt: string;
+        shareVisibility: "unlisted" | "public";
+        result: unknown;
+      }
   > {
     const scan = await this.repository.findById(id);
-    if (!scan) throw new Error('Scan not found');
-    if (scan.share_visibility === 'private') return { forbidden: true };
+    if (!scan) throw new Error("Scan not found");
+    if (scan.share_visibility === "private") return { forbidden: true };
     return {
       forbidden: false,
       url: scan.url,
       checks: JSON.parse(scan.checks) as string[],
-      completedAt: scan.completed_at instanceof Date
-        ? scan.completed_at.toISOString()
-        : String(scan.completed_at || scan.created_at),
-      shareVisibility: scan.share_visibility as 'unlisted' | 'public',
+      completedAt:
+        scan.completed_at instanceof Date
+          ? scan.completed_at.toISOString()
+          : String(scan.completed_at || scan.created_at),
+      shareVisibility: scan.share_visibility as "unlisted" | "public",
       result: scan.result ? JSON.parse(scan.result as string) : null,
     };
   }
@@ -384,7 +394,7 @@ export class ScanService {
       status: "cancelled",
     });
 
-    // Try to remove waiting job from queue — O(1) direct lookup by jobId (scanId == jobId)
+    // Try to remove waiting job from queue O(1) direct lookup by jobId (scanId == jobId)
     try {
       const job = await queueManager.getJob(this.crawlQueueName, scanId);
       if (job?.id) {

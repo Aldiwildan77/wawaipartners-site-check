@@ -20,7 +20,7 @@ export const httpRequestDuration = new Histogram({
   registers: [registry],
 });
 
-// Queue depth — updated every 15 s by api.ts
+// Queue depth updated every 15 s by api.ts
 export const queueDepth = new Gauge({
   name: "sitecheck_queue_depth",
   help: "Number of jobs in each queue by state",

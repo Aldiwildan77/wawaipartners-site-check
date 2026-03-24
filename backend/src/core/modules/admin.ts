@@ -1,23 +1,23 @@
+import { env } from "../../config/index.js";
+import { queueManager } from "../../infrastructure/bullmq/queue-manager.js";
 import { ScanResult } from "../../infrastructure/database/types.js";
+import { logger } from "../../infrastructure/logger/index.js";
+import { pdfGenerator } from "../../infrastructure/pdf/index.js";
 import { RedisClient } from "../../infrastructure/redis/redis-client.js";
-import { SETTINGS_KEY_MAX_QUEUE_LENGTH } from "./scan.js";
 import {
   EmailsExportResponse,
   PaginatedEmailsResponse,
   PaginatedSubmissionsResponse,
   SubmissionDetailResponse,
   SubmissionMetaResponse,
-  SubmissionResultResponse,
   SubmissionResponse,
+  SubmissionResultResponse,
   SubmissionsExportResponse,
 } from "../entities/admin.js";
-import { logger } from "../../infrastructure/logger/index.js";
 import { IScanRepository } from "../repositories/scan.js";
-import { queueManager } from "../../infrastructure/bullmq/queue-manager.js";
-import { env } from "../../config/index.js";
-import { pdfGenerator } from "../../infrastructure/pdf/index.js";
-import { generateScanReportPdf } from "./pdf-report.js";
 import { CrawlResult } from "./crawler/types.js";
+import { generateScanReportPdf } from "./pdf-report.js";
+import { SETTINGS_KEY_MAX_QUEUE_LENGTH } from "./scan.js";
 
 type AdminServiceConfig = {
   repository: IScanRepository;
@@ -117,7 +117,7 @@ export class AdminService {
       completedAt:
         scan.created_at instanceof Date ? scan.created_at.toISOString() : String(scan.created_at),
       checks: JSON.parse(scan.checks) as string[],
-      shareVisibility: (scan.share_visibility ?? 'private') as 'private' | 'unlisted' | 'public',
+      shareVisibility: (scan.share_visibility ?? "private") as "private" | "unlisted" | "public",
     };
 
     this.cache?.set(`submission:meta:${id}`, JSON.stringify(meta), 60 * 5).catch(() => {});
@@ -185,9 +185,12 @@ export class AdminService {
   /**
    * Update share visibility for a submission
    */
-  async updateSubmissionVisibility(id: string, visibility: 'private' | 'unlisted' | 'public'): Promise<void> {
+  async updateSubmissionVisibility(
+    id: string,
+    visibility: "private" | "unlisted" | "public",
+  ): Promise<void> {
     const scan = await this.repository.findByIdMeta(id);
-    if (!scan) throw new Error('Submission not found');
+    if (!scan) throw new Error("Submission not found");
     await this.repository.updateVisibility(id, visibility);
     this.cache?.del(`submission:meta:${id}`).catch(() => {});
   }
@@ -197,17 +200,18 @@ export class AdminService {
    */
   async resendResultsEmail(id: string, emailOverride?: string): Promise<void> {
     const scan = await this.repository.findById(id);
-    if (!scan) throw new Error('Submission not found');
-    if (scan.status !== 'completed') throw new Error('Scan is not completed');
+    if (!scan) throw new Error("Submission not found");
+    if (scan.status !== "completed") throw new Error("Scan is not completed");
     const email = emailOverride?.trim() || scan.email;
-    if (!email) throw new Error('No email address available');
-    const result = scan.result ? JSON.parse(scan.result as string) as CrawlResult : null;
-    if (!result) throw new Error('No results available to send');
-    if (!this.emailQueueName) throw new Error('Email queue not configured');
+    if (!email) throw new Error("No email address available");
+    const result = scan.result ? (JSON.parse(scan.result as string) as CrawlResult) : null;
+    if (!result) throw new Error("No results available to send");
+    if (!this.emailQueueName) throw new Error("Email queue not configured");
     const checks = JSON.parse(scan.checks) as string[];
-    const completedAt = scan.completed_at instanceof Date
-      ? scan.completed_at.toISOString()
-      : String(scan.completed_at || scan.created_at);
+    const completedAt =
+      scan.completed_at instanceof Date
+        ? scan.completed_at.toISOString()
+        : String(scan.completed_at || scan.created_at);
 
     let pdfBuffer: Buffer | undefined;
     if (env.ENABLE_PDF_GENERATION) {
@@ -219,18 +223,26 @@ export class AdminService {
         checks,
         result,
       });
-      logger.info("[AdminService] PDF generated for resend", { scanId: scan.serial, bytes: pdfBuffer.length });
+      logger.info("[AdminService] PDF generated for resend", {
+        scanId: scan.serial,
+        bytes: pdfBuffer.length,
+      });
     }
 
-    await queueManager.addJob(this.emailQueueName, 'send-email', {
-      scanId: scan.serial,
-      to: email,
-      url: scan.url,
-      checks,
-      result,
-      completedAt,
-      pdfBuffer,
-    }, { attempts: 3, backoff: { type: 'exponential', delay: 1000 } });
+    await queueManager.addJob(
+      this.emailQueueName,
+      "send-email",
+      {
+        scanId: scan.serial,
+        to: email,
+        url: scan.url,
+        checks,
+        result,
+        completedAt,
+        pdfBuffer,
+      },
+      { attempts: 3, backoff: { type: "exponential", delay: 1000 } },
+    );
   }
 
   /**
@@ -281,7 +293,7 @@ export class AdminService {
         }
       }
     } catch {
-      // Redis unavailable — return env default
+      // Redis unavailable return env default
     }
     return { maxQueueLength: defaultValue, maxQueueLengthDefault: defaultValue };
   }
