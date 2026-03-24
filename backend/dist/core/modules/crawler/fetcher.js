@@ -3,7 +3,7 @@ import { fetch } from "undici";
 import { logger } from "../../../infrastructure/logger/index.js";
 /** HTTP status codes that indicate the server is actively blocking us */
 const BLOCK_CODES = new Set([401, 403, 407, 429, 503]);
-export async function fetchHtml(url, timeoutMs) {
+export async function fetchHtml(url, timeoutMs, ctx) {
     // --- Fast path: plain HTTP fetch via undici ---
     try {
         const html = await fetchWithUndici(url, timeoutMs);
@@ -14,7 +14,7 @@ export async function fetchHtml(url, timeoutMs) {
         logger.warn("[fetcher] undici fetch failed, trying Puppeteer fallback", { url, err: msg });
     }
     // --- Fallback: headless Chrome (handles JS challenges and some WAFs) ---
-    return fetchWithPuppeteer(url, timeoutMs);
+    return fetchWithPuppeteer(url, timeoutMs, ctx);
 }
 async function fetchWithUndici(url, timeoutMs) {
     const signal = AbortSignal.timeout(timeoutMs);
@@ -42,20 +42,37 @@ async function fetchWithUndici(url, timeoutMs) {
     logger.info("[fetcher] HTML fetched via undici", { url: response.url, length: html.length });
     return html;
 }
-async function fetchWithPuppeteer(url, timeoutMs) {
-    let browser = null;
+export async function launchBrowser() {
+    return puppeteer.launch({
+        headless: true,
+        args: [
+            "--no-sandbox",
+            "--disable-setuid-sandbox",
+            "--disable-dev-shm-usage",
+            "--disable-gpu",
+            "--disable-blink-features=AutomationControlled",
+        ],
+    });
+}
+async function fetchWithPuppeteer(url, timeoutMs, ctx) {
+    // If a shared context is provided, lazily init the browser in it and reuse it.
+    // The caller is responsible for closing ctx.browser when the crawl finishes.
+    // If no context is provided, launch a one-off browser and close it ourselves.
+    let ownsBrowser = false;
+    let browser;
+    if (ctx) {
+        if (!ctx.browser) {
+            ctx.browser = await launchBrowser();
+            logger.info("[fetcher] Shared Puppeteer browser launched");
+        }
+        browser = ctx.browser;
+    }
+    else {
+        browser = await launchBrowser();
+        ownsBrowser = true;
+    }
+    const page = await browser.newPage();
     try {
-        browser = await puppeteer.launch({
-            headless: true,
-            args: [
-                "--no-sandbox",
-                "--disable-setuid-sandbox",
-                "--disable-dev-shm-usage",
-                "--disable-gpu",
-                "--disable-blink-features=AutomationControlled",
-            ],
-        });
-        const page = await browser.newPage();
         // Mimic a real browser as closely as possible
         await page.setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
         await page.setExtraHTTPHeaders({
@@ -82,7 +99,11 @@ async function fetchWithPuppeteer(url, timeoutMs) {
         return html;
     }
     finally {
-        await browser?.close();
+        await page.close();
+        // Only close the browser if we launched it (no shared context)
+        if (ownsBrowser) {
+            await browser.close();
+        }
     }
 }
 /**

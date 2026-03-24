@@ -65,7 +65,9 @@ const envSchema = z.object({
         .transform((val) => val === "true"),
     METRICS_TOKEN: z.string().optional(), // if set, require Authorization: Bearer <token>
     WORKER_METRICS_PORT: z.string().transform(Number).default(9091),
-    CRAWL_WORKER_CONCURRENCY: z.string().transform(Number).default(5),
+    // Reduced from 5 → 2 to limit simultaneous Chrome processes and cut CPU/RAM usage
+    CRAWL_WORKER_CONCURRENCY: z.string().transform(Number).default(2),
     EMAIL_WORKER_CONCURRENCY: z.string().transform(Number).default(10),
+    MAX_QUEUE_LENGTH: z.string().transform(Number).default(20),
 });
 export const env = envSchema.parse(process.env);

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { randomUUID } from "crypto";
+import { QueueFullError } from "../core/modules/scan.js";
 import { createRateLimitHook } from "../infrastructure/rate-limiter/fastify-hook.js";
 import { logger } from "../infrastructure/logger/index.js";
 class ScanHandler {
@@ -38,6 +39,11 @@ class ScanHandler {
                         message: z.string(),
                         retryAfter: z.number(),
                     }),
+                    503: z.object({
+                        error: z.string(),
+                        message: z.string(),
+                        retryAfter: z.number(),
+                    }),
                     500: z.object({
                         message: z.string(),
                     }),
@@ -72,6 +78,13 @@ class ScanHandler {
                 return reply.status(201).send(result);
             }
             catch (err) {
+                if (err instanceof QueueFullError) {
+                    return reply.status(503).send({
+                        error: "queue_full",
+                        message: "Our scan queue is currently full. Please try again in a moment.",
+                        retryAfter: 30,
+                    });
+                }
                 logger.error("[ScanHandler] Request error", err);
                 return reply.status(500).send({
                     message: "Error executing scan",
@@ -92,6 +105,7 @@ class ScanHandler {
                     200: z.object({
                         status: z.string(),
                         progress: z.number().optional(),
+                        queueLength: z.number().optional(),
                     }),
                     404: z.object({
                         message: z.string(),

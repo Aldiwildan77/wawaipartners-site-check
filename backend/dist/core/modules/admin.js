@@ -1,3 +1,4 @@
+import { SETTINGS_KEY_MAX_QUEUE_LENGTH } from "./scan.js";
 import { logger } from "../../infrastructure/logger/index.js";
 import { queueManager } from "../../infrastructure/bullmq/queue-manager.js";
 import { env } from "../../config/index.js";
@@ -201,6 +202,39 @@ export class AdminService {
         return {
             emails,
         };
+    }
+    /**
+     * Get runtime-configurable settings.
+     * Values stored in Redis override the env-based defaults.
+     */
+    async getSettings() {
+        const defaultValue = env.MAX_QUEUE_LENGTH;
+        try {
+            const stored = await this.cache?.get(SETTINGS_KEY_MAX_QUEUE_LENGTH);
+            if (stored !== null && stored !== undefined) {
+                const n = parseInt(stored, 10);
+                if (!isNaN(n) && n > 0) {
+                    return { maxQueueLength: n, maxQueueLengthDefault: defaultValue };
+                }
+            }
+        }
+        catch {
+            // Redis unavailable — return env default
+        }
+        return { maxQueueLength: defaultValue, maxQueueLengthDefault: defaultValue };
+    }
+    /**
+     * Update a runtime-configurable setting in Redis.
+     * Changes take effect immediately across all API instances.
+     */
+    async updateSettings(settings) {
+        if (settings.maxQueueLength !== undefined) {
+            if (settings.maxQueueLength < 1 || settings.maxQueueLength > 1000) {
+                throw new Error("maxQueueLength must be between 1 and 1000");
+            }
+            await this.cache?.set(SETTINGS_KEY_MAX_QUEUE_LENGTH, String(settings.maxQueueLength));
+            logger.info("[AdminService] Settings updated", { maxQueueLength: settings.maxQueueLength });
+        }
     }
     /**
      * Transform database ScanResult to SubmissionResponse
