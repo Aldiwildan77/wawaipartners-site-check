@@ -1137,6 +1137,50 @@ class AdminHandler {
         });
     }
     /**
+     * POST /api/admin/queues/:queueName/drain
+     * Remove all waiting jobs from the queue (does not affect active jobs)
+     */
+    async handleDrainQueue() {
+        const appRouter = this.app.withTypeProvider();
+        appRouter.post("/api/admin/queues/:queueName/drain", {
+            schema: {
+                tags: ["Admin"],
+                summary: "Remove all waiting jobs from a BullMQ queue (admin only)",
+                params: z.object({
+                    queueName: z.string(),
+                }),
+                response: {
+                    200: z.object({ message: z.string(), removed: z.number() }),
+                    400: z.object({ message: z.string() }),
+                    401: z.object({ message: z.string() }),
+                    500: z.object({ message: z.string() }),
+                },
+            },
+            preHandler: this.verifyAdminAuth,
+        }, async (req, reply) => {
+            const { queueName } = req.params;
+            if (!KNOWN_QUEUES.includes(queueName)) {
+                return reply.status(400).send({
+                    message: `Unknown queue: "${queueName}". Valid queues: ${KNOWN_QUEUES.join(", ")}`,
+                });
+            }
+            try {
+                const before = await queueManager.getJobCounts(queueName);
+                const waitingBefore = (before.waiting ?? 0) + (before.paused ?? 0);
+                await queueManager.drainQueue(queueName);
+                logger.info("[AdminHandler] Queue drained", { queueName, waitingBefore });
+                return reply.status(200).send({
+                    message: `Removed ${waitingBefore} waiting job(s)`,
+                    removed: waitingBefore,
+                });
+            }
+            catch (err) {
+                logger.error("[AdminHandler] Error draining queue", err);
+                return reply.status(500).send({ message: "Error draining queue" });
+            }
+        });
+    }
+    /**
      * GET /api/admin/url-lists
      * Get all URL list entries, optionally filtered by type
      */
