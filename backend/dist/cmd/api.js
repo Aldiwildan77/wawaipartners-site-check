@@ -239,7 +239,7 @@ async function startApiServer() {
                     }
                 }
                 catch {
-                    // Redis may be temporarily unavailable — skip this tick
+                    // Redis may be temporarily unavailable skip this tick
                 }
             }
         };

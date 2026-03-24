@@ -1,6 +1,6 @@
 import { env } from "../../config/index.js";
-import { logger } from "../../infrastructure/logger/index.js";
 import { queueManager } from "../../infrastructure/bullmq/index.js";
+import { logger } from "../../infrastructure/logger/index.js";
 import { pdfGenerator } from "../../infrastructure/pdf/index.js";
 import { generateScanReportPdf } from "./pdf-report.js";
 export const SETTINGS_KEY_MAX_QUEUE_LENGTH = "sitecheck:settings:max_queue_length";
@@ -43,7 +43,7 @@ export class ScanService {
             }
         }
         catch {
-            // Redis unavailable — fall through to default
+            // Redis unavailable fall through to default
         }
         return this.maxQueueLength;
     }
@@ -65,7 +65,7 @@ export class ScanService {
                 checks: JSON.parse(JSON.stringify(checks)),
                 email,
             });
-            // Add job to crawl queue — use scanId as the BullMQ jobId for O(1) lookups
+            // Add job to crawl queue use scanId as the BullMQ jobId for O(1) lookups
             const jobPayload = {
                 scanId,
                 url,
@@ -244,8 +244,8 @@ export class ScanService {
         };
     }
     async createAutoResult(scanId, url, checks, match, email) {
-        const isWhitelist = match.type === 'whitelist';
-        const status = isWhitelist ? 'completed' : 'failed';
+        const isWhitelist = match.type === "whitelist";
+        const status = isWhitelist ? "completed" : "failed";
         const stubResult = {
             pages: [],
             visited: 0,
@@ -275,8 +275,8 @@ export class ScanService {
     async getShareResult(id) {
         const scan = await this.repository.findById(id);
         if (!scan)
-            throw new Error('Scan not found');
-        if (scan.share_visibility === 'private')
+            throw new Error("Scan not found");
+        if (scan.share_visibility === "private")
             return { forbidden: true };
         return {
             forbidden: false,
@@ -301,7 +301,7 @@ export class ScanService {
         await this.repository.update(scanId, {
             status: "cancelled",
         });
-        // Try to remove waiting job from queue — O(1) direct lookup by jobId (scanId == jobId)
+        // Try to remove waiting job from queue O(1) direct lookup by jobId (scanId == jobId)
         try {
             const job = await queueManager.getJob(this.crawlQueueName, scanId);
             if (job?.id) {

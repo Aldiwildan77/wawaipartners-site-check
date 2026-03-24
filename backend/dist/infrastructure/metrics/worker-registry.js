@@ -1,5 +1,5 @@
 import { collectDefaultMetrics, Counter, Gauge, Histogram, Registry } from "prom-client";
-// Separate registry for the worker process — API and worker run as separate OS processes
+// Separate registry for the worker process API and worker run as separate OS processes
 export const workerRegistry = new Registry();
 collectDefaultMetrics({ register: workerRegistry, prefix: "sitecheck_node_" });
 // Total jobs processed, labelled by queue and outcome

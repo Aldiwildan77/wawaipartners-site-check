@@ -1,12 +1,11 @@
-import { logger } from "../../../infrastructure/logger/index.js";
 import { env } from "../../../config/index.js";
+import { logger } from "../../../infrastructure/logger/index.js";
 import { checkContent } from "./content-checker.js";
-import { fetchHtml } from "./fetcher.js";
+import { fetchHtml, isBlockError } from "./fetcher.js";
 import { checkLinks } from "./link.js";
 import { extractLinks } from "./parser.js";
 import { fetchRobotsTxt, fetchSitemap } from "./robots.js";
 import { analyzeUI } from "./ui-advisor.js";
-import { isBlockError } from "./fetcher.js";
 import { isHtmlUrl, isSameRootDomain, isSubdomain, normalizeUrl } from "./url.js";
 export async function crawl(startUrl, options) {
     const base = new URL(startUrl);
@@ -15,12 +14,17 @@ export async function crawl(startUrl, options) {
     const allLinks = [];
     const allEmails = new Set();
     const sitemapPages = new Set(); // Track pages discovered from sitemap
-    // Shared Puppeteer browser context — lazily launched on first JS-rendered page,
+    // Shared Puppeteer browser context lazily launched on first JS-rendered page,
     // reused for all subsequent pages, closed in the finally block below.
     const browserCtx = { browser: null };
     try {
         // Determine which checks to run
-        const checks = options.checks || ["page_counter", "link_checker", "content_checker", "ui_advice"];
+        const checks = options.checks || [
+            "page_counter",
+            "link_checker",
+            "content_checker",
+            "ui_advice",
+        ];
         const shouldCheckLinks = checks.includes("link_checker");
         const shouldCheckContent = checks.includes("content_checker");
         const shouldCheckUI = checks.includes("ui_advice");
@@ -139,7 +143,9 @@ export async function crawl(startUrl, options) {
             logger.info("[crawler] Phase 2 complete", { sitemapUrlsFound, queueSize: queue.length });
         }
         catch (err) {
-            logger.warn("[crawler] Error processing robots.txt/sitemaps", { err: err.message });
+            logger.warn("[crawler] Error processing robots.txt/sitemaps", {
+                err: err.message,
+            });
         }
         // --- Phase 3: BFS traversal of discovered pages ---
         logger.info("[crawler] Phase 3: Traversing discovered pages", { queueSize: queue.length });

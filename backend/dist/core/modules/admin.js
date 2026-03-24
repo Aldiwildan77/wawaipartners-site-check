@@ -1,9 +1,9 @@
-import { SETTINGS_KEY_MAX_QUEUE_LENGTH } from "./scan.js";
-import { logger } from "../../infrastructure/logger/index.js";
-import { queueManager } from "../../infrastructure/bullmq/queue-manager.js";
 import { env } from "../../config/index.js";
+import { queueManager } from "../../infrastructure/bullmq/queue-manager.js";
+import { logger } from "../../infrastructure/logger/index.js";
 import { pdfGenerator } from "../../infrastructure/pdf/index.js";
 import { generateScanReportPdf } from "./pdf-report.js";
+import { SETTINGS_KEY_MAX_QUEUE_LENGTH } from "./scan.js";
 export class AdminService {
     cache;
     repository;
@@ -76,7 +76,7 @@ export class AdminService {
             status: scan.status,
             completedAt: scan.created_at instanceof Date ? scan.created_at.toISOString() : String(scan.created_at),
             checks: JSON.parse(scan.checks),
-            shareVisibility: (scan.share_visibility ?? 'private'),
+            shareVisibility: (scan.share_visibility ?? "private"),
         };
         this.cache?.set(`submission:meta:${id}`, JSON.stringify(meta), 60 * 5).catch(() => { });
         return meta;
@@ -130,7 +130,7 @@ export class AdminService {
     async updateSubmissionVisibility(id, visibility) {
         const scan = await this.repository.findByIdMeta(id);
         if (!scan)
-            throw new Error('Submission not found');
+            throw new Error("Submission not found");
         await this.repository.updateVisibility(id, visibility);
         this.cache?.del(`submission:meta:${id}`).catch(() => { });
     }
@@ -140,17 +140,17 @@ export class AdminService {
     async resendResultsEmail(id, emailOverride) {
         const scan = await this.repository.findById(id);
         if (!scan)
-            throw new Error('Submission not found');
-        if (scan.status !== 'completed')
-            throw new Error('Scan is not completed');
+            throw new Error("Submission not found");
+        if (scan.status !== "completed")
+            throw new Error("Scan is not completed");
         const email = emailOverride?.trim() || scan.email;
         if (!email)
-            throw new Error('No email address available');
+            throw new Error("No email address available");
         const result = scan.result ? JSON.parse(scan.result) : null;
         if (!result)
-            throw new Error('No results available to send');
+            throw new Error("No results available to send");
         if (!this.emailQueueName)
-            throw new Error('Email queue not configured');
+            throw new Error("Email queue not configured");
         const checks = JSON.parse(scan.checks);
         const completedAt = scan.completed_at instanceof Date
             ? scan.completed_at.toISOString()
@@ -165,9 +165,12 @@ export class AdminService {
                 checks,
                 result,
             });
-            logger.info("[AdminService] PDF generated for resend", { scanId: scan.serial, bytes: pdfBuffer.length });
+            logger.info("[AdminService] PDF generated for resend", {
+                scanId: scan.serial,
+                bytes: pdfBuffer.length,
+            });
         }
-        await queueManager.addJob(this.emailQueueName, 'send-email', {
+        await queueManager.addJob(this.emailQueueName, "send-email", {
             scanId: scan.serial,
             to: email,
             url: scan.url,
@@ -175,7 +178,7 @@ export class AdminService {
             result,
             completedAt,
             pdfBuffer,
-        }, { attempts: 3, backoff: { type: 'exponential', delay: 1000 } });
+        }, { attempts: 3, backoff: { type: "exponential", delay: 1000 } });
     }
     /**
      * Export submissions by date range
@@ -219,7 +222,7 @@ export class AdminService {
             }
         }
         catch {
-            // Redis unavailable — return env default
+            // Redis unavailable return env default
         }
         return { maxQueueLength: defaultValue, maxQueueLengthDefault: defaultValue };
     }
