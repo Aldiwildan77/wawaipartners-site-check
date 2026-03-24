@@ -304,8 +304,8 @@ export class AdminService {
    */
   async updateSettings(settings: { maxQueueLength?: number }): Promise<void> {
     if (settings.maxQueueLength !== undefined) {
-      if (settings.maxQueueLength < 1 || settings.maxQueueLength > 1000) {
-        throw new Error("maxQueueLength must be between 1 and 1000");
+      if (settings.maxQueueLength < 1 || settings.maxQueueLength > 1_000_000) {
+        throw new Error("maxQueueLength must be between 1 and 1000000");
       }
       await this.cache?.set(SETTINGS_KEY_MAX_QUEUE_LENGTH, String(settings.maxQueueLength));
       logger.info("[AdminService] Settings updated", { maxQueueLength: settings.maxQueueLength });

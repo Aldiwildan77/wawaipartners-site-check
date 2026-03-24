@@ -429,7 +429,7 @@ function SettingsCard() {
 
   const save = async () => {
     const n = parseInt(inputValue, 10);
-    if (isNaN(n) || n < 1 || n > 1000) {
+    if (isNaN(n) || n < 1 || n > 1_000_000) {
       setMsg({ ok: false, text: 'Must be a number between 1 and 1000' });
       return;
     }
