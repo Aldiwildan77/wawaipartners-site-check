@@ -1122,7 +1122,9 @@ class AdminHandler {
                 }
                 const state = await job.getState();
                 if (state === "active") {
-                    return reply.status(400).send({ message: "Cannot cancel a job that is currently active" });
+                    return reply
+                        .status(400)
+                        .send({ message: "Cannot cancel a job that is currently active" });
                 }
                 await job.remove();
                 logger.info("[AdminHandler] Job cancelled", { queueName, jobId, state });
@@ -1453,7 +1455,7 @@ class AdminHandler {
                 tags: ["Admin"],
                 summary: "Update runtime settings (admin only)",
                 body: z.object({
-                    maxQueueLength: z.number().int().min(1).max(1000).optional(),
+                    maxQueueLength: z.number().int().min(1).max(1_000_000).optional(),
                 }),
                 response: {
                     200: z.object({ message: z.string() }),
