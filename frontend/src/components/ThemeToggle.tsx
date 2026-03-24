@@ -7,7 +7,7 @@ export function ThemeToggle({ theme, onToggle }: ThemeToggleProps) {
   return (
     <button
       onClick={onToggle}
-      className='fixed top-4 right-4 z-50 w-10 h-10 rounded-full bg-surface border border-border flex items-center justify-center hover:bg-border transition-colors shadow-lg'
+      className='fixed top-4 right-4 z-50 w-10 h-10 rounded-md bg-surface border border-border flex items-center justify-center hover:bg-border transition-colors shadow-lg'
       aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
     >
       {theme === 'dark' ? (

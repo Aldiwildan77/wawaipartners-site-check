@@ -33,15 +33,15 @@ function formatDuration(processedOn: number | null, finishedOn: number | null): 
 
 function StatusBadge({ job }: { job: JobDetail }) {
   if (job.failedReason) {
-    return <span className='px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'>failed</span>;
+    return <span className='px-3 py-1 rounded-md text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'>failed</span>;
   }
   if (job.finishedOn) {
-    return <span className='px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'>completed</span>;
+    return <span className='px-3 py-1 rounded-md text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'>completed</span>;
   }
   if (job.processedOn) {
-    return <span className='px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'>active</span>;
+    return <span className='px-3 py-1 rounded-md text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'>active</span>;
   }
-  return <span className='px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'>waiting</span>;
+  return <span className='px-3 py-1 rounded-md text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'>waiting</span>;
 }
 
 function SkeletonBlock({ className }: { className?: string }) {
@@ -280,9 +280,9 @@ export function QueueJobDetailPage() {
             <span>Progress</span>
             <span>{Math.round(progress)}%</span>
           </div>
-          <div className='h-2 bg-border rounded-full overflow-hidden'>
+          <div className='h-2 bg-border rounded-md overflow-hidden'>
             <div
-              className='h-full bg-primary rounded-full transition-all duration-500'
+              className='h-full bg-primary rounded-md transition-all duration-500'
               style={{ width: `${Math.min(progress, 100)}%` }}
             />
           </div>

@@ -1,6 +1,15 @@
 @import 'tailwindcss';
 
 @theme {
+  /* Tighter border-radius scale for a more rigid look */
+  --radius-sm: 0.0625rem;
+  --radius: 0.125rem;
+  --radius-md: 0.1875rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.75rem;
+
   --color-background: hsl(0 0% 100%);
   --color-surface: hsl(210 20% 98%);
   --color-border: hsl(220 13% 91%);

@@ -54,15 +54,15 @@ export function ScanForm({
     <div className='w-full max-w-full md:max-w-2xl min-h-screen md:min-h-0 py-12 md:py-10 pb-20 space-y-8 md:space-y-10 flex flex-col justify-center animate-fade-in'>
       {/* Header */}
       <div className='text-center space-y-2 md:space-y-4 animate-slide-down'>
-        <h1 className='text-2xl md:text-4xl lg:text-5xl font-bold'>
+        <h1 className='text-2xl md:text-3xl lg:text-4xl font-bold'>
           <span className='bg-linear-to-r from-primary via-accent to-primary bg-clip-text text-transparent'>
-            Website Quality Check
+            Websites Page Counter & QA Assistant
           </span>
         </h1>
         <p className='text-text-secondary text-sm md:text-lg max-w-2xl mx-auto px-2 mb-7 md:mb-0'>
-          Receive a comprehensive, complimentary quality report for your
-          website. Identify broken links, content issues, and UI/UX improvements
-          within minutes.
+          Get a comprehensive assessment of any website send directly to your
+          email. Just add the website and your email and the results will be
+          sent to you in a few minutes!
         </p>
       </div>
 
@@ -215,7 +215,7 @@ export function ScanForm({
             {/* Check Selection */}
             <div className='space-y-2 pt-1'>
               <p className='text-xs text-text-secondary px-1'>
-                Select analyses to perform{' '}
+                Select which reports you want done{' '}
                 <span className='text-red-400'>*</span>
               </p>
               <div className='flex flex-wrap gap-2'>
@@ -273,7 +273,7 @@ export function ScanForm({
           >
             <path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'></path>
           </svg>
-          No registration required
+          No Sign-Up required
         </span>
         <span className='flex items-center gap-1'>
           <svg
@@ -287,7 +287,7 @@ export function ScanForm({
           >
             <polyline points='20 6 9 17 4 12'></polyline>
           </svg>
-          Complimentary service
+          Totally Free
         </span>
         <span className='flex items-center gap-1'>
           <svg
@@ -302,7 +302,7 @@ export function ScanForm({
             <circle cx='12' cy='12' r='10'></circle>
             <polyline points='12 6 12 12 16 14'></polyline>
           </svg>
-          Results within minutes
+          Results In Minutes
         </span>
       </div>
     </div>

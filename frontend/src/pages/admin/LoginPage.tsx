@@ -139,7 +139,7 @@ export function LoginPage() {
       <div className='w-full max-w-md'>
         {/* Header */}
         <div className='text-center mb-8'>
-          <div className='inline-flex items-center justify-center w-16 h-16 bg-primary rounded-full mb-4'>
+          <div className='inline-flex items-center justify-center w-16 h-16 bg-primary rounded-md mb-4'>
             <span className='text-3xl'>🔐</span>
           </div>
           <h1 className='text-2xl font-bold text-text-primary mb-2'>

@@ -432,7 +432,7 @@ function generateScanReportHtml(data: ScanReportData): string {
     <div class="header">
       <div class="header-top">
         <div>
-          <h1>Website Quality Check Report</h1>
+          <h1>Websites Page Counter & QA Assistant Report</h1>
           <div class="subtitle">${escapeHtml(url)}</div>
         </div>
         <div class="brand">Wawai Partners SiteCheck<br/>sitecheck.wawaipartners.com</div>

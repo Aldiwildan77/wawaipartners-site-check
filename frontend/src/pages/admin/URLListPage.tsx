@@ -283,12 +283,12 @@ export function URLListPage() {
         ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
         : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
     return (
-      <span className={`px-2 py-1 rounded-full text-xs font-medium ${styles}`}>{type}</span>
+      <span className={`px-2 py-1 rounded-md text-xs font-medium ${styles}`}>{type}</span>
     );
   };
 
   const matchTypeBadge = (matchType: 'domain' | 'exact') => (
-    <span className='px-2 py-1 rounded-full text-xs font-medium bg-primary-subtle text-primary'>
+    <span className='px-2 py-1 rounded-md text-xs font-medium bg-primary-subtle text-primary'>
       {matchType}
     </span>
   );
@@ -373,8 +373,8 @@ export function URLListPage() {
               <div className='flex items-center justify-between'>
                 <div className='animate-pulse bg-border rounded h-3 w-48' />
                 <div className='flex gap-2'>
-                  <div className='animate-pulse bg-border rounded-full h-5 w-20' />
-                  <div className='animate-pulse bg-border rounded-full h-5 w-16' />
+                  <div className='animate-pulse bg-border rounded-md h-5 w-20' />
+                  <div className='animate-pulse bg-border rounded-md h-5 w-16' />
                 </div>
               </div>
               <div className='animate-pulse bg-border rounded h-3 w-32' />
@@ -457,10 +457,10 @@ export function URLListPage() {
                       <div className='animate-pulse bg-border rounded h-3 w-48' />
                     </td>
                     <td className='px-6 py-4'>
-                      <div className='animate-pulse bg-border rounded-full h-5 w-20' />
+                      <div className='animate-pulse bg-border rounded-md h-5 w-20' />
                     </td>
                     <td className='px-6 py-4'>
-                      <div className='animate-pulse bg-border rounded-full h-5 w-16' />
+                      <div className='animate-pulse bg-border rounded-md h-5 w-16' />
                     </td>
                     <td className='px-6 py-4'>
                       <div className='animate-pulse bg-border rounded h-3 w-32' />

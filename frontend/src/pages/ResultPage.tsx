@@ -24,6 +24,7 @@ export function ResultPage() {
   const [displayProgress, setDisplayProgress] = useState(0);
   const [scanStatus, setScanStatus] =
     useState<StatusResponse['status']>('pending');
+  const [queueLength, setQueueLength] = useState<number | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [resultData, setResultData] = useState<ScanResultResponse | null>(null);
   const [showToast, setShowToast] = useState(false);
@@ -93,6 +94,7 @@ export function ResultPage() {
 
         setScanStatus(status.status);
         setProgress(status.progress ?? 0);
+        setQueueLength(status.queueLength);
 
         if (status.status === 'completed') {
           if (pollRef.current) {
@@ -169,6 +171,7 @@ export function ResultPage() {
             progress={displayProgress}
             status={scanStatus}
             checks={searchParams.get('checks')?.split(',') || []}
+            queueLength={queueLength}
           />
         </div>
 

@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { randomUUID } from "crypto";
 import { ZodTypeProvider } from "fastify-type-provider-zod";
-import { ScanService } from "../core/modules/scan.js";
+import { QueueFullError, ScanService } from "../core/modules/scan.js";
 import { URLListService } from "../core/modules/url-list.js";
 import { createRateLimitHook } from "../infrastructure/rate-limiter/fastify-hook.js";
 import { RateLimiter } from "../infrastructure/rate-limiter/index.js";
@@ -56,6 +56,11 @@ class ScanHandler {
               message: z.string(),
               retryAfter: z.number(),
             }),
+            503: z.object({
+              error: z.string(),
+              message: z.string(),
+              retryAfter: z.number(),
+            }),
             500: z.object({
               message: z.string(),
             }),
@@ -93,6 +98,14 @@ class ScanHandler {
 
           return reply.status(201).send(result);
         } catch (err) {
+          if (err instanceof QueueFullError) {
+            return reply.status(503).send({
+              error: "queue_full",
+              message: "Our scan queue is currently full. Please try again in a moment.",
+              retryAfter: 30,
+            });
+          }
+
           logger.error("[ScanHandler] Request error", err as Error);
 
           return reply.status(500).send({
@@ -119,6 +132,7 @@ class ScanHandler {
             200: z.object({
               status: z.string(),
               progress: z.number().optional(),
+              queueLength: z.number().optional(),
             }),
             404: z.object({
               message: z.string(),

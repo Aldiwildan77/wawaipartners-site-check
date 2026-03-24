@@ -1327,8 +1327,13 @@ class AdminHandler {
             return reply.status(404).send({ message: "Job not found" });
           }
 
+          const state = await job.getState();
+          if (state === "active") {
+            return reply.status(400).send({ message: "Cannot cancel a job that is currently active" });
+          }
+
           await job.remove();
-          logger.info("[AdminHandler] Job cancelled", { queueName, jobId });
+          logger.info("[AdminHandler] Job cancelled", { queueName, jobId, state });
           return reply.status(200).send({ message: "Job removed from queue" });
         } catch (err) {
           logger.error("[AdminHandler] Error cancelling job", err as Error);
@@ -1650,6 +1655,81 @@ class AdminHandler {
           }
           logger.error("[AdminHandler] Error resending results email", err as Error);
           return reply.status(500).send({ message: "Error queuing email" });
+        }
+      },
+    );
+  }
+  /**
+   * GET /api/admin/settings
+   * Returns current runtime-configurable settings (Redis override + env defaults).
+   */
+  async handleGetSettings() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.get(
+      "/api/admin/settings",
+      {
+        schema: {
+          tags: ["Admin"],
+          summary: "Get runtime settings (admin only)",
+          response: {
+            200: z.object({
+              maxQueueLength: z.number(),
+              maxQueueLengthDefault: z.number(),
+            }),
+            401: z.object({ message: z.string() }),
+            500: z.object({ message: z.string() }),
+          },
+        },
+        preHandler: this.verifyAdminAuth,
+      },
+      async (_req, reply) => {
+        try {
+          const settings = await this.adminService.getSettings();
+          return reply.status(200).send(settings);
+        } catch (err) {
+          logger.error("[AdminHandler] Error fetching settings", err as Error);
+          return reply.status(500).send({ message: "Error fetching settings" });
+        }
+      },
+    );
+  }
+
+  /**
+   * PATCH /api/admin/settings
+   * Update runtime-configurable settings in Redis. Takes effect immediately across all instances.
+   */
+  async handleUpdateSettings() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.patch(
+      "/api/admin/settings",
+      {
+        schema: {
+          tags: ["Admin"],
+          summary: "Update runtime settings (admin only)",
+          body: z.object({
+            maxQueueLength: z.number().int().min(1).max(1000).optional(),
+          }),
+          response: {
+            200: z.object({ message: z.string() }),
+            400: z.object({ message: z.string() }),
+            401: z.object({ message: z.string() }),
+            500: z.object({ message: z.string() }),
+          },
+        },
+        preHandler: this.verifyAdminAuth,
+      },
+      async (req, reply) => {
+        try {
+          await this.adminService.updateSettings(req.body);
+          return reply.status(200).send({ message: "Settings updated" });
+        } catch (err) {
+          if (err instanceof Error && err.message.includes("must be between")) {
+            return reply.status(400).send({ message: err.message });
+          }
+          logger.error("[AdminHandler] Error updating settings", err as Error);
+          return reply.status(500).send({ message: "Error updating settings" });
         }
       },
     );

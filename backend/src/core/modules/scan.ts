@@ -3,12 +3,22 @@ import { logger } from "../../infrastructure/logger/index.js";
 import { queueManager } from "../../infrastructure/bullmq/index.js";
 import { MailerService } from "../../infrastructure/mailer/index.js";
 import { pdfGenerator } from "../../infrastructure/pdf/index.js";
+import { RedisClient } from "../../infrastructure/redis/redis-client.js";
 import { CrawlJobPayload } from "../../workers/crawl-worker.js";
 import { EmailJobPayload } from "../../workers/email-worker.js";
 import { ScanResult } from "../entities/scan.js";
 import { IScanRepository } from "../repositories/scan.js";
 import { CrawlResult } from "./crawler/types.js";
 import { generateScanReportPdf } from "./pdf-report.js";
+
+export const SETTINGS_KEY_MAX_QUEUE_LENGTH = "sitecheck:settings:max_queue_length";
+
+export class QueueFullError extends Error {
+  constructor() {
+    super("Queue is full");
+    this.name = "QueueFullError";
+  }
+}
 
 interface ScanServiceConfig {
   mailer: MailerService;
@@ -17,6 +27,8 @@ interface ScanServiceConfig {
   timeoutMs: number;
   crawlQueueName: string;
   emailQueueName: string;
+  maxQueueLength: number;
+  cache?: RedisClient;
 }
 
 export class ScanService {
@@ -26,6 +38,8 @@ export class ScanService {
   private timeoutMs: number;
   private crawlQueueName: string;
   private emailQueueName: string;
+  private maxQueueLength: number;
+  private cache?: RedisClient;
 
   constructor(config: ScanServiceConfig) {
     this.mailer = config.mailer;
@@ -34,6 +48,25 @@ export class ScanService {
     this.timeoutMs = config.timeoutMs;
     this.crawlQueueName = config.crawlQueueName;
     this.emailQueueName = config.emailQueueName;
+    this.maxQueueLength = config.maxQueueLength;
+    this.cache = config.cache;
+  }
+
+  /**
+   * Returns the effective max queue length: Redis override > env default.
+   * This allows runtime adjustment via the admin panel without restarting.
+   */
+  async getMaxQueueLength(): Promise<number> {
+    try {
+      const stored = await this.cache?.get(SETTINGS_KEY_MAX_QUEUE_LENGTH);
+      if (stored !== null && stored !== undefined) {
+        const n = parseInt(stored, 10);
+        if (!isNaN(n) && n > 0) return n;
+      }
+    } catch {
+      // Redis unavailable — fall through to default
+    }
+    return this.maxQueueLength;
   }
 
   async executeScan(params: {
@@ -45,6 +78,14 @@ export class ScanService {
     const { scanId, url, checks, email } = params;
 
     try {
+      // Check queue capacity before creating the DB record (reads Redis override if set)
+      const maxQueueLength = await this.getMaxQueueLength();
+      const counts = await queueManager.getJobCounts(this.crawlQueueName);
+      const pending = (counts.waiting ?? 0) + (counts.active ?? 0) + (counts.delayed ?? 0);
+      if (pending >= maxQueueLength) {
+        throw new QueueFullError();
+      }
+
       // Create initial scan record
       await this.repository.create({
         id: scanId,
@@ -54,7 +95,7 @@ export class ScanService {
         email,
       });
 
-      // Add job to crawl queue
+      // Add job to crawl queue — use scanId as the BullMQ jobId for O(1) lookups
       const jobPayload: CrawlJobPayload = {
         scanId,
         url,
@@ -64,6 +105,7 @@ export class ScanService {
       };
 
       await queueManager.addJob<CrawlJobPayload>(this.crawlQueueName, "crawl", jobPayload, {
+        jobId: scanId,
         attempts: 3,
         backoff: {
           type: "exponential",
@@ -78,6 +120,10 @@ export class ScanService {
         status: "pending",
       };
     } catch (err) {
+      if (err instanceof QueueFullError) {
+        throw err;
+      }
+
       logger.error("[ScanService] Failed to queue scan", err);
 
       // Update scan state to failed
@@ -221,6 +267,7 @@ export class ScanService {
   async getJobStatus(scanId: string): Promise<{
     status: string;
     progress?: number;
+    queueLength?: number;
   }> {
     // Get scan from database
     const scan = await this.repository.findById(scanId);
@@ -232,16 +279,24 @@ export class ScanService {
     // If scan is still pending or running, try to get job progress
     if (scan.status === "pending" || scan.status === "running") {
       try {
-        const jobs = await queueManager.getJobs(this.crawlQueueName, ["active", "waiting"]);
-        const job = jobs.find((j) => (j.data as CrawlJobPayload).scanId === scanId);
+        // O(1) direct lookup by jobId (scanId == jobId)
+        const job = await queueManager.getJob(this.crawlQueueName, scanId);
+        const counts = await queueManager.getJobCounts(this.crawlQueueName);
+        const queueLength = (counts.waiting ?? 0) + (counts.active ?? 0);
 
         if (job) {
           const progress = await job.progress;
           return {
             status: scan.status,
             progress: typeof progress === "number" ? progress : 0,
+            queueLength,
           };
         }
+
+        return {
+          status: scan.status,
+          queueLength,
+        };
       } catch (err) {
         logger.error("[ScanService] Error getting job status", err);
       }
@@ -329,11 +384,10 @@ export class ScanService {
       status: "cancelled",
     });
 
-    // Try to remove waiting job from queue
+    // Try to remove waiting job from queue — O(1) direct lookup by jobId (scanId == jobId)
     try {
-      const jobs = await queueManager.getJobs(this.crawlQueueName, ["waiting", "delayed"]);
-      const job = jobs.find((j) => (j.data as CrawlJobPayload).scanId === scanId);
-      if (job && job.id) {
+      const job = await queueManager.getJob(this.crawlQueueName, scanId);
+      if (job?.id) {
         await queueManager.removeJob(this.crawlQueueName, job.id);
         logger.info("[ScanService] Removed queued job", { scanId });
       }

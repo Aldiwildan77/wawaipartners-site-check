@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { IoRefreshCircleOutline } from 'react-icons/io5';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { adminPath } from '../../config/domains';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -40,9 +40,7 @@ type JobStatus = 'active' | 'waiting' | 'completed' | 'failed' | 'delayed';
 
 function SkeletonBox({ className }: { className?: string }) {
   return (
-    <div
-      className={`animate-pulse bg-border rounded ${className ?? ''}`}
-    />
+    <div className={`animate-pulse bg-border rounded ${className ?? ''}`} />
   );
 }
 
@@ -59,13 +57,27 @@ function StatCardSkeleton() {
 function TableRowSkeleton() {
   return (
     <tr className='border-b border-border'>
-      <td className='px-6 py-4'><SkeletonBox className='h-3 w-24' /></td>
-      <td className='px-6 py-4'><SkeletonBox className='h-3 w-20' /></td>
-      <td className='px-6 py-4 hidden md:table-cell'><SkeletonBox className='h-3 w-36' /></td>
-      <td className='px-6 py-4'><SkeletonBox className='h-2 w-16 rounded-full' /></td>
-      <td className='px-6 py-4'><SkeletonBox className='h-3 w-6' /></td>
-      <td className='px-6 py-4'><SkeletonBox className='h-3 w-24' /></td>
-      <td className='px-6 py-4'><SkeletonBox className='h-3 w-16' /></td>
+      <td className='px-6 py-4'>
+        <SkeletonBox className='h-3 w-24' />
+      </td>
+      <td className='px-6 py-4'>
+        <SkeletonBox className='h-3 w-20' />
+      </td>
+      <td className='px-6 py-4 hidden md:table-cell'>
+        <SkeletonBox className='h-3 w-36' />
+      </td>
+      <td className='px-6 py-4'>
+        <SkeletonBox className='h-2 w-16 rounded-md' />
+      </td>
+      <td className='px-6 py-4'>
+        <SkeletonBox className='h-3 w-6' />
+      </td>
+      <td className='px-6 py-4'>
+        <SkeletonBox className='h-3 w-24' />
+      </td>
+      <td className='px-6 py-4'>
+        <SkeletonBox className='h-3 w-16' />
+      </td>
     </tr>
   );
 }
@@ -76,7 +88,10 @@ function formatTime(ts: number): string {
   return new Date(ts).toLocaleString();
 }
 
-function formatDuration(processedOn: number | null, finishedOn: number | null): string {
+function formatDuration(
+  processedOn: number | null,
+  finishedOn: number | null,
+): string {
   if (!processedOn) return '—';
   const end = finishedOn ?? Date.now();
   const ms = end - processedOn;
@@ -100,7 +115,9 @@ function extractUrl(data: Record<string, unknown>): string {
 // ─── Download helper ──────────────────────────────────────────────────────────
 
 function downloadJson(data: unknown, filename: string) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify(data, null, 2)], {
+    type: 'application/json',
+  });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -111,7 +128,15 @@ function downloadJson(data: unknown, filename: string) {
 
 // ─── Retry button (inline) ────────────────────────────────────────────────────
 
-function RetryButton({ queueName, jobId, onRetried }: { queueName: string; jobId: string; onRetried: () => void }) {
+function RetryButton({
+  queueName,
+  jobId,
+  onRetried,
+}: {
+  queueName: string;
+  jobId: string;
+  onRetried: () => void;
+}) {
   const navigate = useNavigate();
   const [retrying, setRetrying] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -120,17 +145,26 @@ function RetryButton({ queueName, jobId, onRetried }: { queueName: string; jobId
     setRetrying(true);
     setMsg(null);
     try {
-      const res = await fetch(`/api/admin/queues/${queueName}/jobs/${jobId}/retry`, {
-        method: 'POST',
-        credentials: 'include',
-      });
-      if (res.status === 401) { navigate(adminPath('/login')); return; }
+      const res = await fetch(
+        `/api/admin/queues/${queueName}/jobs/${jobId}/retry`,
+        {
+          method: 'POST',
+          credentials: 'include',
+        },
+      );
+      if (res.status === 401) {
+        navigate(adminPath('/login'));
+        return;
+      }
       const data = await res.json();
       if (!res.ok) throw new Error(data.message ?? 'Retry failed');
       setMsg({ ok: true, text: data.message });
       setTimeout(onRetried, 1200);
     } catch (err) {
-      setMsg({ ok: false, text: err instanceof Error ? err.message : 'Retry failed' });
+      setMsg({
+        ok: false,
+        text: err instanceof Error ? err.message : 'Retry failed',
+      });
     } finally {
       setRetrying(false);
     }
@@ -143,16 +177,44 @@ function RetryButton({ queueName, jobId, onRetried }: { queueName: string; jobId
         disabled={retrying}
         className='flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
       >
-        <svg className={`w-3 h-3 ${retrying ? 'animate-spin' : ''}`} fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' viewBox='0 0 24 24'>
-          {retrying
-            ? <><circle className='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' strokeWidth='4' /><path className='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z' /></>
-            : <><polyline points='1 4 1 10 7 10' /><path d='M3.51 15a9 9 0 1 0 .49-3.5' /></>
-          }
+        <svg
+          className={`w-3 h-3 ${retrying ? 'animate-spin' : ''}`}
+          fill='none'
+          stroke='currentColor'
+          strokeWidth='2'
+          strokeLinecap='round'
+          strokeLinejoin='round'
+          viewBox='0 0 24 24'
+        >
+          {retrying ? (
+            <>
+              <circle
+                className='opacity-25'
+                cx='12'
+                cy='12'
+                r='10'
+                stroke='currentColor'
+                strokeWidth='4'
+              />
+              <path
+                className='opacity-75'
+                fill='currentColor'
+                d='M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z'
+              />
+            </>
+          ) : (
+            <>
+              <polyline points='1 4 1 10 7 10' />
+              <path d='M3.51 15a9 9 0 1 0 .49-3.5' />
+            </>
+          )}
         </svg>
         {retrying ? 'Retrying…' : 'Retry Job'}
       </button>
       {msg && (
-        <span className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+        <span
+          className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+        >
           {msg.text}
         </span>
       )}
@@ -162,7 +224,15 @@ function RetryButton({ queueName, jobId, onRetried }: { queueName: string; jobId
 
 // ─── Stop button (inline) ─────────────────────────────────────────────────────
 
-function StopButton({ queueName, jobId, onStopped }: { queueName: string; jobId: string; onStopped: () => void }) {
+function StopButton({
+  queueName,
+  jobId,
+  onStopped,
+}: {
+  queueName: string;
+  jobId: string;
+  onStopped: () => void;
+}) {
   const navigate = useNavigate();
   const [stopping, setStopping] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -171,17 +241,26 @@ function StopButton({ queueName, jobId, onStopped }: { queueName: string; jobId:
     setStopping(true);
     setMsg(null);
     try {
-      const res = await fetch(`/api/admin/queues/${queueName}/jobs/${jobId}/cancel`, {
-        method: 'POST',
-        credentials: 'include',
-      });
-      if (res.status === 401) { navigate(adminPath('/login')); return; }
+      const res = await fetch(
+        `/api/admin/queues/${queueName}/jobs/${jobId}/cancel`,
+        {
+          method: 'POST',
+          credentials: 'include',
+        },
+      );
+      if (res.status === 401) {
+        navigate(adminPath('/login'));
+        return;
+      }
       const data = await res.json();
       if (!res.ok) throw new Error(data.message ?? 'Stop failed');
       setMsg({ ok: true, text: data.message });
       setTimeout(onStopped, 1200);
     } catch (err) {
-      setMsg({ ok: false, text: err instanceof Error ? err.message : 'Stop failed' });
+      setMsg({
+        ok: false,
+        text: err instanceof Error ? err.message : 'Stop failed',
+      });
     } finally {
       setStopping(false);
     }
@@ -194,16 +273,41 @@ function StopButton({ queueName, jobId, onStopped }: { queueName: string; jobId:
         disabled={stopping}
         className='flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
       >
-        <svg className={`w-3 h-3 ${stopping ? 'animate-spin' : ''}`} fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' viewBox='0 0 24 24'>
-          {stopping
-            ? <><circle className='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' strokeWidth='4' /><path className='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z' /></>
-            : <rect x='3' y='3' width='18' height='18' rx='2' ry='2' />
-          }
+        <svg
+          className={`w-3 h-3 ${stopping ? 'animate-spin' : ''}`}
+          fill='none'
+          stroke='currentColor'
+          strokeWidth='2'
+          strokeLinecap='round'
+          strokeLinejoin='round'
+          viewBox='0 0 24 24'
+        >
+          {stopping ? (
+            <>
+              <circle
+                className='opacity-25'
+                cx='12'
+                cy='12'
+                r='10'
+                stroke='currentColor'
+                strokeWidth='4'
+              />
+              <path
+                className='opacity-75'
+                fill='currentColor'
+                d='M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z'
+              />
+            </>
+          ) : (
+            <rect x='3' y='3' width='18' height='18' rx='2' ry='2' />
+          )}
         </svg>
         {stopping ? 'Stopping…' : 'Stop Job'}
       </button>
       {msg && (
-        <span className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+        <span
+          className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+        >
           {msg.text}
         </span>
       )}
@@ -213,14 +317,30 @@ function StopButton({ queueName, jobId, onStopped }: { queueName: string; jobId:
 
 // ─── Expanded job details (shared by card and table row) ──────────────────────
 
-function JobDetails({ job, queueName, onRetried }: { job: JobItem; queueName: string; onRetried: () => void }) {
+function JobDetails({
+  job,
+  queueName,
+  onRetried,
+}: {
+  job: JobItem;
+  queueName: string;
+  onRetried: () => void;
+}) {
   return (
     <div className='space-y-4'>
       {!job.finishedOn && !job.failedReason && job.id && (
-        <StopButton queueName={queueName} jobId={job.id} onStopped={onRetried} />
+        <StopButton
+          queueName={queueName}
+          jobId={job.id}
+          onStopped={onRetried}
+        />
       )}
       {job.failedReason && job.id && (
-        <RetryButton queueName={queueName} jobId={job.id} onRetried={onRetried} />
+        <RetryButton
+          queueName={queueName}
+          jobId={job.id}
+          onRetried={onRetried}
+        />
       )}
       <div>
         <div className='flex items-center justify-between mb-2'>
@@ -228,7 +348,9 @@ function JobDetails({ job, queueName, onRetried }: { job: JobItem; queueName: st
             Job Data
           </p>
           <button
-            onClick={() => downloadJson(job.data, `job-${job.id ?? 'data'}.json`)}
+            onClick={() =>
+              downloadJson(job.data, `job-${job.id ?? 'data'}.json`)
+            }
             className='text-xs px-2 py-1 rounded border border-border text-text-secondary hover:bg-background transition-colors cursor-pointer'
           >
             Download JSON
@@ -242,7 +364,12 @@ function JobDetails({ job, queueName, onRetried }: { job: JobItem; queueName: st
               Return Value
             </p>
             <button
-              onClick={() => downloadJson(job.returnvalue, `job-${job.id ?? 'returnvalue'}-result.json`)}
+              onClick={() =>
+                downloadJson(
+                  job.returnvalue,
+                  `job-${job.id ?? 'returnvalue'}-result.json`,
+                )
+              }
               className='text-xs px-2 py-1 rounded border border-border text-text-secondary hover:bg-background transition-colors cursor-pointer'
             >
               Download JSON
@@ -270,6 +397,136 @@ function JobDetails({ job, queueName, onRetried }: { job: JobItem; queueName: st
           </pre>
         </div>
       )}
+    </div>
+  );
+}
+
+// ─── Settings card ────────────────────────────────────────────────────────────
+
+function SettingsCard() {
+  const navigate = useNavigate();
+  const [maxQueueLength, setMaxQueueLength] = useState<number | null>(null);
+  const [defaultValue, setDefaultValue] = useState<number | null>(null);
+  const [inputValue, setInputValue] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    fetch('/api/admin/settings', { credentials: 'include' })
+      .then(async (res) => {
+        if (res.status === 401) {
+          navigate(adminPath('/login'));
+          return;
+        }
+        if (!res.ok) return;
+        const data = await res.json();
+        setMaxQueueLength(data.maxQueueLength);
+        setDefaultValue(data.maxQueueLengthDefault);
+        setInputValue(String(data.maxQueueLength));
+      })
+      .catch(() => {});
+  }, [navigate]);
+
+  const save = async () => {
+    const n = parseInt(inputValue, 10);
+    if (isNaN(n) || n < 1 || n > 1000) {
+      setMsg({ ok: false, text: 'Must be a number between 1 and 1000' });
+      return;
+    }
+    setSaving(true);
+    setMsg(null);
+    try {
+      const res = await fetch('/api/admin/settings', {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ maxQueueLength: n }),
+      });
+      if (res.status === 401) {
+        navigate(adminPath('/login'));
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message ?? 'Failed to save');
+      setMaxQueueLength(n);
+      setMsg({
+        ok: true,
+        text: 'Saved — takes effect immediately across all instances',
+      });
+    } catch (err) {
+      setMsg({
+        ok: false,
+        text: err instanceof Error ? err.message : 'Save failed',
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const isChanged = inputValue !== String(maxQueueLength);
+
+  return (
+    <div className='bg-surface border border-border rounded-xl p-5 space-y-4'>
+      <div className='flex items-center gap-2'>
+        <svg
+          className='w-4 h-4 text-text-secondary'
+          fill='none'
+          stroke='currentColor'
+          strokeWidth='2'
+          viewBox='0 0 24 24'
+        >
+          <circle cx='12' cy='12' r='3' />
+          <path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z' />
+        </svg>
+        <h2 className='text-sm font-semibold text-text-primary'>
+          Queue Settings
+        </h2>
+      </div>
+
+      <div className='flex items-end gap-3 flex-wrap'>
+        <div className='space-y-1'>
+          <label className='block text-xs text-text-secondary'>
+            Max queue length
+            {defaultValue !== null && (
+              <span className='ml-1.5 text-text-secondary/60'>
+                (env default: {defaultValue})
+              </span>
+            )}
+          </label>
+          <input
+            type='number'
+            min={1}
+            max={1000}
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            disabled={maxQueueLength === null}
+            className='w-28 px-3 py-1.5 rounded-lg border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50'
+          />
+        </div>
+
+        <button
+          onClick={save}
+          disabled={saving || !isChanged || maxQueueLength === null}
+          className='px-4 py-1.5 rounded-lg bg-primary text-white text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer'
+        >
+          {saving ? 'Saving…' : 'Save'}
+        </button>
+
+        {msg && (
+          <span
+            className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+          >
+            {msg.text}
+          </span>
+        )}
+      </div>
+
+      <p className='text-xs text-text-secondary'>
+        Limits how many scans can be queued (waiting + active + delayed). Stored
+        in Redis — takes effect immediately without restarting. Set to{' '}
+        <code className='bg-border px-1 rounded'>0</code> to reset to the env
+        default.
+      </p>
     </div>
   );
 }
@@ -306,13 +563,18 @@ export function QueuesPage() {
   const fetchCounts = async () => {
     try {
       const res = await fetch('/api/admin/queues', { credentials: 'include' });
-      if (res.status === 401) { navigate(adminPath('/login')); return; }
+      if (res.status === 401) {
+        navigate(adminPath('/login'));
+        return;
+      }
       if (!res.ok) throw new Error('Failed to fetch queue stats');
       const data = await res.json();
       setCounts(data.queues);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error fetching queue stats');
+      setError(
+        err instanceof Error ? err.message : 'Error fetching queue stats',
+      );
     }
   };
 
@@ -328,12 +590,18 @@ export function QueuesPage() {
     if (append) setLoadingMoreJobs(true);
     else setJobsLoading(true);
     try {
-      const url = new URL(`/api/admin/queues/${queue}/jobs`, window.location.origin);
+      const url = new URL(
+        `/api/admin/queues/${queue}/jobs`,
+        window.location.origin,
+      );
       url.searchParams.set('status', status);
       url.searchParams.set('start', String(start));
       url.searchParams.set('end', String(end));
       const res = await fetch(url.toString(), { credentials: 'include' });
-      if (res.status === 401) { navigate(adminPath('/login')); return; }
+      if (res.status === 401) {
+        navigate(adminPath('/login'));
+        return;
+      }
       if (!res.ok) throw new Error('Failed to fetch jobs');
       const data = await res.json();
       const fetched: JobItem[] = data.jobs;
@@ -352,7 +620,10 @@ export function QueuesPage() {
   // ── Refresh all ──────────────────────────────────────────────────────────
 
   const refresh = async () => {
-    await Promise.all([fetchCounts(), fetchJobs(selectedQueue, selectedStatus)]);
+    await Promise.all([
+      fetchCounts(),
+      fetchJobs(selectedQueue, selectedStatus),
+    ]);
   };
 
   // ── Initial load ─────────────────────────────────────────────────────────
@@ -360,7 +631,10 @@ export function QueuesPage() {
   useEffect(() => {
     (async () => {
       setLoading(true);
-      await Promise.all([fetchCounts(), fetchJobs(selectedQueue, selectedStatus)]);
+      await Promise.all([
+        fetchCounts(),
+        fetchJobs(selectedQueue, selectedStatus),
+      ]);
       setLoading(false);
     })();
   }, []);
@@ -398,7 +672,12 @@ export function QueuesPage() {
     if (!el) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && hasMoreJobs && !loadingMoreJobs && !jobsLoading) {
+        if (
+          entry.isIntersecting &&
+          hasMoreJobs &&
+          !loadingMoreJobs &&
+          !jobsLoading
+        ) {
           const newStart = loadedJobsEnd + 1;
           const newEnd = loadedJobsEnd + 50;
           setLoadedJobsEnd(newEnd);
@@ -409,7 +688,14 @@ export function QueuesPage() {
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [hasMoreJobs, loadingMoreJobs, jobsLoading, loadedJobsEnd, selectedQueue, selectedStatus]);
+  }, [
+    hasMoreJobs,
+    loadingMoreJobs,
+    jobsLoading,
+    loadedJobsEnd,
+    selectedQueue,
+    selectedStatus,
+  ]);
 
   // ─── Derived stats + filtered jobs ──────────────────────────────────────
 
@@ -423,14 +709,21 @@ export function QueuesPage() {
       })
     : jobs;
 
-  const statCards: { label: string; key: keyof QueueCounts; color: string }[] = [
-    { label: 'Active', key: 'active', color: 'text-blue-500' },
-    { label: 'Waiting', key: 'waiting', color: 'text-yellow-500' },
-    { label: 'Completed', key: 'completed', color: 'text-green-500' },
-    { label: 'Failed', key: 'failed', color: 'text-red-500' },
-  ];
+  const statCards: { label: string; key: keyof QueueCounts; color: string }[] =
+    [
+      { label: 'Active', key: 'active', color: 'text-blue-500' },
+      { label: 'Waiting', key: 'waiting', color: 'text-yellow-500' },
+      { label: 'Completed', key: 'completed', color: 'text-green-500' },
+      { label: 'Failed', key: 'failed', color: 'text-red-500' },
+    ];
 
-  const statusTabs: JobStatus[] = ['active', 'waiting', 'completed', 'failed', 'delayed'];
+  const statusTabs: JobStatus[] = [
+    'active',
+    'waiting',
+    'completed',
+    'failed',
+    'delayed',
+  ];
 
   // ─── Render ───────────────────────────────────────────────────────────────
 
@@ -439,9 +732,14 @@ export function QueuesPage() {
       {/* Header */}
       <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
         <div>
-          <h1 className='text-3xl font-bold text-text-primary'>Queue Monitor</h1>
+          <h1 className='text-3xl font-bold text-text-primary'>
+            Queue Monitor
+          </h1>
           <p className='text-sm text-text-secondary mt-1'>
-            BullMQ job health · {selectedStatus === 'active' ? 'auto-refreshes every 10s' : 'manual refresh'}
+            BullMQ job health ·{' '}
+            {selectedStatus === 'active'
+              ? 'auto-refreshes every 10s'
+              : 'manual refresh'}
           </p>
         </div>
         <button
@@ -457,7 +755,10 @@ export function QueuesPage() {
       {/* ScanId filter banner */}
       {scanIdParam && (
         <div className='flex items-center gap-3 px-4 py-3 rounded-lg border border-primary bg-primary-subtle text-sm text-primary'>
-          <span>🔍 Filtering by scan ID: <span className='font-mono font-medium'>{scanIdParam}</span></span>
+          <span>
+            🔍 Filtering by scan ID:{' '}
+            <span className='font-mono font-medium'>{scanIdParam}</span>
+          </span>
           <button
             onClick={() => navigate(adminPath('/queues'))}
             className='ml-auto text-xs underline hover:no-underline cursor-pointer'
@@ -477,7 +778,9 @@ export function QueuesPage() {
       {/* Stats cards */}
       <div className='grid grid-cols-2 md:grid-cols-4 gap-4'>
         {loading
-          ? Array.from({ length: 4 }).map((_, i) => <StatCardSkeleton key={i} />)
+          ? Array.from({ length: 4 }).map((_, i) => (
+              <StatCardSkeleton key={i} />
+            ))
           : statCards.map(({ label, key, color }) => (
               <div
                 key={key}
@@ -491,11 +794,15 @@ export function QueuesPage() {
                   {selectedQueueStats?.counts[key] ?? 0}
                 </p>
                 <p className='text-sm text-text-secondary mt-1'>
-                  {selectedQueue === 'sitecheck-crawl' ? 'crawl' : 'email'} queue
+                  {selectedQueue === 'sitecheck-crawl' ? 'crawl' : 'email'}{' '}
+                  queue
                 </p>
               </div>
             ))}
       </div>
+
+      {/* Runtime settings */}
+      <SettingsCard />
 
       {/* Queue tab selector */}
       <div className='flex gap-2'>
@@ -503,9 +810,9 @@ export function QueuesPage() {
           <button
             key={q}
             onClick={() => setSelectedQueue(q)}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors border cursor-pointer ${
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors border cursor-pointer ${
               selectedQueue === q
-                ? 'bg-primary text-white border-primary'
+                ? 'bg-primary text-white rounded-md'
                 : 'border-border text-text-secondary hover:bg-background hover:text-text-primary'
             }`}
           >
@@ -517,7 +824,8 @@ export function QueuesPage() {
       {/* Status filter tabs */}
       <div className='flex gap-1 flex-wrap'>
         {statusTabs.map((status) => {
-          const count = selectedQueueStats?.counts[status as keyof QueueCounts] ?? null;
+          const count =
+            selectedQueueStats?.counts[status as keyof QueueCounts] ?? null;
           return (
             <button
               key={status}
@@ -530,9 +838,13 @@ export function QueuesPage() {
             >
               {status.charAt(0).toUpperCase() + status.slice(1)}
               {count !== null && (
-                <span className={`ml-1.5 text-xs px-1.5 py-0.5 rounded-full ${
-                  selectedStatus === status ? 'bg-white/20 text-white' : 'bg-border text-text-secondary'
-                }`}>
+                <span
+                  className={`ml-1.5 text-xs px-1.5 py-0.5 rounded-md ${
+                    selectedStatus === status
+                      ? 'bg-white/20 text-white'
+                      : 'bg-border text-text-secondary'
+                  }`}
+                >
                   {count}
                 </span>
               )}
@@ -545,13 +857,16 @@ export function QueuesPage() {
       <div className='md:hidden space-y-3'>
         {jobsLoading ? (
           Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className='bg-surface border border-border rounded-xl p-4 space-y-3'>
+            <div
+              key={i}
+              className='bg-surface border border-border rounded-xl p-4 space-y-3'
+            >
               <div className='flex items-center justify-between'>
                 <div className='animate-pulse bg-border rounded h-3 w-24' />
                 <div className='animate-pulse bg-border rounded h-3 w-16' />
               </div>
               <div className='animate-pulse bg-border rounded h-3 w-40' />
-              <div className='animate-pulse bg-border rounded-full h-2 w-full' />
+              <div className='animate-pulse bg-border rounded-md h-2 w-full' />
               <div className='animate-pulse bg-border rounded h-3 w-28' />
             </div>
           ))
@@ -564,7 +879,8 @@ export function QueuesPage() {
         ) : (
           filteredJobs.map((job) => {
             const isExpanded = expandedJobId === job.id;
-            const progress = typeof job.progress === 'number' ? job.progress : 0;
+            const progress =
+              typeof job.progress === 'number' ? job.progress : 0;
             const rowKey = job.id ?? String(job.timestamp);
             return (
               <div
@@ -574,20 +890,26 @@ export function QueuesPage() {
                 {/* Card header — tap to expand */}
                 <div
                   className='p-4 cursor-pointer hover:bg-background transition-colors'
-                  onClick={() => setExpandedJobId(isExpanded ? null : (job.id ?? null))}
+                  onClick={() =>
+                    setExpandedJobId(isExpanded ? null : (job.id ?? null))
+                  }
                 >
                   <div className='flex items-start justify-between gap-2 mb-2'>
                     <div className='flex items-center gap-2 min-w-0'>
                       {job.id ? (
                         <Link
-                          to={adminPath(`/queues/${selectedQueue}/jobs/${job.id}`)}
+                          to={adminPath(
+                            `/queues/${selectedQueue}/jobs/${job.id}`,
+                          )}
                           onClick={(e) => e.stopPropagation()}
                           className='font-mono text-xs text-primary hover:underline truncate'
                         >
                           {job.id}
                         </Link>
                       ) : (
-                        <span className='font-mono text-xs text-text-secondary'>—</span>
+                        <span className='font-mono text-xs text-text-secondary'>
+                          —
+                        </span>
                       )}
                     </div>
                     <span className='text-xs text-text-secondary flex-shrink-0'>
@@ -601,28 +923,41 @@ export function QueuesPage() {
 
                   {/* Progress bar */}
                   <div className='flex items-center gap-2 mb-3'>
-                    <div className='flex-1 h-1.5 bg-border rounded-full overflow-hidden'>
+                    <div className='flex-1 h-1.5 bg-border rounded-md overflow-hidden'>
                       <div
-                        className='h-full bg-primary rounded-full transition-all'
+                        className='h-full bg-primary rounded-md transition-all'
                         style={{ width: `${Math.min(progress, 100)}%` }}
                       />
                     </div>
-                    <span className='text-xs text-text-secondary flex-shrink-0'>{Math.round(progress)}%</span>
+                    <span className='text-xs text-text-secondary flex-shrink-0'>
+                      {Math.round(progress)}%
+                    </span>
                   </div>
 
                   <div className='flex items-center gap-3 text-xs text-text-secondary'>
-                    <span>Scan: <span className='font-mono'>{extractScanId(job.data)}</span></span>
+                    <span>
+                      Scan:{' '}
+                      <span className='font-mono'>
+                        {extractScanId(job.data)}
+                      </span>
+                    </span>
                     <span>·</span>
                     <span>{job.attemptsMade} attempts</span>
                     <span>·</span>
-                    <span>{formatDuration(job.processedOn, job.finishedOn)}</span>
+                    <span>
+                      {formatDuration(job.processedOn, job.finishedOn)}
+                    </span>
                   </div>
                 </div>
 
                 {/* Expanded details */}
                 {isExpanded && (
                   <div className='border-t border-border px-4 py-4 bg-background'>
-                    <JobDetails job={job} queueName={selectedQueue} onRetried={refresh} />
+                    <JobDetails
+                      job={job}
+                      queueName={selectedQueue}
+                      onRetried={refresh}
+                    />
                   </div>
                 )}
               </div>
@@ -671,89 +1006,110 @@ export function QueuesPage() {
               </tr>
             </thead>
             <tbody className='divide-y divide-border'>
-              {jobsLoading
-                ? Array.from({ length: 5 }).map((_, i) => <TableRowSkeleton key={i} />)
-                : filteredJobs.length === 0
-                  ? (
-                    <tr>
-                      <td colSpan={7} className='px-6 py-12 text-center text-text-secondary'>
-                        {scanIdParam
-                          ? `No ${selectedStatus} jobs found for scan ${scanIdParam} in ${selectedQueue}`
-                          : `No ${selectedStatus} jobs in ${selectedQueue}`}
-                      </td>
-                    </tr>
-                  )
-                  : filteredJobs.map((job) => {
-                    const isExpanded = expandedJobId === job.id;
-                    const progress = typeof job.progress === 'number' ? job.progress : 0;
-                    const rowKey = job.id ?? String(job.timestamp);
-                    return (
-                      <React.Fragment key={rowKey}>
-                        <tr
-                          className='hover:bg-background transition-colors cursor-pointer'
-                          onClick={() => setExpandedJobId(isExpanded ? null : (job.id ?? null))}
-                        >
-                          {/* Job ID */}
-                          <td className='px-6 py-4'>
-                            {job.id ? (
-                              <Link
-                                to={adminPath(`/queues/${selectedQueue}/jobs/${job.id}`)}
-                                onClick={(e) => e.stopPropagation()}
-                                className='font-mono text-xs text-primary hover:underline truncate max-w-[80px] inline-block'
-                              >
-                                {job.id}
-                              </Link>
-                            ) : (
-                              <span className='font-mono text-xs text-text-secondary'>—</span>
-                            )}
-                          </td>
-                          {/* Scan ID */}
-                          <td className='px-6 py-4 text-sm text-text-secondary font-mono'>
-                            {extractScanId(job.data)}
-                          </td>
-                          {/* URL (hidden on mobile) */}
-                          <td className='px-6 py-4 text-sm text-text-secondary hidden md:table-cell max-w-[200px]'>
-                            <span className='truncate block' title={extractUrl(job.data)}>
-                              {extractUrl(job.data)}
+              {jobsLoading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <TableRowSkeleton key={i} />
+                ))
+              ) : filteredJobs.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={7}
+                    className='px-6 py-12 text-center text-text-secondary'
+                  >
+                    {scanIdParam
+                      ? `No ${selectedStatus} jobs found for scan ${scanIdParam} in ${selectedQueue}`
+                      : `No ${selectedStatus} jobs in ${selectedQueue}`}
+                  </td>
+                </tr>
+              ) : (
+                filteredJobs.map((job) => {
+                  const isExpanded = expandedJobId === job.id;
+                  const progress =
+                    typeof job.progress === 'number' ? job.progress : 0;
+                  const rowKey = job.id ?? String(job.timestamp);
+                  return (
+                    <React.Fragment key={rowKey}>
+                      <tr
+                        className='hover:bg-background transition-colors cursor-pointer'
+                        onClick={() =>
+                          setExpandedJobId(isExpanded ? null : (job.id ?? null))
+                        }
+                      >
+                        {/* Job ID */}
+                        <td className='px-6 py-4'>
+                          {job.id ? (
+                            <Link
+                              to={adminPath(
+                                `/queues/${selectedQueue}/jobs/${job.id}`,
+                              )}
+                              onClick={(e) => e.stopPropagation()}
+                              className='font-mono text-xs text-primary hover:underline truncate max-w-[80px] inline-block'
+                            >
+                              {job.id}
+                            </Link>
+                          ) : (
+                            <span className='font-mono text-xs text-text-secondary'>
+                              —
                             </span>
-                          </td>
-                          {/* Progress bar */}
-                          <td className='px-6 py-4'>
-                            <div className='flex items-center gap-2'>
-                              <div className='w-16 h-1.5 bg-border rounded-full overflow-hidden'>
-                                <div
-                                  className='h-full bg-primary rounded-full transition-all'
-                                  style={{ width: `${Math.min(progress, 100)}%` }}
-                                />
-                              </div>
-                              <span className='text-xs text-text-secondary'>{Math.round(progress)}%</span>
+                          )}
+                        </td>
+                        {/* Scan ID */}
+                        <td className='px-6 py-4 text-sm text-text-secondary font-mono'>
+                          {extractScanId(job.data)}
+                        </td>
+                        {/* URL (hidden on mobile) */}
+                        <td className='px-6 py-4 text-sm text-text-secondary hidden md:table-cell max-w-[200px]'>
+                          <span
+                            className='truncate block'
+                            title={extractUrl(job.data)}
+                          >
+                            {extractUrl(job.data)}
+                          </span>
+                        </td>
+                        {/* Progress bar */}
+                        <td className='px-6 py-4'>
+                          <div className='flex items-center gap-2'>
+                            <div className='w-16 h-1.5 bg-border rounded-md overflow-hidden'>
+                              <div
+                                className='h-full bg-primary rounded-md transition-all'
+                                style={{ width: `${Math.min(progress, 100)}%` }}
+                              />
                             </div>
-                          </td>
-                          {/* Attempts */}
-                          <td className='px-6 py-4 text-sm text-text-secondary'>
-                            {job.attemptsMade}
-                          </td>
-                          {/* Created */}
-                          <td className='px-6 py-4 text-xs text-text-secondary font-mono whitespace-nowrap'>
-                            {formatTime(job.timestamp)}
-                          </td>
-                          {/* Duration */}
-                          <td className='px-6 py-4 text-xs text-text-secondary font-mono'>
-                            {formatDuration(job.processedOn, job.finishedOn)}
+                            <span className='text-xs text-text-secondary'>
+                              {Math.round(progress)}%
+                            </span>
+                          </div>
+                        </td>
+                        {/* Attempts */}
+                        <td className='px-6 py-4 text-sm text-text-secondary'>
+                          {job.attemptsMade}
+                        </td>
+                        {/* Created */}
+                        <td className='px-6 py-4 text-xs text-text-secondary font-mono whitespace-nowrap'>
+                          {formatTime(job.timestamp)}
+                        </td>
+                        {/* Duration */}
+                        <td className='px-6 py-4 text-xs text-text-secondary font-mono'>
+                          {formatDuration(job.processedOn, job.finishedOn)}
+                        </td>
+                      </tr>
+
+                      {/* Expanded row */}
+                      {isExpanded && (
+                        <tr className='bg-background'>
+                          <td colSpan={7} className='px-6 py-4'>
+                            <JobDetails
+                              job={job}
+                              queueName={selectedQueue}
+                              onRetried={refresh}
+                            />
                           </td>
                         </tr>
-
-                        {/* Expanded row */}
-                        {isExpanded && (
-                          <tr className='bg-background'>
-                            <td colSpan={7} className='px-6 py-4'>
-                              <JobDetails job={job} queueName={selectedQueue} onRetried={refresh} />
-                            </td>
-                          </tr>
-                        )}
-                      </React.Fragment>
-                    );
-                  })}
+                      )}
+                    </React.Fragment>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>

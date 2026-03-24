@@ -214,7 +214,7 @@ export function SubmissionsPage() {
     };
     return (
       <span
-        className={`px-2 py-1 rounded-full text-xs font-medium ${statusStyles[status]}`}
+        className={`px-2 py-1 rounded-md text-xs font-medium ${statusStyles[status]}`}
       >
         {status}
       </span>
@@ -335,7 +335,7 @@ export function SubmissionsPage() {
             >
               <div className='flex items-center justify-between'>
                 <div className='animate-pulse bg-border rounded h-4 w-48' />
-                <div className='animate-pulse bg-border rounded-full h-5 w-20' />
+                <div className='animate-pulse bg-border rounded-md h-5 w-20' />
               </div>
               <div className='animate-pulse bg-border rounded h-3 w-32' />
               <div className='flex gap-2'>
@@ -436,10 +436,10 @@ export function SubmissionsPage() {
                       <div className='animate-pulse bg-border rounded h-3 w-32' />
                     </td>
                     <td className='px-6 py-4'>
-                      <div className='animate-pulse bg-border rounded-full h-5 w-24' />
+                      <div className='animate-pulse bg-border rounded-md h-5 w-24' />
                     </td>
                     <td className='px-6 py-4'>
-                      <div className='animate-pulse bg-border rounded-full h-5 w-16' />
+                      <div className='animate-pulse bg-border rounded-md h-5 w-16' />
                     </td>
                     <td className='px-6 py-4'>
                       <div className='animate-pulse bg-border rounded h-3 w-28' />

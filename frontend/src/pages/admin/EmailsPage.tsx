@@ -334,7 +334,7 @@ export function EmailsPage() {
             >
               <div className='flex items-center justify-between'>
                 <div className='animate-pulse bg-border rounded h-4 w-48' />
-                <div className='animate-pulse bg-border rounded-full h-5 w-24' />
+                <div className='animate-pulse bg-border rounded-md h-5 w-24' />
               </div>
               <div className='animate-pulse bg-border rounded h-3 w-40' />
             </div>
@@ -353,7 +353,7 @@ export function EmailsPage() {
                 <span className='font-medium text-sm text-text-primary'>
                   {item.email}
                 </span>
-                <span className='shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-subtle text-primary'>
+                <span className='shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-primary-subtle text-primary'>
                   {item.count} {item.count === 1 ? 'submission' : 'submissions'}
                 </span>
               </div>
@@ -400,7 +400,7 @@ export function EmailsPage() {
                       <div className='animate-pulse bg-border rounded h-3 w-40' />
                     </td>
                     <td className='px-6 py-4'>
-                      <div className='animate-pulse bg-border rounded-full h-5 w-20' />
+                      <div className='animate-pulse bg-border rounded-md h-5 w-20' />
                     </td>
                     <td className='px-6 py-4'>
                       <div className='animate-pulse bg-border rounded h-3 w-28' />
@@ -426,7 +426,7 @@ export function EmailsPage() {
                       <span className='font-medium'>{item.email}</span>
                     </td>
                     <td className='px-6 py-4 text-sm'>
-                      <span className='inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-subtle text-primary'>
+                      <span className='inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-primary-subtle text-primary'>
                         {item.count}{' '}
                         {item.count === 1 ? 'submission' : 'submissions'}
                       </span>

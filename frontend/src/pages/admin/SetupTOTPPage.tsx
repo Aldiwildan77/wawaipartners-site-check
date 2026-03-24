@@ -126,7 +126,7 @@ export function SetupTOTPPage() {
       <div className='w-full max-w-md'>
         {/* Header */}
         <div className='text-center mb-8'>
-          <div className='inline-flex items-center justify-center w-16 h-16 bg-primary rounded-full mb-4'>
+          <div className='inline-flex items-center justify-center w-16 h-16 bg-primary rounded-md mb-4'>
             <span className='text-3xl'>🔑</span>
           </div>
           <h1 className='text-2xl font-bold text-text-primary mb-2'>
@@ -339,7 +339,7 @@ export function SetupTOTPPage() {
           {/* Done */}
           {step === 'done' && (
             <div className='space-y-4 text-center'>
-              <div className='inline-flex items-center justify-center w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full'>
+              <div className='inline-flex items-center justify-center w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-md'>
                 <span className='text-3xl'>✅</span>
               </div>
               <div>
@@ -363,7 +363,7 @@ export function SetupTOTPPage() {
           {/* Removed */}
           {step === 'removed' && (
             <div className='space-y-4 text-center'>
-              <div className='inline-flex items-center justify-center w-16 h-16 bg-text-secondary/10 rounded-full'>
+              <div className='inline-flex items-center justify-center w-16 h-16 bg-text-secondary/10 rounded-md'>
                 <span className='text-3xl'>🔓</span>
               </div>
               <div>

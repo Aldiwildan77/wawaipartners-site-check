@@ -99,6 +99,7 @@ export interface ScanResponse {
 export interface StatusResponse {
   status: 'pending' | 'running' | 'completed' | 'failed';
   progress?: number;
+  queueLength?: number;
 }
 
 export interface ScanResultResponse {
@@ -135,6 +136,9 @@ export async function startScan(request: ScanRequest): Promise<ScanResponse> {
 
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
+    if (response.status === 503) {
+      throw new Error(data.message || 'Our scan queue is currently full. Please try again in a moment.');
+    }
     throw new Error(data.message || `Failed to start scan: ${response.statusText}`);
   }
 

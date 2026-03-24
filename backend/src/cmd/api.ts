@@ -149,6 +149,8 @@ async function startApiServer() {
     timeoutMs: env.SCAN_TIMEOUT_MS,
     crawlQueueName: QUEUE_NAMES.CRAWL,
     emailQueueName: QUEUE_NAMES.EMAIL,
+    maxQueueLength: env.MAX_QUEUE_LENGTH,
+    cache: redis,
   });
 
   const adminService = new AdminService({
@@ -225,6 +227,8 @@ async function startApiServer() {
     await app.register(admin.handleDeleteURLList.bind(admin));
     await app.register(admin.handleUpdateVisibility.bind(admin));
     await app.register(admin.handleResendResultsEmail.bind(admin));
+    await app.register(admin.handleGetSettings.bind(admin));
+    await app.register(admin.handleUpdateSettings.bind(admin));
   }
 
   // Declared before gracefulShutdown so the closure can reference it

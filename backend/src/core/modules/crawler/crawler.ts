@@ -1,7 +1,7 @@
 import { logger } from "../../../infrastructure/logger/index.js";
 import { env } from "../../../config/index.js";
 import { checkContent } from "./content-checker.js";
-import { fetchHtml } from "./fetcher.js";
+import { BrowserContext, fetchHtml } from "./fetcher.js";
 import { checkLinks } from "./link.js";
 import { extractLinks } from "./parser.js";
 import { fetchRobotsTxt, fetchSitemap } from "./robots.js";
@@ -17,6 +17,12 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
   const allLinks: Array<{ url: string; foundOn: string }> = [];
   const allEmails = new Set<string>();
   const sitemapPages = new Set<string>(); // Track pages discovered from sitemap
+
+  // Shared Puppeteer browser context — lazily launched on first JS-rendered page,
+  // reused for all subsequent pages, closed in the finally block below.
+  const browserCtx: BrowserContext = { browser: null };
+
+  try {
 
   // Determine which checks to run
   const checks = options.checks || ["page_counter", "link_checker", "content_checker", "ui_advice"];
@@ -50,7 +56,7 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
   visited.add(normalizedStartUrl);
 
   try {
-    const html = await fetchHtml(normalizedStartUrl, options.timeoutMs);
+    const html = await fetchHtml(normalizedStartUrl, options.timeoutMs, browserCtx);
     const extracted = extractLinks(html, normalizedStartUrl);
     const { links, emails } = extracted;
 
@@ -168,7 +174,7 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
     visited.add(current.url);
 
     try {
-      const html = await fetchHtml(current.url, options.timeoutMs);
+      const html = await fetchHtml(current.url, options.timeoutMs, browserCtx);
       const extracted = extractLinks(html, current.url);
       const { links, emails } = extracted;
 
@@ -311,4 +317,12 @@ export async function crawl(startUrl: string, options: CrawlOptions): Promise<Cr
     isBlocked: isBlocked || undefined,
     aiMetrics,
   };
+
+  } finally {
+    // Close the shared Puppeteer browser if it was ever launched for this crawl
+    if (browserCtx.browser) {
+      await browserCtx.browser.close();
+      logger.info("[crawler] Shared Puppeteer browser closed");
+    }
+  }
 }

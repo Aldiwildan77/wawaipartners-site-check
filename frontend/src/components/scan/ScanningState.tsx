@@ -3,6 +3,7 @@ interface ScanningStateProps {
   progress: number;
   status: string;
   checks: string[];
+  queueLength?: number;
 }
 
 const CHECK_LABELS: Record<string, string> = {
@@ -17,10 +18,15 @@ export function ScanningState({
   progress,
   status,
   checks,
+  queueLength,
 }: ScanningStateProps) {
   const progressPercent = Math.min(Math.round(progress), 99);
-  const statusLabel =
-    status === 'pending' ? 'Starting scan...' : 'Scanning in progress...';
+  const isQueued = status === 'pending' && typeof queueLength === 'number' && queueLength > 1;
+  const statusLabel = isQueued
+    ? `${queueLength} scan${queueLength === 1 ? '' : 's'} in queue ahead of you`
+    : status === 'pending'
+    ? 'Starting scan...'
+    : 'Scanning in progress...';
 
   return (
     <div className='w-full max-w-lg space-y-6 text-center px-4 animate-fade-in'>
