@@ -17,6 +17,7 @@ export interface PdfGeneratorConfig {
   executablePath?: string;
   launchArgs?: string[];
   defaultOptions?: PdfGenerationOptions;
+  idleTimeoutMs?: number;
 }
 
 /**
@@ -27,8 +28,13 @@ export class PdfGenerator {
   private browser: Browser | null = null;
   private config: PdfGeneratorConfig;
   private isInitialized = false;
+  private idleTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly idleTimeoutMs: number;
+  private initPromise: Promise<void> | null = null;
 
   constructor(config?: PdfGeneratorConfig) {
+    this.idleTimeoutMs = config?.idleTimeoutMs ?? 5 * 60 * 1000;
+    const { idleTimeoutMs: _, ...restConfig } = config ?? {};
     this.config = {
       headless: "shell", // Use headless shell for better performance
       launchArgs: [
@@ -54,7 +60,7 @@ export class PdfGenerator {
         "--no-first-run",
         "--no-default-browser-check",
       ],
-      ...config,
+      ...restConfig,
     };
   }
 
@@ -138,6 +144,7 @@ export class PdfGenerator {
       };
     } finally {
       await page.close();
+      this.resetIdleTimer();
     }
   }
 
@@ -183,6 +190,7 @@ export class PdfGenerator {
       };
     } finally {
       await page.close();
+      this.resetIdleTimer();
     }
   }
 
@@ -217,6 +225,7 @@ export class PdfGenerator {
       };
     } finally {
       await page.close();
+      this.resetIdleTimer();
     }
   }
 
@@ -224,12 +233,27 @@ export class PdfGenerator {
    * Close browser and cleanup
    */
   async close(): Promise<void> {
+    if (this.idleTimer) {
+      clearTimeout(this.idleTimer);
+      this.idleTimer = null;
+    }
     if (this.browser) {
       await this.browser.close();
       this.browser = null;
       this.isInitialized = false;
       logger.info("[PdfGenerator] Browser closed");
     }
+  }
+
+  /**
+   * Reset the idle auto-close timer. Called after each PDF generation.
+   */
+  private resetIdleTimer(): void {
+    if (this.idleTimer) clearTimeout(this.idleTimer);
+    this.idleTimer = setTimeout(async () => {
+      logger.info("[PdfGenerator] Browser auto-closing after idle timeout");
+      await this.close();
+    }, this.idleTimeoutMs);
   }
 
   /**
@@ -266,11 +290,16 @@ export class PdfGenerator {
   }
 
   /**
-   * Ensure browser is initialized
+   * Ensure browser is initialized. Uses a shared promise so concurrent callers
+   * wait on a single init rather than each launching their own Chrome instance.
    */
   private async ensureInitialized(): Promise<void> {
-    if (!this.isInitialized || !this.browser) {
-      await this.initialize();
+    if (this.isInitialized && this.browser) return;
+    if (!this.initPromise) {
+      this.initPromise = this.initialize().finally(() => {
+        this.initPromise = null;
+      });
     }
+    await this.initPromise;
   }
 }
