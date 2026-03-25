@@ -9,7 +9,12 @@ export class PdfGenerator {
     browser = null;
     config;
     isInitialized = false;
+    idleTimer = null;
+    idleTimeoutMs;
+    initPromise = null;
     constructor(config) {
+        this.idleTimeoutMs = config?.idleTimeoutMs ?? 5 * 60 * 1000;
+        const { idleTimeoutMs: _, ...restConfig } = config ?? {};
         this.config = {
             headless: "shell", // Use headless shell for better performance
             launchArgs: [
@@ -35,7 +40,7 @@ export class PdfGenerator {
                 "--no-first-run",
                 "--no-default-browser-check",
             ],
-            ...config,
+            ...restConfig,
         };
     }
     /**
@@ -110,6 +115,7 @@ export class PdfGenerator {
         }
         finally {
             await page.close();
+            this.resetIdleTimer();
         }
     }
     /**
@@ -147,6 +153,7 @@ export class PdfGenerator {
         }
         finally {
             await page.close();
+            this.resetIdleTimer();
         }
     }
     /**
@@ -172,18 +179,34 @@ export class PdfGenerator {
         }
         finally {
             await page.close();
+            this.resetIdleTimer();
         }
     }
     /**
      * Close browser and cleanup
      */
     async close() {
+        if (this.idleTimer) {
+            clearTimeout(this.idleTimer);
+            this.idleTimer = null;
+        }
         if (this.browser) {
             await this.browser.close();
             this.browser = null;
             this.isInitialized = false;
             logger.info("[PdfGenerator] Browser closed");
         }
+    }
+    /**
+     * Reset the idle auto-close timer. Called after each PDF generation.
+     */
+    resetIdleTimer() {
+        if (this.idleTimer)
+            clearTimeout(this.idleTimer);
+        this.idleTimer = setTimeout(async () => {
+            logger.info("[PdfGenerator] Browser auto-closing after idle timeout");
+            await this.close();
+        }, this.idleTimeoutMs);
     }
     /**
      * Get browser instance (for advanced usage)
@@ -212,11 +235,17 @@ export class PdfGenerator {
         return page;
     }
     /**
-     * Ensure browser is initialized
+     * Ensure browser is initialized. Uses a shared promise so concurrent callers
+     * wait on a single init rather than each launching their own Chrome instance.
      */
     async ensureInitialized() {
-        if (!this.isInitialized || !this.browser) {
-            await this.initialize();
+        if (this.isInitialized && this.browser)
+            return;
+        if (!this.initPromise) {
+            this.initPromise = this.initialize().finally(() => {
+                this.initPromise = null;
+            });
         }
+        await this.initPromise;
     }
 }

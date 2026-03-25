@@ -49,11 +49,6 @@ async function startWorkers() {
             secure: env.SMTP_SECURE,
         }
         : undefined);
-    // Initialize PDF generator (if enabled)
-    if (env.ENABLE_PDF_GENERATION) {
-        await pdfGenerator.initialize();
-        logger.info("[Worker] PDF generator initialized");
-    }
     // Redis connection (for URLListService caching)
     const redis = new RedisClient({
         host: env.REDIS_HOST || "localhost",

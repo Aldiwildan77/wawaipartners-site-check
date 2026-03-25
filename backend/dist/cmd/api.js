@@ -104,11 +104,6 @@ async function startApiServer() {
             secure: env.SMTP_SECURE,
         }
         : undefined);
-    // Initialize PDF generator (if enabled)
-    if (env.ENABLE_PDF_GENERATION) {
-        await pdfGenerator.initialize();
-        logger.info("[API] PDF generator initialized");
-    }
     // Rate limiters
     const scanRateLimiter = new RateLimiter(redis, {
         windowSeconds: 60,

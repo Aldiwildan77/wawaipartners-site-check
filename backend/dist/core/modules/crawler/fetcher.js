@@ -76,6 +76,16 @@ async function fetchWithPuppeteer(url, timeoutMs, ctx) {
     }
     const page = await browser.newPage();
     try {
+        // Block images, fonts, and media — we only need HTML for crawling
+        await page.setRequestInterception(true);
+        page.on("request", (req) => {
+            if (["image", "font", "media"].includes(req.resourceType())) {
+                void req.abort();
+            }
+            else {
+                void req.continue();
+            }
+        });
         // Mimic a real browser as closely as possible
         await page.setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
         await page.setExtraHTTPHeaders({
@@ -86,7 +96,7 @@ async function fetchWithPuppeteer(url, timeoutMs, ctx) {
             Object.defineProperty(navigator, "webdriver", { get: () => undefined });
         });
         const response = await page.goto(url, {
-            waitUntil: "networkidle2",
+            waitUntil: "domcontentloaded",
             timeout: timeoutMs,
         });
         if (response && !response.ok()) {
@@ -96,7 +106,7 @@ async function fetchWithPuppeteer(url, timeoutMs, ctx) {
             throw err;
         }
         // Wait a moment for any JS-rendered content to settle
-        await new Promise((r) => setTimeout(r, 800));
+        await new Promise((r) => setTimeout(r, 300));
         const html = await page.content();
         logger.info("[fetcher] HTML fetched via Puppeteer", { url, length: html.length });
         return html;
