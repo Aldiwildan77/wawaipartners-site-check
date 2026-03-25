@@ -14,4 +14,5 @@ export interface IScanRepository {
   findByDateRange(startDate: string, endDate: string): Promise<ScanResult[]>;
   findUniqueEmailsByDateRange(startDate: string, endDate: string): Promise<Array<{ email: string; count: number; lastSubmitted: Date | string }>>;
   updateVisibility(id: string, visibility: 'private' | 'unlisted' | 'public'): Promise<void>;
+  truncateOldResults(olderThanDays: number): Promise<number>;
 }

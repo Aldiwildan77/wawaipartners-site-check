@@ -17,7 +17,11 @@ export interface BrowserContext {
 /** HTTP status codes that indicate the server is actively blocking us */
 const BLOCK_CODES = new Set([401, 403, 407, 429, 503]);
 
-export async function fetchHtml(url: string, timeoutMs: number, ctx?: BrowserContext): Promise<string> {
+export async function fetchHtml(
+  url: string,
+  timeoutMs: number,
+  ctx?: BrowserContext,
+): Promise<string> {
   // --- Fast path: plain HTTP fetch via undici ---
   try {
     const html = await fetchWithUndici(url, timeoutMs);
@@ -39,7 +43,8 @@ async function fetchWithUndici(url: string, timeoutMs: number): Promise<string> 
     headers: {
       "User-Agent":
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-      Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+      Accept:
+        "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
       "Accept-Language": "en-US,en;q=0.5",
     },
   });
@@ -74,10 +79,17 @@ export async function launchBrowser(): Promise<Browser> {
       "--disable-gpu",
       "--disable-blink-features=AutomationControlled",
     ],
+    handleSIGINT: true,
+    handleSIGHUP: true,
+    handleSIGTERM: true,
   });
 }
 
-async function fetchWithPuppeteer(url: string, timeoutMs: number, ctx?: BrowserContext): Promise<string> {
+async function fetchWithPuppeteer(
+  url: string,
+  timeoutMs: number,
+  ctx?: BrowserContext,
+): Promise<string> {
   // If a shared context is provided, lazily init the browser in it and reuse it.
   // The caller is responsible for closing ctx.browser when the crawl finishes.
   // If no context is provided, launch a one-off browser and close it ourselves.

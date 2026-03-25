@@ -228,6 +228,21 @@ export class ScanRepository implements IScanRepository {
       .execute();
   }
 
+  async truncateOldResults(olderThanDays: number): Promise<number> {
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - olderThanDays);
+
+    const result = await this.db
+      .updateTable("scan_results")
+      .set({ result: null })
+      .where("status", "=", "completed")
+      .where("result", "is not", null)
+      .where("created_at", "<", cutoff)
+      .executeTakeFirst();
+
+    return Number(result.numUpdatedRows ?? 0);
+  }
+
   async findUniqueEmailsByDateRange(
     startDate: string,
     endDate: string,

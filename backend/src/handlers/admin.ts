@@ -1713,6 +1713,49 @@ class AdminHandler {
     );
   }
   /**
+   * POST /api/admin/maintenance/truncate-results
+   * NULL the result field for completed scans older than N days.
+   */
+  async handleTruncateResults() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.post(
+      "/api/admin/maintenance/truncate-results",
+      {
+        schema: {
+          tags: ["Admin"],
+          summary: "NULL result field for completed scans older than N days (admin only)",
+          body: z.object({
+            olderThanDays: z.number().int().min(1).max(365).optional().default(3),
+          }),
+          response: {
+            200: z.object({
+              truncated: z.number(),
+              message: z.string(),
+            }),
+            401: z.object({ message: z.string() }),
+            500: z.object({ message: z.string() }),
+          },
+        },
+        preHandler: this.verifyAdminAuth,
+      },
+      async (req, reply) => {
+        const { olderThanDays } = req.body;
+        try {
+          const { truncated } = await this.adminService.truncateOldResults(olderThanDays);
+          return reply.status(200).send({
+            truncated,
+            message: `Cleaned ${truncated} record(s) older than ${olderThanDays} day(s)`,
+          });
+        } catch (err) {
+          logger.error("[AdminHandler] Error truncating old results", err as Error);
+          return reply.status(500).send({ message: "Error truncating old results" });
+        }
+      },
+    );
+  }
+
+  /**
    * GET /api/admin/settings
    * Returns current runtime-configurable settings (Redis override + env defaults).
    */

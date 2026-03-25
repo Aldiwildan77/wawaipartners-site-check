@@ -548,8 +548,16 @@ export function SubmissionDetailPage() {
           )}
 
           {!result && meta.status === 'completed' && (
-            <div className='bg-surface rounded-lg border border-border p-12 text-center'>
-              <p className='text-text-secondary'>No results available for this submission</p>
+            <div className='bg-surface rounded-lg border border-border p-8 flex items-start gap-4'>
+              <svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' className='text-primary shrink-0 mt-0.5'>
+                <circle cx='12' cy='12' r='10' /><line x1='12' y1='8' x2='12' y2='12' /><line x1='12' y1='16' x2='12.01' y2='16' />
+              </svg>
+              <div>
+                <p className='text-sm font-medium text-text-primary'>Raw result data has been cleaned up</p>
+                <p className='text-sm text-text-secondary mt-1'>
+                  Scans older than 3 days are automatically purged to free storage. The results were emailed to the user at the time of completion.
+                </p>
+              </div>
             </div>
           )}
 

@@ -648,6 +648,98 @@ function SettingsCard() {
   );
 }
 
+// ─── Maintenance card ─────────────────────────────────────────────────────────
+
+function MaintenanceCard() {
+  const navigate = useNavigate();
+  const [olderThanDays, setOlderThanDays] = useState('3');
+  const [running, setRunning] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const run = async () => {
+    const n = parseInt(olderThanDays, 10);
+    if (isNaN(n) || n < 1 || n > 365) {
+      setMsg({ ok: false, text: 'Must be a number between 1 and 365' });
+      return;
+    }
+    setRunning(true);
+    setMsg(null);
+    try {
+      const res = await fetch('/api/admin/maintenance/truncate-results', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ olderThanDays: n }),
+      });
+      if (res.status === 401) {
+        navigate(adminPath('/login'));
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message ?? 'Cleanup failed');
+      setMsg({ ok: true, text: `Cleaned ${data.truncated} record(s)` });
+    } catch (err) {
+      setMsg({ ok: false, text: err instanceof Error ? err.message : 'Cleanup failed' });
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  return (
+    <div className='bg-surface border border-border rounded-xl p-5 space-y-4'>
+      <div className='flex items-center gap-2'>
+        <svg
+          className='w-4 h-4 text-text-secondary'
+          fill='none'
+          stroke='currentColor'
+          strokeWidth='2'
+          viewBox='0 0 24 24'
+        >
+          <polyline points='3 6 5 6 21 6' />
+          <path d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6' />
+          <path d='M10 11v6' /><path d='M14 11v6' />
+          <path d='M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2' />
+        </svg>
+        <h2 className='text-sm font-semibold text-text-primary'>Maintenance</h2>
+      </div>
+
+      <div className='flex items-end gap-3 flex-wrap'>
+        <div className='space-y-1'>
+          <label className='block text-xs text-text-secondary'>
+            Older than (days)
+          </label>
+          <input
+            type='number'
+            min={1}
+            max={365}
+            value={olderThanDays}
+            onChange={(e) => setOlderThanDays(e.target.value)}
+            className='w-24 px-3 py-1.5 rounded-lg border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-primary/50'
+          />
+        </div>
+
+        <button
+          onClick={run}
+          disabled={running}
+          className='px-4 py-1.5 rounded-lg bg-primary text-white text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer'
+        >
+          {running ? 'Running…' : 'Run Cleanup Now'}
+        </button>
+
+        {msg && (
+          <span className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+            {msg.text}
+          </span>
+        )}
+      </div>
+
+      <p className='text-xs text-text-secondary'>
+        NULLs the <code className='bg-border px-1 rounded'>result</code> field for completed scans older than N days to free storage. Metadata (URL, email, status, checks) is preserved. Also runs automatically every 24 hours via a scheduled job.
+      </p>
+    </div>
+  );
+}
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function QueuesPage() {
@@ -920,6 +1012,9 @@ export function QueuesPage() {
 
       {/* Runtime settings */}
       <SettingsCard />
+
+      {/* Maintenance */}
+      <MaintenanceCard />
 
       {/* Queue tab selector */}
       <div className='flex items-center justify-between gap-2 flex-wrap'>
