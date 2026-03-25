@@ -227,6 +227,14 @@ export class AdminService {
         return { maxQueueLength: defaultValue, maxQueueLengthDefault: defaultValue };
     }
     /**
+     * NULL the result field for completed scans older than the given number of days.
+     */
+    async truncateOldResults(olderThanDays = 3) {
+        const truncated = await this.repository.truncateOldResults(olderThanDays);
+        logger.info('[AdminService] Old results truncated', { truncated, olderThanDays });
+        return { truncated };
+    }
+    /**
      * Update a runtime-configurable setting in Redis.
      * Changes take effect immediately across all API instances.
      */

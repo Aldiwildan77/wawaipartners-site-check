@@ -52,6 +52,9 @@ export async function launchBrowser() {
             "--disable-gpu",
             "--disable-blink-features=AutomationControlled",
         ],
+        handleSIGINT: true,
+        handleSIGHUP: true,
+        handleSIGTERM: true,
     });
 }
 async function fetchWithPuppeteer(url, timeoutMs, ctx) {

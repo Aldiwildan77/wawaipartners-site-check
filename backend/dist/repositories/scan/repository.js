@@ -172,6 +172,18 @@ export class ScanRepository {
             .where('serial', '=', id)
             .execute();
     }
+    async truncateOldResults(olderThanDays) {
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - olderThanDays);
+        const result = await this.db
+            .updateTable("scan_results")
+            .set({ result: null })
+            .where("status", "=", "completed")
+            .where("result", "is not", null)
+            .where("created_at", "<", cutoff)
+            .executeTakeFirst();
+        return Number(result.numUpdatedRows ?? 0);
+    }
     async findUniqueEmailsByDateRange(startDate, endDate) {
         // Parse dates and set time boundaries
         const start = new Date(startDate);

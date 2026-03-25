@@ -1,8 +1,9 @@
+import { Worker } from "bullmq";
 import { Kysely, MysqlDialect } from "kysely";
 import { createPool } from "mysql2";
 import { env } from "../config/index.js";
 import { URLListService } from "../core/modules/url-list.js";
-import { workerManager } from "../infrastructure/bullmq/index.js";
+import { queueManager, redisConnection, workerManager } from "../infrastructure/bullmq/index.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { Mailer } from "../infrastructure/mailer/mailer.js";
 import { startWorkerMetricsServer } from "../infrastructure/metrics/index.js";
@@ -16,6 +17,7 @@ import { EmailWorker } from "../workers/email-worker.js";
 const QUEUE_NAMES = {
     CRAWL: "sitecheck-crawl",
     EMAIL: "sitecheck-email",
+    MAINTENANCE: "sitecheck-maintenance",
 };
 /**
  * Worker Process Only - No HTTP Server
@@ -71,6 +73,21 @@ async function startWorkers() {
     logger.info("[Worker] Initializing workers...");
     const crawlWorker = new CrawlWorker(QUEUE_NAMES.CRAWL, QUEUE_NAMES.EMAIL, scanRepository, urlListService, env.CRAWL_WORKER_CONCURRENCY, env.METRICS_ENABLED);
     const emailWorker = new EmailWorker(QUEUE_NAMES.EMAIL, mailer, env.EMAIL_WORKER_CONCURRENCY, env.METRICS_ENABLED);
+    // Register repeatable maintenance job (idempotent — BullMQ deduplicates by name+repeat key)
+    await queueManager.addJob(QUEUE_NAMES.MAINTENANCE, "truncate-results", {}, { repeat: { every: 24 * 60 * 60 * 1000 } });
+    logger.info("[Worker] Scheduled repeatable job registered", {
+        queue: QUEUE_NAMES.MAINTENANCE,
+        job: "truncate-results",
+        everyHours: 24,
+    });
+    // Minimal maintenance worker — runs daily truncation
+    const maintenanceWorker = new Worker(QUEUE_NAMES.MAINTENANCE, async (_job) => {
+        const truncated = await scanRepository.truncateOldResults(3);
+        logger.info("[MaintenanceWorker] Old results truncated", { truncated });
+    }, { connection: redisConnection, concurrency: 1 });
+    maintenanceWorker.on("failed", (_job, err) => {
+        logger.error("[MaintenanceWorker] Job failed", err);
+    });
     workerManager.registerWorker("crawl-worker", crawlWorker);
     workerManager.registerWorker("email-worker", emailWorker);
     logger.info("[Worker] Workers initialized and running", {
@@ -90,6 +107,8 @@ async function startWorkers() {
                 await metricsServer?.close();
                 logger.info("[Worker] Metrics server closed");
             }
+            await maintenanceWorker.close();
+            logger.info("[Worker] Maintenance worker closed");
             await workerManager.closeAll();
             logger.info("[Worker] All workers closed");
             if (env.ENABLE_PDF_GENERATION) {

@@ -197,6 +197,7 @@ async function startApiServer() {
         await app.register(admin.handleResendResultsEmail.bind(admin));
         await app.register(admin.handleGetSettings.bind(admin));
         await app.register(admin.handleUpdateSettings.bind(admin));
+        await app.register(admin.handleTruncateResults.bind(admin));
     }
     // Declared before gracefulShutdown so the closure can reference it
     let queuePollTimer;
