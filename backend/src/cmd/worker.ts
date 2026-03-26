@@ -3,7 +3,7 @@ import { Kysely, MysqlDialect } from "kysely";
 import { createPool } from "mysql2";
 import { env } from "../config/index.js";
 import { URLListService } from "../core/modules/url-list.js";
-import { queueManager, redisConnection, workerManager } from "../infrastructure/bullmq/index.js";
+import { defaultWorkerOptions, queueManager, redisConnection, workerManager } from "../infrastructure/bullmq/index.js";
 import { Database } from "../infrastructure/database/index.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { Mailer } from "../infrastructure/mailer/mailer.js";
@@ -108,7 +108,7 @@ async function startWorkers() {
       const truncated = await scanRepository.truncateOldResults(3);
       logger.info("[MaintenanceWorker] Old results truncated", { truncated });
     },
-    { connection: redisConnection, concurrency: 1 },
+    { connection: redisConnection, concurrency: 1, ...defaultWorkerOptions },
   );
   maintenanceWorker.on("failed", (_job, err) => {
     logger.error("[MaintenanceWorker] Job failed", err);
