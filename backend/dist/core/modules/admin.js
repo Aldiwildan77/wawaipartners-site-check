@@ -4,6 +4,37 @@ import { logger } from "../../infrastructure/logger/index.js";
 import { pdfGenerator } from "../../infrastructure/pdf/index.js";
 import { generateScanReportPdf } from "./pdf-report.js";
 import { SETTINGS_KEY_MAX_QUEUE_LENGTH } from "./scan.js";
+/**
+ * Safely parse the `checks` field which may be:
+ * - a JSON string: '["page_count","link_checker"]'
+ * - already parsed by mysql2: string[]
+ * - legacy comma-separated: "page_count,link_checker"
+ */
+function parseChecks(value) {
+    if (Array.isArray(value))
+        return value;
+    if (typeof value === "string") {
+        try {
+            const parsed = JSON.parse(value);
+            return Array.isArray(parsed) ? parsed : [String(parsed)];
+        }
+        catch {
+            return value.split(",").map((s) => s.trim()).filter(Boolean);
+        }
+    }
+    return [];
+}
+/**
+ * Safely parse a JSON field that mysql2 may have already deserialized.
+ * Returns null if the value is null/undefined.
+ */
+function parseJsonField(value) {
+    if (value === null || value === undefined)
+        return null;
+    if (typeof value === "string")
+        return JSON.parse(value);
+    return value;
+}
 export class AdminService {
     cache;
     repository;
@@ -50,8 +81,8 @@ export class AdminService {
             email: scan.email || "",
             status: scan.status,
             completedAt: scan.created_at instanceof Date ? scan.created_at.toISOString() : String(scan.created_at),
-            checks: JSON.parse(scan.checks),
-            result: scan.result ? JSON.parse(scan.result) : null,
+            checks: parseChecks(scan.checks),
+            result: parseJsonField(scan.result),
         };
         this.cache?.set(`submission:${id}`, JSON.stringify(result), 60 * 5).catch(() => { });
         return result;
@@ -75,7 +106,7 @@ export class AdminService {
             email: scan.email || "",
             status: scan.status,
             completedAt: scan.created_at instanceof Date ? scan.created_at.toISOString() : String(scan.created_at),
-            checks: JSON.parse(scan.checks),
+            checks: parseChecks(scan.checks),
             shareVisibility: (scan.share_visibility ?? "private"),
         };
         this.cache?.set(`submission:meta:${id}`, JSON.stringify(meta), 60 * 5).catch(() => { });
@@ -95,7 +126,7 @@ export class AdminService {
             throw new Error("Submission not found");
         }
         const data = {
-            result: scan.result ? JSON.parse(scan.result) : null,
+            result: parseJsonField(scan.result),
         };
         this.cache?.set(`submission:result:${id}`, JSON.stringify(data), 60 * 5).catch(() => { });
         return data;
@@ -146,12 +177,12 @@ export class AdminService {
         const email = emailOverride?.trim() || scan.email;
         if (!email)
             throw new Error("No email address available");
-        const result = scan.result ? JSON.parse(scan.result) : null;
+        const result = parseJsonField(scan.result);
         if (!result)
             throw new Error("No results available to send");
         if (!this.emailQueueName)
             throw new Error("Email queue not configured");
-        const checks = JSON.parse(scan.checks);
+        const checks = parseChecks(scan.checks);
         const completedAt = scan.completed_at instanceof Date
             ? scan.completed_at.toISOString()
             : String(scan.completed_at || scan.created_at);
@@ -255,7 +286,7 @@ export class AdminService {
             id: scan.serial,
             url: scan.url,
             email: scan.email || "",
-            checks: JSON.parse(scan.checks),
+            checks: parseChecks(scan.checks),
             status: scan.status,
             createdAt: scan.created_at instanceof Date ? scan.created_at.toISOString() : String(scan.created_at),
         };
