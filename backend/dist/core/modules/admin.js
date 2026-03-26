@@ -2,39 +2,9 @@ import { env } from "../../config/index.js";
 import { queueManager } from "../../infrastructure/bullmq/queue-manager.js";
 import { logger } from "../../infrastructure/logger/index.js";
 import { pdfGenerator } from "../../infrastructure/pdf/index.js";
+import { parseChecks, safeParse } from "../../utils/json.js";
 import { generateScanReportPdf } from "./pdf-report.js";
 import { SETTINGS_KEY_MAX_QUEUE_LENGTH } from "./scan.js";
-/**
- * Safely parse the `checks` field which may be:
- * - a JSON string: '["page_count","link_checker"]'
- * - already parsed by mysql2: string[]
- * - legacy comma-separated: "page_count,link_checker"
- */
-function parseChecks(value) {
-    if (Array.isArray(value))
-        return value;
-    if (typeof value === "string") {
-        try {
-            const parsed = JSON.parse(value);
-            return Array.isArray(parsed) ? parsed : [String(parsed)];
-        }
-        catch {
-            return value.split(",").map((s) => s.trim()).filter(Boolean);
-        }
-    }
-    return [];
-}
-/**
- * Safely parse a JSON field that mysql2 may have already deserialized.
- * Returns null if the value is null/undefined.
- */
-function parseJsonField(value) {
-    if (value === null || value === undefined)
-        return null;
-    if (typeof value === "string")
-        return JSON.parse(value);
-    return value;
-}
 export class AdminService {
     cache;
     repository;
@@ -82,7 +52,7 @@ export class AdminService {
             status: scan.status,
             completedAt: scan.created_at instanceof Date ? scan.created_at.toISOString() : String(scan.created_at),
             checks: parseChecks(scan.checks),
-            result: parseJsonField(scan.result),
+            result: safeParse(scan.result),
         };
         this.cache?.set(`submission:${id}`, JSON.stringify(result), 60 * 5).catch(() => { });
         return result;
@@ -126,7 +96,7 @@ export class AdminService {
             throw new Error("Submission not found");
         }
         const data = {
-            result: parseJsonField(scan.result),
+            result: safeParse(scan.result),
         };
         this.cache?.set(`submission:result:${id}`, JSON.stringify(data), 60 * 5).catch(() => { });
         return data;
@@ -177,7 +147,7 @@ export class AdminService {
         const email = emailOverride?.trim() || scan.email;
         if (!email)
             throw new Error("No email address available");
-        const result = parseJsonField(scan.result);
+        const result = safeParse(scan.result);
         if (!result)
             throw new Error("No results available to send");
         if (!this.emailQueueName)

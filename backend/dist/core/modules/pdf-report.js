@@ -1,4 +1,5 @@
 import { TemplateBuilder } from "../../infrastructure/pdf/template-builder.js";
+import { capitalize, escapeHtml } from "../../utils/string.js";
 /**
  * Generate PDF report from scan results
  */
@@ -716,17 +717,4 @@ function buildCrawlErrorBanner(crawlError, isBlocked) {
       <p style="font-size:9pt;margin-top:4px;">${detail}</p>
     </div>
   `;
-}
-/** HTML-escape a string for safe embedding */
-function escapeHtml(str) {
-    return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-}
-/** Capitalize first letter */
-function capitalize(str) {
-    return str.charAt(0).toUpperCase() + str.slice(1);
 }

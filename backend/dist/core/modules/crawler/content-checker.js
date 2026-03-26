@@ -2,6 +2,7 @@ import * as cheerio from "cheerio";
 import { fetch } from "undici";
 import { env } from "../../../config/index.js";
 import { logger } from "../../../infrastructure/logger/index.js";
+import { calculateContentMaxTokens } from "../../../utils/ai.js";
 /**
  * Extract visible text content from HTML with location context
  */
@@ -83,14 +84,6 @@ function detectPlaceholderContent(text) {
     return issues;
 }
 /**
- * Calculate dynamic max_tokens based on input content length
- */
-function calculateMaxTokens(contentLength) {
-    const estimatedInputTokens = Math.ceil(contentLength / 4);
-    const outputTokens = 4000 + Math.ceil(estimatedInputTokens * 0.5);
-    return Math.min(outputTokens, env.LLM_MAX_TOKENS);
-}
-/**
  * Use OpenRouter API to check content quality
  */
 async function checkContentWithAI(html, url) {
@@ -134,7 +127,7 @@ Severity guide:
 - low: minor issues in less prominent areas
 
 If no significant issues are found, return {"issues": []}.`;
-    const maxTokens = calculateMaxTokens(strippedHtml.length);
+    const maxTokens = calculateContentMaxTokens(strippedHtml.length);
     logger.info("[content-checker] LLM call starting", {
         model: env.LLM_MODEL,
         temperature: env.LLM_TEMPERATURE,

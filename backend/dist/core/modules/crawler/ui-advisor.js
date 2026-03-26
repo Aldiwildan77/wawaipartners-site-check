@@ -2,14 +2,7 @@ import * as cheerio from "cheerio";
 import { fetch } from "undici";
 import { env } from "../../../config/index.js";
 import { logger } from "../../../infrastructure/logger/index.js";
-/**
- * Calculate dynamic max_tokens based on input content length
- */
-function calculateMaxTokens(contentLength) {
-    const estimatedInputTokens = Math.ceil(contentLength / 4);
-    const outputTokens = 2000 + Math.ceil(estimatedInputTokens * 0.2);
-    return Math.min(outputTokens, env.LLM_MAX_TOKENS);
-}
+import { calculateUIAdviceMaxTokens } from "../../../utils/ai.js";
 /**
  * Use OpenRouter API to generate a business-friendly UI/UX summary
  */
@@ -44,7 +37,7 @@ Rules:
   Written as a business person would describe it no code, no HTML tags, no jargon.
   Example: "The contact form is buried at the bottom of the page, requiring visitors to scroll past all the content before they can reach out. Moving it to a prominent spot near the top, or adding a floating 'Contact Us' button, would make it immediately accessible. This typically increases enquiry rates because visitors can act on their interest the moment it arises."
 - Output valid JSON only no markdown, no explanation outside the JSON`;
-    const maxTokens = calculateMaxTokens(strippedHtml.length);
+    const maxTokens = calculateUIAdviceMaxTokens(strippedHtml.length);
     logger.info("[ui-advisor] LLM call starting", {
         model: env.LLM_MODEL,
         temperature: env.LLM_TEMPERATURE,

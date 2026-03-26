@@ -3,6 +3,8 @@ import { queueManager } from "../../infrastructure/bullmq/index.js";
 import { logger } from "../../infrastructure/logger/index.js";
 import { pdfGenerator } from "../../infrastructure/pdf/index.js";
 import { generateScanReportPdf } from "./pdf-report.js";
+import { safeParse } from "../../utils/json.js";
+import { safeEmails, safeUrls } from "../../utils/validators.js";
 export const SETTINGS_KEY_MAX_QUEUE_LENGTH = "sitecheck:settings:max_queue_length";
 export class QueueFullError extends Error {
     constructor() {
@@ -110,23 +112,7 @@ export class ScanService {
         if (!scanResult) {
             return null;
         }
-        const rawResult = scanResult.result
-            ? JSON.parse(scanResult.result)
-            : null;
-        const safeUrls = (arr) => Array.isArray(arr)
-            ? arr.filter((u) => {
-                try {
-                    new URL(u);
-                    return true;
-                }
-                catch {
-                    return false;
-                }
-            })
-            : [];
-        const safeEmails = (arr) => Array.isArray(arr)
-            ? arr.filter((e) => typeof e === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
-            : [];
+        const rawResult = safeParse(scanResult.result);
         const normalizedResult = rawResult
             ? {
                 ...rawResult,
@@ -147,7 +133,7 @@ export class ScanService {
             completedAt: scanResult.completed_at
                 ? scanResult.completed_at.toISOString()
                 : new Date().toISOString(),
-            checks: JSON.parse(scanResult.checks),
+            checks: (safeParse(scanResult.checks)) ?? [],
             result: normalizedResult,
         };
         return result;
@@ -165,8 +151,8 @@ export class ScanService {
         }
         // Add email to database
         await this.repository.addEmail(scanId, email);
-        const checks = JSON.parse(scanResult.checks);
-        const result = JSON.parse(scanResult.result);
+        const checks = (safeParse(scanResult.checks)) ?? [];
+        const result = safeParse(scanResult.result);
         const completedAt = scanResult.completed_at?.toISOString() || new Date().toISOString();
         // Conditionally generate PDF report in module layer
         let pdfBuffer;
@@ -281,12 +267,12 @@ export class ScanService {
         return {
             forbidden: false,
             url: scan.url,
-            checks: JSON.parse(scan.checks),
+            checks: (safeParse(scan.checks)) ?? [],
             completedAt: scan.completed_at instanceof Date
                 ? scan.completed_at.toISOString()
                 : String(scan.completed_at || scan.created_at),
             shareVisibility: scan.share_visibility,
-            result: scan.result ? JSON.parse(scan.result) : null,
+            result: safeParse(scan.result),
         };
     }
     async cancelScan(scanId) {
