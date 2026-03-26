@@ -33,7 +33,7 @@ export function PreScanEmailDialog({
               fill='none'
               stroke='currentColor'
               strokeWidth='2'
-              className='text-primary'
+              className='text-text-primary'
             >
               <path d='M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z'></path>
               <polyline points='22,6 12,13 2,6'></polyline>
@@ -42,7 +42,7 @@ export function PreScanEmailDialog({
           <h2 className='text-2xl font-bold text-text-primary mb-2'>
             Almost There! 🎉
           </h2>
-          <p className='text-sm text-text-secondary'>
+          <p className='text-sm text-text-primary'>
             One last step before we scan your website
           </p>
         </div>
@@ -51,7 +51,7 @@ export function PreScanEmailDialog({
         <div className='px-6 py-6 space-y-5 animate-slide-up [animation-delay:100ms]'>
           {/* URL being scanned */}
           <div className='bg-background rounded-lg p-4 border border-border'>
-            <p className='text-xs text-text-secondary mb-1 uppercase tracking-wide'>
+            <p className='text-xs text-text-primary mb-1 uppercase tracking-wide'>
               Scanning:
             </p>
             <p className='text-sm text-text-primary font-medium break-all'>
@@ -63,7 +63,7 @@ export function PreScanEmailDialog({
             <p className='text-base text-text-primary font-medium'>
               Drop your email to get started
             </p>
-            <p className='text-sm text-text-secondary'>
+            <p className='text-sm text-text-primary'>
               We'll run the scan and send you a detailed report with all the
               insights. No spam, just results!
             </p>
@@ -112,7 +112,7 @@ export function PreScanEmailDialog({
             <button
               onClick={onCancel}
               disabled={submitting}
-              className='flex-1 bg-surface hover:bg-background text-text-secondary font-medium py-3 px-6 rounded-xl border border-border disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm cursor-pointer'
+              className='flex-1 bg-surface hover:bg-background text-text-primary font-medium py-3 px-6 rounded-xl border border-border disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm cursor-pointer'
             >
               Cancel
             </button>
@@ -154,10 +154,10 @@ export function PreScanEmailDialog({
             className='text-center mt-4 space-y-1'
             style={{ fontSize: '12px' }}
           >
-            <p className='text-text-secondary leading-relaxed'>
+            <p className='text-text-primary leading-relaxed'>
               🔒 Your email is secure.
             </p>
-            <p className='text-text-secondary leading-relaxed'>
+            <p className='text-text-primary leading-relaxed'>
               We only use it to send your report and occasional helpful updates.
             </p>
           </div>

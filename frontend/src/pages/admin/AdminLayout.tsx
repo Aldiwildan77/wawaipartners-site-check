@@ -40,7 +40,7 @@ export function AdminLayout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex min-h-screen bg-background" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
       <Sidebar isCollapsed={isCollapsed} onToggle={handleToggle} />
       <main className="flex-1 w-full lg:w-auto overflow-x-hidden">
         {/* Add top padding on mobile to account for fixed header */}

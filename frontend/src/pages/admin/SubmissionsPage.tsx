@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { IoRefreshCircleOutline, IoDownloadOutline } from 'react-icons/io5';
+import { IoDownloadOutline, IoRefreshCircleOutline } from 'react-icons/io5';
 import { useNavigate } from 'react-router-dom';
 import { adminPath } from '../../config/domains';
 
@@ -22,8 +22,12 @@ export function SubmissionsPage() {
   const [loadingMore, setLoadingMore] = useState(false);
 
   // Desktop state (page-by-page)
-  const [desktopSubmissions, setDesktopSubmissions] = useState<Submission[]>([]);
-  const [desktopNextCursor, setDesktopNextCursor] = useState<string | null>(null);
+  const [desktopSubmissions, setDesktopSubmissions] = useState<Submission[]>(
+    [],
+  );
+  const [desktopNextCursor, setDesktopNextCursor] = useState<string | null>(
+    null,
+  );
   const [desktopCursors, setDesktopCursors] = useState<string[]>([]);
   const [desktopPage, setDesktopPage] = useState(1);
   const [desktopLoading, setDesktopLoading] = useState(false);
@@ -237,7 +241,7 @@ export function SubmissionsPage() {
       <div className='flex items-center justify-between'>
         <div>
           <h1 className='text-3xl font-bold text-text-primary'>Submissions</h1>
-          <p className='text-sm text-text-secondary mt-1'>
+          <p className='text-sm text-text-primary mt-1'>
             View and manage website submissions
           </p>
         </div>
@@ -245,13 +249,13 @@ export function SubmissionsPage() {
           <button
             ref={exportButtonRef}
             onClick={() => setShowExportModal(!showExportModal)}
-            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-background'
+            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-accent hover:text-white'
           >
             <IoDownloadOutline className='w-4 h-4' />
           </button>
           <button
             onClick={() => fetchSubmissions()}
-            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-background'
+            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-accent hover:text-white'
           >
             <IoRefreshCircleOutline className='w-4 h-4' />
           </button>
@@ -269,7 +273,7 @@ export function SubmissionsPage() {
                 </h3>
                 <div className='space-y-3'>
                   <div>
-                    <label className='block text-xs text-text-secondary mb-1'>
+                    <label className='block text-xs text-text-primary mb-1'>
                       Start Date
                     </label>
                     <input
@@ -280,7 +284,7 @@ export function SubmissionsPage() {
                     />
                   </div>
                   <div>
-                    <label className='block text-xs text-text-secondary mb-1'>
+                    <label className='block text-xs text-text-primary mb-1'>
                       End Date
                     </label>
                     <input
@@ -297,7 +301,7 @@ export function SubmissionsPage() {
                         setStartDate('');
                         setEndDate('');
                       }}
-                      className='flex-1 px-3 py-2 text-sm text-text-secondary border border-border rounded hover:bg-background transition-colors'
+                      className='flex-1 px-3 py-2 text-sm text-text-primary border border-primary/40 text-text-primary rounded hover:bg-primary/10 transition-colors'
                     >
                       Cancel
                     </button>
@@ -346,14 +350,16 @@ export function SubmissionsPage() {
             </div>
           ))
         ) : submissions.length === 0 ? (
-          <div className='py-16 text-center text-text-secondary'>
+          <div className='py-16 text-center text-text-primary'>
             No submissions found
           </div>
         ) : (
           submissions.map((submission) => (
             <div
               key={submission.id}
-              onClick={() => navigate(adminPath(`/submissions/${submission.id}`))}
+              onClick={() =>
+                navigate(adminPath(`/submissions/${submission.id}`))
+              }
               className='bg-surface border border-border rounded-xl p-4 hover:border-primary hover:bg-background transition-all cursor-pointer'
             >
               <div className='flex items-start justify-between gap-3 mb-2'>
@@ -361,31 +367,29 @@ export function SubmissionsPage() {
                   href={submission.url}
                   target='_blank'
                   rel='noopener noreferrer'
-                  className='text-primary hover:underline font-medium text-sm truncate'
+                  className='text-text-primary hover:underline font-medium text-sm truncate'
                   onClick={(e) => e.stopPropagation()}
                 >
                   {submission.url}
                 </a>
                 {getStatusBadge(submission.status)}
               </div>
-              <p className='text-sm text-text-secondary mb-2'>
-                {submission.email}
-              </p>
+              <p className='text-sm text-text-primary mb-2'>{submission.email}</p>
               <div className='flex flex-wrap gap-1 mb-3'>
                 {submission.checks.map((check) => (
                   <span
                     key={check}
-                    className='px-2 py-0.5 bg-primary-subtle text-primary rounded text-xs'
+                    className='px-2 py-0.5 bg-primary-subtle text-text-primary rounded text-xs'
                   >
                     {check.replace('_', ' ')}
                   </span>
                 ))}
               </div>
               <div className='flex items-center justify-between'>
-                <span className='text-xs text-text-secondary'>
+                <span className='text-xs text-text-primary'>
                   {formatDate(submission.createdAt)}
                 </span>
-                <span className='text-text-secondary text-sm'>→</span>
+                <span className='text-text-primary text-sm'>→</span>
               </div>
             </div>
           ))
@@ -406,21 +410,21 @@ export function SubmissionsPage() {
       <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
-            <thead className='bg-background border-b border-border'>
+            <thead className='bg-primary border-b border-primary'>
               <tr>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   URL
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Email
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Checks
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Status
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Created At
                 </th>
               </tr>
@@ -450,7 +454,7 @@ export function SubmissionsPage() {
                 <tr>
                   <td
                     colSpan={5}
-                    className='px-6 py-12 text-center text-text-secondary'
+                    className='px-6 py-12 text-center text-text-primary'
                   >
                     No submissions found
                   </td>
@@ -469,7 +473,7 @@ export function SubmissionsPage() {
                         href={submission.url}
                         target='_blank'
                         rel='noopener noreferrer'
-                        className='text-primary hover:underline'
+                        className='text-text-primary hover:underline'
                         onClick={(e) => e.stopPropagation()}
                       >
                         {submission.url}
@@ -478,12 +482,12 @@ export function SubmissionsPage() {
                     <td className='px-6 py-4 text-sm text-text-primary'>
                       {submission.email}
                     </td>
-                    <td className='px-6 py-4 text-sm text-text-secondary'>
+                    <td className='px-6 py-4 text-sm text-text-primary'>
                       <div className='flex flex-wrap gap-1'>
                         {submission.checks.map((check) => (
                           <span
                             key={check}
-                            className='px-2 py-1 bg-primary-subtle text-primary rounded text-xs'
+                            className='px-2 py-1 bg-primary-subtle text-text-primary rounded text-xs'
                           >
                             {check.replace('_', ' ')}
                           </span>
@@ -493,7 +497,7 @@ export function SubmissionsPage() {
                     <td className='px-6 py-4 text-sm'>
                       {getStatusBadge(submission.status)}
                     </td>
-                    <td className='px-6 py-4 text-sm text-text-secondary'>
+                    <td className='px-6 py-4 text-sm text-text-primary'>
                       {formatDate(submission.createdAt)}
                     </td>
                   </tr>
@@ -505,7 +509,7 @@ export function SubmissionsPage() {
 
         {/* Desktop pagination footer */}
         <div className='flex items-center justify-between px-6 py-3 border-t border-border'>
-          <span className='text-sm text-text-secondary'>
+          <span className='text-sm text-text-primary'>
             Page {desktopPage} · Showing {desktopSubmissions.length} submissions
           </span>
           <div className='flex gap-2'>

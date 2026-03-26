@@ -100,17 +100,17 @@ export function ResultsView({
           <h2 className='text-lg md:text-2xl font-semibold text-text-primary mb-2'>
             Quality Check Results
           </h2>
-          <p className='text-xs md:text-sm text-text-secondary break-all'>
+          <p className='text-xs md:text-sm text-text-primary break-all'>
             {url}
             {result.emails && result.emails.length > 0 && (
-              <span className='ml-2 text-xs text-text-secondary'>
+              <span className='ml-2 text-xs text-text-primary'>
                 • {result.emails.length} email
                 {result.emails.length !== 1 ? 's' : ''} found
               </span>
             )}
           </p>
           {formattedDate && (
-            <p className='text-[10px] md:text-xs text-text-secondary mt-1'>
+            <p className='text-[10px] md:text-xs text-text-primary mt-1'>
               Scanned on {formattedDate}
             </p>
           )}
@@ -121,7 +121,7 @@ export function ResultsView({
             {onQueue && (
               <button
                 onClick={onQueue}
-                className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
+                className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium'
                 title='View in Queue'
               >
                 <svg
@@ -144,7 +144,7 @@ export function ResultsView({
             {onPdf && (
               <button
                 onClick={onPdf}
-                className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium'
+                className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium'
                 title='Export as PDF'
               >
                 <svg
@@ -171,7 +171,7 @@ export function ResultsView({
               >
                 <button
                   disabled={sharedEvent?.isShared}
-                  className={`flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium ${sharedEvent?.isShared ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
+                  className={`flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium ${sharedEvent?.isShared ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
                 >
                   <svg
                     xmlns='http://www.w3.org'
@@ -193,7 +193,7 @@ export function ResultsView({
             )}
             <button
               onClick={() => setShowRawJson((v) => !v)}
-              className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-secondary hover:text-text-primary transition-colors text-xs font-medium cursor-pointer'
+              className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium cursor-pointer'
               title='Toggle raw JSON'
             >
               <svg
@@ -276,8 +276,8 @@ export function ResultsView({
         <div
           className={`rounded-xl border px-4 py-3 text-sm flex gap-3 items-start ${
             result.isBlocked
-              ? 'bg-yellow-50 border-yellow-300 text-yellow-800 dark:bg-yellow-900/20 dark:border-yellow-700 dark:text-yellow-300'
-              : 'bg-red-50 border-red-300 text-red-800 dark:bg-red-900/20 dark:border-red-700 dark:text-red-300'
+              ? 'bg-accent/10 border-accent/30 text-accent'
+              : 'bg-accent/10 border-accent/30 text-accent'
           }`}
         >
           <span className='text-lg leading-none mt-0.5'>
@@ -304,10 +304,10 @@ export function ResultsView({
           onClick={() => scrollToSection('page_counter')}
           className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'
         >
-          <div className='text-lg md:text-xl font-bold text-primary'>
+          <div className='text-lg md:text-xl font-bold text-text-primary'>
             {result.pageCount}
           </div>
-          <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
+          <div className='text-[10px] md:text-xs text-text-primary uppercase tracking-wide'>
             Pages
           </div>
         </button>
@@ -315,10 +315,10 @@ export function ResultsView({
           onClick={() => scrollToSection('link_checker')}
           className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'
         >
-          <div className='text-lg md:text-xl font-bold text-green-500'>
+          <div className='text-lg md:text-xl font-bold text-secondary'>
             {result.linkReport?.ok || 0}
           </div>
-          <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
+          <div className='text-[10px] md:text-xs text-text-primary uppercase tracking-wide'>
             Links OK
           </div>
         </button>
@@ -328,12 +328,12 @@ export function ResultsView({
         >
           <div
             className={`text-lg md:text-xl font-bold ${
-              totalIssues > 0 ? 'text-red-400' : 'text-green-500'
+              totalIssues > 0 ? 'text-accent' : 'text-secondary'
             }`}
           >
             {totalIssues}
           </div>
-          <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
+          <div className='text-[10px] md:text-xs text-text-primary uppercase tracking-wide'>
             Link Issues
           </div>
         </button>
@@ -344,13 +344,13 @@ export function ResultsView({
           <div
             className={`text-lg md:text-xl font-bold ${
               (result.contentReport?.totalIssues || 0) > 0
-                ? 'text-yellow-500'
-                : 'text-green-500'
+                ? 'text-accent'
+                : 'text-secondary'
             }`}
           >
             {result.contentReport?.totalIssues || 0}
           </div>
-          <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
+          <div className='text-[10px] md:text-xs text-text-primary uppercase tracking-wide'>
             Content Issues
           </div>
         </button>
@@ -358,13 +358,13 @@ export function ResultsView({
           onClick={() => scrollToSection('ui_advice')}
           className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'
         >
-          <div className='text-lg md:text-xl font-bold text-primary'>
+          <div className='text-lg md:text-xl font-bold text-text-primary'>
             {result.uiAdviceReport?.improvements?.length ??
               result.uiAdviceReport?.advice?.length ??
               result.uiAdviceReport?.totalAdvice ??
               0}
           </div>
-          <div className='text-[10px] md:text-xs text-text-secondary uppercase tracking-wide'>
+          <div className='text-[10px] md:text-xs text-text-primary uppercase tracking-wide'>
             UI Tips
           </div>
         </button>
@@ -555,7 +555,7 @@ export function ResultsView({
       {onReset && (
         <button
           onClick={onReset}
-          className='w-full h-10 px-5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-sm md:text-base transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-sm cursor-pointer'
+          className='w-full h-10 px-5 bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold text-sm md:text-base transition-colors cursor-pointer'
         >
           Start New Scan
         </button>

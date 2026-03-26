@@ -15,7 +15,7 @@ export function EmailsFound({ emails }: EmailsFoundProps) {
           <h3 className='text-base md:text-lg font-semibold text-text-primary mb-2'>
             Email Addresses Found
           </h3>
-          <p className='text-sm md:text-base text-text-secondary mb-4'>
+          <p className='text-sm md:text-base text-text-primary mb-4'>
             Found {emails.length} email address(es) on the website
           </p>
           <div className='flex flex-wrap gap-2'>

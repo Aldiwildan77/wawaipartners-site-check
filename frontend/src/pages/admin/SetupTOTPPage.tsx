@@ -132,7 +132,7 @@ export function SetupTOTPPage() {
           <h1 className='text-2xl font-bold text-text-primary mb-2'>
             Authenticator Setup
           </h1>
-          <p className='text-sm text-text-secondary'>{stepSubtitle[step]}</p>
+          <p className='text-sm text-text-primary'>{stepSubtitle[step]}</p>
         </div>
 
         {/* Card */}
@@ -169,7 +169,7 @@ export function SetupTOTPPage() {
                 </p>
               </div>
 
-              <p className='text-sm text-text-secondary'>
+              <p className='text-sm text-text-primary'>
                 What would you like to do?
               </p>
 
@@ -185,7 +185,7 @@ export function SetupTOTPPage() {
                     <div className='font-medium text-text-primary'>
                       Replace with a new setup
                     </div>
-                    <div className='text-xs text-text-secondary'>
+                    <div className='text-xs text-text-primary'>
                       Generate a new QR code — your current app will need to be
                       re-configured
                     </div>
@@ -206,7 +206,7 @@ export function SetupTOTPPage() {
                     <div className='font-medium text-red-600 dark:text-red-400'>
                       Remove authenticator
                     </div>
-                    <div className='text-xs text-text-secondary'>
+                    <div className='text-xs text-text-primary'>
                       Disable 2FA — you will sign in with email code only
                     </div>
                   </div>
@@ -215,7 +215,7 @@ export function SetupTOTPPage() {
 
               <Link
                 to='/admin'
-                className='block text-center text-sm text-text-secondary hover:text-text-primary transition-colors'
+                className='block text-center text-sm text-text-primary hover:text-text-primary transition-colors'
               >
                 Cancel
               </Link>
@@ -225,7 +225,7 @@ export function SetupTOTPPage() {
           {/* Fresh — no TOTP yet */}
           {step === 'fresh' && (
             <div className='space-y-4 text-center'>
-              <p className='text-sm text-text-secondary'>
+              <p className='text-sm text-text-primary'>
                 Protect your admin account with an authenticator app (Google
                 Authenticator, Authy, etc.).
               </p>
@@ -246,7 +246,7 @@ export function SetupTOTPPage() {
               </button>
               <Link
                 to='/admin'
-                className='block text-sm text-text-secondary hover:text-text-primary transition-colors'
+                className='block text-sm text-text-primary hover:text-text-primary transition-colors'
               >
                 Skip for now
               </Link>
@@ -258,7 +258,7 @@ export function SetupTOTPPage() {
             <div className='space-y-5'>
               {/* QR Code */}
               <div className='flex flex-col items-center gap-3'>
-                <p className='text-sm text-text-secondary text-center'>
+                <p className='text-sm text-text-primary text-center'>
                   Scan this QR code with Google Authenticator, Authy, or any
                   TOTP app:
                 </p>
@@ -273,7 +273,7 @@ export function SetupTOTPPage() {
 
               {/* Manual Secret */}
               <div>
-                <p className='text-xs text-text-secondary mb-1'>
+                <p className='text-xs text-text-primary mb-1'>
                   Or enter the secret manually:
                 </p>
                 <div className='flex items-center gap-2'>
@@ -283,7 +283,7 @@ export function SetupTOTPPage() {
                   <button
                     type='button'
                     onClick={handleCopySecret}
-                    className='px-3 py-2 text-xs text-text-secondary hover:text-text-primary border border-border rounded-lg hover:bg-background transition-colors whitespace-nowrap'
+                    className='px-3 py-2 text-xs text-text-primary hover:text-text-primary border border-primary/40 text-text-primary rounded-lg hover:bg-primary/10 transition-colors whitespace-nowrap'
                   >
                     {copied ? 'Copied!' : 'Copy'}
                   </button>
@@ -346,7 +346,7 @@ export function SetupTOTPPage() {
                 <h2 className='text-lg font-semibold text-text-primary mb-1'>
                   Setup Complete!
                 </h2>
-                <p className='text-sm text-text-secondary'>
+                <p className='text-sm text-text-primary'>
                   Your authenticator app is now configured. It will be required
                   on future logins.
                 </p>
@@ -370,7 +370,7 @@ export function SetupTOTPPage() {
                 <h2 className='text-lg font-semibold text-text-primary mb-1'>
                   Authenticator Removed
                 </h2>
-                <p className='text-sm text-text-secondary'>
+                <p className='text-sm text-text-primary'>
                   Two-factor authentication has been disabled. You will sign in
                   with email code only.
                 </p>

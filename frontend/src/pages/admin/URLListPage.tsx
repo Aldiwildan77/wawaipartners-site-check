@@ -288,7 +288,7 @@ export function URLListPage() {
   };
 
   const matchTypeBadge = (matchType: 'domain' | 'exact') => (
-    <span className='px-2 py-1 rounded-md text-xs font-medium bg-primary-subtle text-primary'>
+    <span className='px-2 py-1 rounded-md text-xs font-medium bg-primary-subtle text-text-primary'>
       {matchType}
     </span>
   );
@@ -299,7 +299,7 @@ export function URLListPage() {
       <div className='flex items-center justify-between'>
         <div>
           <h1 className='text-3xl font-bold text-text-primary'>URL Lists</h1>
-          <p className='text-sm text-text-secondary mt-1'>
+          <p className='text-sm text-text-primary mt-1'>
             Manage whitelist and blacklist entries for automatic scan results
           </p>
         </div>
@@ -323,10 +323,10 @@ export function URLListPage() {
             value={searchInput}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder='Search by value...'
-            className='w-full pl-9 pr-3 py-2 bg-surface border border-border rounded-lg text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary'
+            className='w-full pl-9 pr-3 py-2 bg-surface border border-border rounded-lg text-sm text-text-primary placeholder:text-text-primary focus:outline-none focus:ring-2 focus:ring-primary'
           />
           <svg
-            className='absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary pointer-events-none'
+            className='absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-primary pointer-events-none'
             fill='none'
             stroke='currentColor'
             viewBox='0 0 24 24'
@@ -349,7 +349,7 @@ export function URLListPage() {
               className={`cursor-pointer px-4 py-1.5 rounded-md text-sm font-medium transition-colors capitalize ${
                 filter === tab
                   ? 'bg-primary text-white'
-                  : 'text-text-secondary hover:text-text-primary hover:bg-background'
+                  : 'text-secondary hover:text-text-primary hover:bg-background'
               }`}
             >
               {tab}
@@ -382,7 +382,7 @@ export function URLListPage() {
             </div>
           ))
         ) : mobileEntries.length === 0 ? (
-          <div className='py-12 text-center text-text-secondary text-sm'>
+          <div className='py-12 text-center text-text-primary text-sm'>
             {search ? `No entries matching "${search}"` : 'No entries found'}
           </div>
         ) : (
@@ -395,7 +395,7 @@ export function URLListPage() {
                 <span className='font-mono text-sm text-text-primary break-all'>{entry.value}</span>
                 <button
                   onClick={() => handleDelete(entry.id)}
-                  className='cursor-pointer shrink-0 px-2 py-1 text-xs text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded hover:bg-red-50 dark:hover:bg-red-950 transition-colors'
+                  className='cursor-pointer shrink-0 px-2 py-1 text-xs text-accent border border-accent/30 rounded hover:bg-accent/10 transition-colors'
                 >
                   Delete
                 </button>
@@ -405,9 +405,9 @@ export function URLListPage() {
                 {matchTypeBadge(entry.matchType)}
               </div>
               {entry.note && (
-                <p className='text-xs text-text-secondary'>{entry.note}</p>
+                <p className='text-xs text-text-primary'>{entry.note}</p>
               )}
-              <p className='text-xs text-text-secondary'>{formatDate(entry.createdAt)}</p>
+              <p className='text-xs text-text-primary'>{formatDate(entry.createdAt)}</p>
             </div>
           ))
         )}
@@ -427,24 +427,24 @@ export function URLListPage() {
       <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
-            <thead className='bg-background border-b border-border'>
+            <thead className='bg-primary border-b border-primary'>
               <tr>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Value
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Type
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Match
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Note
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Created At
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Actions
                 </th>
               </tr>
@@ -475,7 +475,7 @@ export function URLListPage() {
                 ))
               ) : entries.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className='px-6 py-12 text-center text-text-secondary'>
+                  <td colSpan={6} className='px-6 py-12 text-center text-text-primary'>
                     {search ? `No entries matching "${search}"` : 'No entries found'}
                   </td>
                 </tr>
@@ -487,16 +487,16 @@ export function URLListPage() {
                     </td>
                     <td className='px-6 py-4 text-sm'>{typeBadge(entry.type)}</td>
                     <td className='px-6 py-4 text-sm'>{matchTypeBadge(entry.matchType)}</td>
-                    <td className='px-6 py-4 text-sm text-text-secondary'>
+                    <td className='px-6 py-4 text-sm text-text-primary'>
                       {entry.note || <span className='italic text-border'>—</span>}
                     </td>
-                    <td className='px-6 py-4 text-sm text-text-secondary'>
+                    <td className='px-6 py-4 text-sm text-text-primary'>
                       {formatDate(entry.createdAt)}
                     </td>
                     <td className='px-6 py-4 text-sm'>
                       <button
                         onClick={() => handleDelete(entry.id)}
-                        className='cursor-pointer px-3 py-1 text-xs text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded hover:bg-red-50 dark:hover:bg-red-950 transition-colors'
+                        className='cursor-pointer px-3 py-1 text-xs text-accent border border-accent/30 rounded hover:bg-accent/10 transition-colors'
                       >
                         Delete
                       </button>
@@ -510,7 +510,7 @@ export function URLListPage() {
 
         {/* Desktop pagination footer */}
         <div className='hidden md:flex items-center justify-between px-6 py-3 border-t border-border'>
-          <span className='text-sm text-text-secondary'>
+          <span className='text-sm text-text-primary'>
             Page {currentPage} · Showing {entries.length} entries
           </span>
           <div className='flex gap-2'>
@@ -545,7 +545,7 @@ export function URLListPage() {
 
               <div className='space-y-4'>
                 <div>
-                  <label className='block text-xs font-medium text-text-secondary mb-1'>Type</label>
+                  <label className='block text-xs font-medium text-text-primary mb-1'>Type</label>
                   <select
                     value={addForm.type}
                     onChange={(e) =>
@@ -559,7 +559,7 @@ export function URLListPage() {
                 </div>
 
                 <div>
-                  <label className='block text-xs font-medium text-text-secondary mb-1'>
+                  <label className='block text-xs font-medium text-text-primary mb-1'>
                     Match Type
                   </label>
                   <select
@@ -575,7 +575,7 @@ export function URLListPage() {
                 </div>
 
                 <div>
-                  <label className='block text-xs font-medium text-text-secondary mb-1'>
+                  <label className='block text-xs font-medium text-text-primary mb-1'>
                     {addForm.matchType === 'domain'
                       ? 'Domain (e.g. example.com)'
                       : 'URL (e.g. https://example.com/page)'}
@@ -592,7 +592,7 @@ export function URLListPage() {
                 </div>
 
                 <div>
-                  <label className='block text-xs font-medium text-text-secondary mb-1'>
+                  <label className='block text-xs font-medium text-text-primary mb-1'>
                     Note (optional)
                   </label>
                   <textarea
@@ -616,7 +616,7 @@ export function URLListPage() {
                     setAddForm({ type: 'whitelist', matchType: 'domain', value: '', note: '' });
                     setAddError(null);
                   }}
-                  className='cursor-pointer flex-1 px-4 py-2 text-sm text-text-secondary border border-border rounded-lg hover:bg-background transition-colors'
+                  className='cursor-pointer flex-1 px-4 py-2 text-sm text-text-primary border border-primary/40 text-text-primary rounded-lg hover:bg-primary/10 transition-colors'
                 >
                   Cancel
                 </button>

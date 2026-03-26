@@ -1,34 +1,79 @@
 @import 'tailwindcss';
 
-@theme {
-  /* Tighter border-radius scale for a more rigid look */
-  --radius-sm: 0.0625rem;
-  --radius: 0.125rem;
-  --radius-md: 0.1875rem;
-  --radius-lg: 0.25rem;
-  --radius-xl: 0.375rem;
-  --radius-2xl: 0.5rem;
-  --radius-3xl: 0.75rem;
+@font-face {
+  font-family: 'TAY Flapjack';
+  src: url('/font/tay_flapjack/TAY Flapjack Regular.ttf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
-  --color-background: hsl(0 0% 100%);
-  --color-surface: hsl(210 20% 98%);
-  --color-border: hsl(220 13% 91%);
-  --color-text-primary: hsl(222 47% 11%);
-  --color-text-secondary: hsl(215 16% 47%);
-  --color-primary: hsl(221 83% 53%);
-  --color-primary-hover: hsl(221 83% 45%);
-  --color-primary-subtle: hsl(214 100% 97%);
-  --color-accent: hsl(262 83% 58%);
-  --color-accent-subtle: hsl(262 100% 97%);
+@font-face {
+  font-family: 'TAY Wingman';
+  src: url('/font/tay_wingman/TAY Wingman-Regular.ttf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Iosevka Charon';
+  src: url('/font/Iosevka_charon/iosevka-charon-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Iosevka Charon';
+  src: url('/font/Iosevka_charon/iosevka-charon-500.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Iosevka Charon';
+  src: url('/font/Iosevka_charon/iosevka-charon-700.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: 'TAY Wingman', system-ui, sans-serif;
+  --font-display: 'TAY Flapjack', system-ui, sans-serif;
+  --font-mono: 'Iosevka Charon', 'Cascadia Code', ui-monospace, monospace;
+
+  --radius-sm: 0.375rem;
+  --radius: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
+
+  --color-background: hsl(34 18% 92%); /* #EFECE8 warm cream */
+  --color-surface: hsl(0 0% 100%); /* white cards */
+  --color-border: hsl(34 12% 82%);
+  --color-text-primary: hsl(0 0% 26%); /* #424242 charcoal */
+  --color-text-secondary: hsl(0 0% 46%);
+  --color-primary: hsl(180 80% 25%); /* #0D7575 teal */
+  --color-primary-hover: hsl(180 80% 20%);
+  --color-primary-subtle: hsl(180 55% 93%);
+  --color-accent: hsl(13 50% 48%); /* #B6573D terracotta */
+  --color-accent-subtle: hsl(13 55% 93%);
+  --color-secondary: hsl(103 18% 52%); /* #7C9B70 sage green */
+  --color-secondary-subtle: hsl(103 20% 93%);
 
   /* Toast colors - Light mode */
-  --toast-success-bg: hsl(142 76% 96%);
-  --toast-success-border: hsl(142 76% 82%);
-  --toast-success-text: hsl(142 76% 36%);
+  --toast-success-bg: hsl(103 25% 93%); /* sage green tint */
+  --toast-success-border: hsl(103 25% 72%);
+  --toast-success-text: hsl(103 35% 32%);
 
-  --toast-info-bg: hsl(214 100% 97%);
-  --toast-info-border: hsl(214 95% 85%);
-  --toast-info-text: hsl(214 95% 45%);
+  --toast-info-bg: hsl(180 55% 93%); /* teal tint */
+  --toast-info-border: hsl(180 55% 72%);
+  --toast-info-text: hsl(180 80% 22%);
 
   --toast-warning-bg: hsl(48 100% 96%);
   --toast-warning-border: hsl(48 96% 76%);
@@ -39,34 +84,16 @@
   --toast-error-text: hsl(0 72% 51%);
 }
 
-.dark {
-  --color-background: hsl(222 47% 5%);
-  --color-surface: hsl(222 47% 11%);
-  --color-border: hsl(217 19% 19%);
-  --color-text-primary: hsl(210 20% 98%);
-  --color-text-secondary: hsl(217 10% 64%);
-  --color-primary: hsl(217 91% 60%);
-  --color-primary-hover: hsl(213 94% 72%);
-  --color-primary-subtle: hsl(220 67% 16%);
-  --color-accent: hsl(262 83% 68%);
-  --color-accent-subtle: hsl(262 50% 15%);
+body {
+  font-family: var(--font-sans);
+}
 
-  /* Toast colors - Dark mode */
-  --toast-success-bg: hsl(142 76% 10%);
-  --toast-success-border: hsl(142 76% 28%);
-  --toast-success-text: hsl(142 76% 64%);
-
-  --toast-info-bg: hsl(214 95% 12%);
-  --toast-info-border: hsl(214 95% 32%);
-  --toast-info-text: hsl(214 95% 68%);
-
-  --toast-warning-bg: hsl(48 96% 12%);
-  --toast-warning-border: hsl(48 96% 35%);
-  --toast-warning-text: hsl(48 96% 70%);
-
-  --toast-error-bg: hsl(0 72% 12%);
-  --toast-error-border: hsl(0 72% 35%);
-  --toast-error-text: hsl(0 72% 70%);
+code,
+pre,
+kbd,
+samp,
+.font-mono {
+  font-family: var(--font-mono);
 }
 
 @keyframes toast-bounce {
@@ -88,7 +115,8 @@
 }
 
 @keyframes toast-icon-pulse {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1);
   }
   25% {

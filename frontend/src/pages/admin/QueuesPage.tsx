@@ -243,10 +243,10 @@ function StopAllWaitingButton({
     setConfirming(false);
     setMsg(null);
     try {
-      const res = await fetch(
-        `/api/admin/queues/${queueName}/drain`,
-        { method: 'POST', credentials: 'include' },
-      );
+      const res = await fetch(`/api/admin/queues/${queueName}/drain`, {
+        method: 'POST',
+        credentials: 'include',
+      });
       if (res.status === 401) {
         navigate(adminPath('/login'));
         return;
@@ -254,9 +254,15 @@ function StopAllWaitingButton({
       const data = await res.json();
       if (!res.ok) throw new Error(data.message ?? 'Stop all failed');
       setMsg({ ok: true, text: data.message });
-      setTimeout(() => { onStopped(); setMsg(null); }, 1500);
+      setTimeout(() => {
+        onStopped();
+        setMsg(null);
+      }, 1500);
     } catch (err) {
-      setMsg({ ok: false, text: err instanceof Error ? err.message : 'Stop all failed' });
+      setMsg({
+        ok: false,
+        text: err instanceof Error ? err.message : 'Stop all failed',
+      });
     } finally {
       setStopping(false);
     }
@@ -265,18 +271,18 @@ function StopAllWaitingButton({
   if (confirming) {
     return (
       <div className='flex items-center gap-2'>
-        <span className='text-xs text-text-secondary'>
+        <span className='text-xs text-text-primary'>
           Remove {waitingCount} waiting job{waitingCount !== 1 ? 's' : ''}?
         </span>
         <button
           onClick={stopAll}
-          className='px-3 py-1.5 text-xs font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors cursor-pointer'
+          className='px-3 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent/90 rounded-lg transition-colors cursor-pointer'
         >
           Confirm
         </button>
         <button
           onClick={() => setConfirming(false)}
-          className='px-3 py-1.5 text-xs font-medium text-text-secondary border border-border hover:bg-background rounded-lg transition-colors cursor-pointer'
+          className='px-3 py-1.5 text-xs font-medium text-text-primary border border-border hover:bg-background rounded-lg transition-colors cursor-pointer'
         >
           Cancel
         </button>
@@ -289,7 +295,7 @@ function StopAllWaitingButton({
       <button
         onClick={() => setConfirming(true)}
         disabled={stopping || waitingCount === 0}
-        className='flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
+        className='flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent/90 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
       >
         <svg
           className={`w-3 h-3 ${stopping ? 'animate-spin' : ''}`}
@@ -302,8 +308,19 @@ function StopAllWaitingButton({
         >
           {stopping ? (
             <>
-              <circle className='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' strokeWidth='4' />
-              <path className='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z' />
+              <circle
+                className='opacity-25'
+                cx='12'
+                cy='12'
+                r='10'
+                stroke='currentColor'
+                strokeWidth='4'
+              />
+              <path
+                className='opacity-75'
+                fill='currentColor'
+                d='M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 100 16v-4l-3 3 3 3v-4a8 8 0 01-8-8z'
+              />
             </>
           ) : (
             <rect x='3' y='3' width='18' height='18' rx='2' ry='2' />
@@ -312,7 +329,9 @@ function StopAllWaitingButton({
         {stopping ? 'Stopping…' : `Stop All Waiting (${waitingCount})`}
       </button>
       {msg && (
-        <span className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+        <span
+          className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+        >
           {msg.text}
         </span>
       )}
@@ -366,16 +385,16 @@ function StopButton({
   if (confirming) {
     return (
       <div className='flex items-center gap-2 flex-wrap'>
-        <span className='text-xs text-text-secondary'>Stop this job?</span>
+        <span className='text-xs text-text-primary'>Stop this job?</span>
         <button
           onClick={stop}
-          className='px-3 py-1.5 text-xs font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors cursor-pointer'
+          className='px-3 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent/90 rounded-lg transition-colors cursor-pointer'
         >
           Confirm
         </button>
         <button
           onClick={() => setConfirming(false)}
-          className='px-3 py-1.5 text-xs font-medium text-text-secondary border border-border hover:bg-background rounded-lg transition-colors cursor-pointer'
+          className='px-3 py-1.5 text-xs font-medium text-text-primary border border-border hover:bg-background rounded-lg transition-colors cursor-pointer'
         >
           Cancel
         </button>
@@ -388,7 +407,7 @@ function StopButton({
       <button
         onClick={() => setConfirming(true)}
         disabled={stopping}
-        className='flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
+        className='flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent/90 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
       >
         <svg
           className={`w-3 h-3 ${stopping ? 'animate-spin' : ''}`}
@@ -461,14 +480,14 @@ function JobDetails({
       )}
       <div>
         <div className='flex items-center justify-between mb-2'>
-          <p className='text-xs font-medium text-text-secondary uppercase tracking-wider'>
+          <p className='text-xs font-medium text-text-primary uppercase tracking-wider'>
             Job Data
           </p>
           <button
             onClick={() =>
               downloadJson(job.data, `job-${job.id ?? 'data'}.json`)
             }
-            className='text-xs px-2 py-1 rounded border border-border text-text-secondary hover:bg-background transition-colors cursor-pointer'
+            className='text-xs px-2 py-1 rounded border border-border text-text-primary hover:bg-background transition-colors cursor-pointer'
           >
             Download JSON
           </button>
@@ -477,7 +496,7 @@ function JobDetails({
       {job.returnvalue != null && (
         <div>
           <div className='flex items-center justify-between mb-2'>
-            <p className='text-xs font-medium text-text-secondary uppercase tracking-wider'>
+            <p className='text-xs font-medium text-text-primary uppercase tracking-wider'>
               Return Value
             </p>
             <button
@@ -487,7 +506,7 @@ function JobDetails({
                   `job-${job.id ?? 'returnvalue'}-result.json`,
                 )
               }
-              className='text-xs px-2 py-1 rounded border border-border text-text-secondary hover:bg-background transition-colors cursor-pointer'
+              className='text-xs px-2 py-1 rounded border border-border text-text-primary hover:bg-background transition-colors cursor-pointer'
             >
               Download JSON
             </button>
@@ -509,7 +528,7 @@ function JobDetails({
           <p className='text-xs font-medium text-red-500 uppercase tracking-wider mb-2'>
             Stacktrace
           </p>
-          <pre className='text-xs text-text-secondary bg-background border border-border rounded-lg p-4 overflow-x-auto whitespace-pre-wrap'>
+          <pre className='text-xs text-text-primary bg-background border border-border rounded-lg p-4 overflow-x-auto whitespace-pre-wrap'>
             {job.stacktrace.join('\n')}
           </pre>
         </div>
@@ -586,7 +605,7 @@ function SettingsCard() {
     <div className='bg-surface border border-border rounded-xl p-5 space-y-4'>
       <div className='flex items-center gap-2'>
         <svg
-          className='w-4 h-4 text-text-secondary'
+          className='w-4 h-4 text-text-primary'
           fill='none'
           stroke='currentColor'
           strokeWidth='2'
@@ -602,10 +621,10 @@ function SettingsCard() {
 
       <div className='flex items-end gap-3 flex-wrap'>
         <div className='space-y-1'>
-          <label className='block text-xs text-text-secondary'>
+          <label className='block text-xs text-text-primary'>
             Max queue length
             {defaultValue !== null && (
-              <span className='ml-1.5 text-text-secondary/60'>
+              <span className='ml-1.5 text-primary/60'>
                 (env default: {defaultValue})
               </span>
             )}
@@ -617,7 +636,7 @@ function SettingsCard() {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             disabled={maxQueueLength === null}
-            className='w-28 px-3 py-1.5 rounded-lg border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50'
+            className='w-full px-3 py-1.5 rounded-lg border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50'
           />
         </div>
 
@@ -638,7 +657,7 @@ function SettingsCard() {
         )}
       </div>
 
-      <p className='text-xs text-text-secondary'>
+      <p className='text-xs text-text-primary'>
         Limits how many scans can be queued (waiting + active + delayed). Stored
         in Redis — takes effect immediately without restarting. Set to{' '}
         <code className='bg-border px-1 rounded'>0</code> to reset to the env
@@ -679,7 +698,10 @@ function MaintenanceCard() {
       if (!res.ok) throw new Error(data.message ?? 'Cleanup failed');
       setMsg({ ok: true, text: `Cleaned ${data.truncated} record(s)` });
     } catch (err) {
-      setMsg({ ok: false, text: err instanceof Error ? err.message : 'Cleanup failed' });
+      setMsg({
+        ok: false,
+        text: err instanceof Error ? err.message : 'Cleanup failed',
+      });
     } finally {
       setRunning(false);
     }
@@ -689,7 +711,7 @@ function MaintenanceCard() {
     <div className='bg-surface border border-border rounded-xl p-5 space-y-4'>
       <div className='flex items-center gap-2'>
         <svg
-          className='w-4 h-4 text-text-secondary'
+          className='w-4 h-4 text-text-primary'
           fill='none'
           stroke='currentColor'
           strokeWidth='2'
@@ -697,7 +719,8 @@ function MaintenanceCard() {
         >
           <polyline points='3 6 5 6 21 6' />
           <path d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6' />
-          <path d='M10 11v6' /><path d='M14 11v6' />
+          <path d='M10 11v6' />
+          <path d='M14 11v6' />
           <path d='M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2' />
         </svg>
         <h2 className='text-sm font-semibold text-text-primary'>Maintenance</h2>
@@ -705,7 +728,7 @@ function MaintenanceCard() {
 
       <div className='flex items-end gap-3 flex-wrap'>
         <div className='space-y-1'>
-          <label className='block text-xs text-text-secondary'>
+          <label className='block text-xs text-text-primary'>
             Older than (days)
           </label>
           <input
@@ -727,14 +750,19 @@ function MaintenanceCard() {
         </button>
 
         {msg && (
-          <span className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+          <span
+            className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+          >
             {msg.text}
           </span>
         )}
       </div>
 
-      <p className='text-xs text-text-secondary'>
-        NULLs the <code className='bg-border px-1 rounded'>result</code> field for completed scans older than N days to free storage. Metadata (URL, email, status, checks) is preserved. Also runs automatically every 24 hours via a scheduled job.
+      <p className='text-xs text-text-primary'>
+        NULLs the <code className='bg-border px-1 rounded'>result</code> field
+        for completed scans older than N days to free storage. Metadata (URL,
+        email, status, checks) is preserved. Also runs automatically every 24
+        hours via a scheduled job.
       </p>
     </div>
   );
@@ -944,7 +972,7 @@ export function QueuesPage() {
           <h1 className='text-3xl font-bold text-text-primary'>
             Queue Monitor
           </h1>
-          <p className='text-sm text-text-secondary mt-1'>
+          <p className='text-sm text-text-primary mt-1'>
             BullMQ job health ·{' '}
             {selectedStatus === 'active'
               ? 'auto-refreshes every 10s'
@@ -963,7 +991,7 @@ export function QueuesPage() {
 
       {/* ScanId filter banner */}
       {scanIdParam && (
-        <div className='flex items-center gap-3 px-4 py-3 rounded-lg border border-primary bg-primary-subtle text-sm text-primary'>
+        <div className='flex items-center gap-3 px-4 py-3 rounded-lg border border-primary bg-primary-subtle text-sm text-text-primary'>
           <span>
             🔍 Filtering by scan ID:{' '}
             <span className='font-mono font-medium'>{scanIdParam}</span>
@@ -996,13 +1024,13 @@ export function QueuesPage() {
                 className='bg-surface border border-border rounded-lg p-6 cursor-pointer hover:border-primary transition-colors'
                 onClick={() => setSelectedStatus(key as JobStatus)}
               >
-                <p className='text-xs font-medium text-text-secondary uppercase tracking-wider mb-2'>
+                <p className='text-xs font-medium text-text-primary uppercase tracking-wider mb-2'>
                   {label}
                 </p>
                 <p className={`text-2xl font-bold ${color}`}>
                   {selectedQueueStats?.counts[key] ?? 0}
                 </p>
-                <p className='text-sm text-text-secondary mt-1'>
+                <p className='text-sm text-text-primary mt-1'>
                   {selectedQueue === 'sitecheck-crawl' ? 'crawl' : 'email'}{' '}
                   queue
                 </p>
@@ -1026,7 +1054,7 @@ export function QueuesPage() {
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors border cursor-pointer ${
                 selectedQueue === q
                   ? 'bg-primary text-white rounded-md'
-                  : 'border-border text-text-secondary hover:bg-background hover:text-text-primary'
+                  : 'border-border text-text-primary hover:bg-background hover:text-text-primary'
               }`}
             >
               {q === 'sitecheck-crawl' ? '🕷️ Crawl' : '📧 Email'}
@@ -1054,7 +1082,7 @@ export function QueuesPage() {
               className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer ${
                 selectedStatus === status
                   ? 'bg-primary text-white'
-                  : 'text-text-secondary hover:bg-background hover:text-text-primary'
+                  : 'text-text-primary hover:bg-background hover:text-text-primary'
               }`}
             >
               {status.charAt(0).toUpperCase() + status.slice(1)}
@@ -1063,7 +1091,7 @@ export function QueuesPage() {
                   className={`ml-1.5 text-xs px-1.5 py-0.5 rounded-md ${
                     selectedStatus === status
                       ? 'bg-white/20 text-white'
-                      : 'bg-border text-text-secondary'
+                      : 'bg-border text-text-primary'
                   }`}
                 >
                   {count}
@@ -1092,7 +1120,7 @@ export function QueuesPage() {
             </div>
           ))
         ) : filteredJobs.length === 0 ? (
-          <div className='py-12 text-center text-text-secondary text-sm'>
+          <div className='py-12 text-center text-text-primary text-sm'>
             {scanIdParam
               ? `No ${selectedStatus} jobs found for scan ${scanIdParam} in ${selectedQueue}`
               : `No ${selectedStatus} jobs in ${selectedQueue}`}
@@ -1123,22 +1151,22 @@ export function QueuesPage() {
                             `/queues/${selectedQueue}/jobs/${job.id}`,
                           )}
                           onClick={(e) => e.stopPropagation()}
-                          className='font-mono text-xs text-primary hover:underline truncate'
+                          className='font-mono text-xs text-text-primary hover:underline truncate'
                         >
                           {job.id}
                         </Link>
                       ) : (
-                        <span className='font-mono text-xs text-text-secondary'>
+                        <span className='font-mono text-xs text-text-primary'>
                           —
                         </span>
                       )}
                     </div>
-                    <span className='text-xs text-text-secondary flex-shrink-0'>
+                    <span className='text-xs text-text-primary flex-shrink-0'>
                       {isExpanded ? '▲' : '▼'}
                     </span>
                   </div>
 
-                  <p className='text-xs text-text-secondary mb-2 truncate'>
+                  <p className='text-xs text-text-primary mb-2 truncate'>
                     {extractUrl(job.data)}
                   </p>
 
@@ -1150,12 +1178,12 @@ export function QueuesPage() {
                         style={{ width: `${Math.min(progress, 100)}%` }}
                       />
                     </div>
-                    <span className='text-xs text-text-secondary flex-shrink-0'>
+                    <span className='text-xs text-text-primary flex-shrink-0'>
                       {Math.round(progress)}%
                     </span>
                   </div>
 
-                  <div className='flex items-center gap-3 text-xs text-text-secondary'>
+                  <div className='flex items-center gap-3 text-xs text-text-primary'>
                     <span>
                       Scan:{' '}
                       <span className='font-mono'>
@@ -1201,27 +1229,27 @@ export function QueuesPage() {
       <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
-            <thead className='bg-background border-b border-border'>
+            <thead className='bg-primary border-b border-primary'>
               <tr>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Job ID
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Scan ID
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider hidden md:table-cell'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider hidden md:table-cell'>
                   URL
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Progress
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Attempts
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Created
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Duration
                 </th>
               </tr>
@@ -1235,7 +1263,7 @@ export function QueuesPage() {
                 <tr>
                   <td
                     colSpan={7}
-                    className='px-6 py-12 text-center text-text-secondary'
+                    className='px-6 py-12 text-center text-text-primary'
                   >
                     {scanIdParam
                       ? `No ${selectedStatus} jobs found for scan ${scanIdParam} in ${selectedQueue}`
@@ -1264,22 +1292,22 @@ export function QueuesPage() {
                                 `/queues/${selectedQueue}/jobs/${job.id}`,
                               )}
                               onClick={(e) => e.stopPropagation()}
-                              className='font-mono text-xs text-primary hover:underline truncate max-w-[80px] inline-block'
+                              className='font-mono text-xs text-text-primary hover:underline truncate max-w-[80px] inline-block'
                             >
                               {job.id}
                             </Link>
                           ) : (
-                            <span className='font-mono text-xs text-text-secondary'>
+                            <span className='font-mono text-xs text-text-primary'>
                               —
                             </span>
                           )}
                         </td>
                         {/* Scan ID */}
-                        <td className='px-6 py-4 text-sm text-text-secondary font-mono'>
+                        <td className='px-6 py-4 text-sm text-text-primary font-mono'>
                           {extractScanId(job.data)}
                         </td>
                         {/* URL (hidden on mobile) */}
-                        <td className='px-6 py-4 text-sm text-text-secondary hidden md:table-cell max-w-[200px]'>
+                        <td className='px-6 py-4 text-sm text-text-primary hidden md:table-cell max-w-[200px]'>
                           <span
                             className='truncate block'
                             title={extractUrl(job.data)}
@@ -1296,21 +1324,21 @@ export function QueuesPage() {
                                 style={{ width: `${Math.min(progress, 100)}%` }}
                               />
                             </div>
-                            <span className='text-xs text-text-secondary'>
+                            <span className='text-xs text-text-primary'>
                               {Math.round(progress)}%
                             </span>
                           </div>
                         </td>
                         {/* Attempts */}
-                        <td className='px-6 py-4 text-sm text-text-secondary'>
+                        <td className='px-6 py-4 text-sm text-text-primary'>
                           {job.attemptsMade}
                         </td>
                         {/* Created */}
-                        <td className='px-6 py-4 text-xs text-text-secondary font-mono whitespace-nowrap'>
+                        <td className='px-6 py-4 text-xs text-text-primary font-mono whitespace-nowrap'>
                           {formatTime(job.timestamp)}
                         </td>
                         {/* Duration */}
-                        <td className='px-6 py-4 text-xs text-text-secondary font-mono'>
+                        <td className='px-6 py-4 text-xs text-text-primary font-mono'>
                           {formatDuration(job.processedOn, job.finishedOn)}
                         </td>
                       </tr>
@@ -1337,7 +1365,7 @@ export function QueuesPage() {
 
         {/* Desktop status footer */}
         <div className='hidden md:flex items-center justify-between px-6 py-3 border-t border-border'>
-          <span className='text-sm text-text-secondary'>
+          <span className='text-sm text-text-primary'>
             {scanIdParam
               ? `Showing ${filteredJobs.length} of ${jobs.length} ${selectedStatus} jobs matching scan filter · ${selectedQueue}`
               : `Showing up to 50 ${selectedStatus} jobs · ${selectedQueue}`}

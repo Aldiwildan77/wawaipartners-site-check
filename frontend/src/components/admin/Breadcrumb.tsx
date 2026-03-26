@@ -38,7 +38,7 @@ function display(crumb: BreadcrumbCrumb) {
 
 export function Breadcrumb({ crumbs }: BreadcrumbProps) {
   return (
-    <div className='flex items-center gap-2 text-sm text-text-secondary flex-wrap'>
+    <div className='flex items-center gap-2 text-sm text-text-primary flex-wrap'>
       <Link to={adminPath('/')} className='hover:text-text-primary transition-colors' aria-label='Home'>
         <HomeIcon />
       </Link>

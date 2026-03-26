@@ -61,7 +61,7 @@ function downloadJson(data: unknown, filename: string) {
 function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className='flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-4 py-3 border-b border-border last:border-0'>
-      <span className='text-xs font-medium text-text-secondary uppercase tracking-wider sm:w-36 shrink-0'>{label}</span>
+      <span className='text-xs font-medium text-text-primary uppercase tracking-wider sm:w-36 shrink-0'>{label}</span>
       <div className='text-sm text-text-primary font-mono break-all'>{children}</div>
     </div>
   );
@@ -199,7 +199,7 @@ export function QueueJobDetailPage() {
             <button
               onClick={stopJob}
               disabled={stopping}
-              className='flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+              className='flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-white bg-accent hover:bg-accent/90 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
             >
               {stopping ? (
                 <svg className='w-4 h-4 animate-spin' fill='none' viewBox='0 0 24 24'>
@@ -269,14 +269,14 @@ export function QueueJobDetailPage() {
         <div className='flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-6'>
           <div>
             <h1 className='text-2xl font-bold text-text-primary'>Job Detail</h1>
-            <p className='text-sm text-text-secondary mt-1 font-mono'>{job.name} · {queueName}</p>
+            <p className='text-sm text-text-primary mt-1 font-mono'>{job.name} · {queueName}</p>
           </div>
           <StatusBadge job={job} />
         </div>
 
         {/* Progress bar */}
         <div className='mb-6'>
-          <div className='flex justify-between text-xs text-text-secondary mb-1.5'>
+          <div className='flex justify-between text-xs text-text-primary mb-1.5'>
             <span>Progress</span>
             <span>{Math.round(progress)}%</span>
           </div>
@@ -297,7 +297,7 @@ export function QueueJobDetailPage() {
                 <span>{scanId}</span>
                 <Link
                   to={adminPath(`/submissions/${scanId}`)}
-                  className='text-xs text-primary hover:underline'
+                  className='text-xs text-text-primary hover:underline'
                 >
                   View submission →
                 </Link>
@@ -321,7 +321,7 @@ export function QueueJobDetailPage() {
           <h2 className='text-sm font-semibold text-text-primary'>Job Data</h2>
           <button
             onClick={() => downloadJson(job.data, `job-${job.id ?? 'data'}.json`)}
-            className='text-xs px-3 py-1.5 rounded-lg border border-border text-text-secondary hover:bg-background transition-colors cursor-pointer'
+            className='text-xs px-3 py-1.5 rounded-lg border border-border text-text-primary hover:bg-background transition-colors cursor-pointer'
           >
             Download JSON
           </button>
@@ -335,7 +335,7 @@ export function QueueJobDetailPage() {
             <h2 className='text-sm font-semibold text-green-600 dark:text-green-400'>Return Value</h2>
             <button
               onClick={() => downloadJson(job.returnvalue, `job-${job.id ?? 'returnvalue'}-result.json`)}
-              className='text-xs px-3 py-1.5 rounded-lg border border-border text-text-secondary hover:bg-background transition-colors cursor-pointer'
+              className='text-xs px-3 py-1.5 rounded-lg border border-border text-text-primary hover:bg-background transition-colors cursor-pointer'
             >
               Download JSON
             </button>
@@ -361,7 +361,7 @@ export function QueueJobDetailPage() {
           <div className='px-6 py-4 border-b border-border'>
             <h2 className='text-sm font-semibold text-red-500'>Stacktrace</h2>
           </div>
-          <pre className='px-6 py-4 text-xs text-text-secondary overflow-x-auto leading-relaxed whitespace-pre-wrap'>
+          <pre className='px-6 py-4 text-xs text-text-primary overflow-x-auto leading-relaxed whitespace-pre-wrap'>
             {job.stacktrace.join('\n')}
           </pre>
         </div>

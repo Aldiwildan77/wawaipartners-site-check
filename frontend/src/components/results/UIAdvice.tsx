@@ -22,9 +22,9 @@ interface UIAdviceProps {
 }
 
 const SEVERITY_STYLES: Record<string, string> = {
-  high: 'bg-red-50 border-red-200 text-red-700 dark:bg-red-900/20 dark:border-red-800 dark:text-red-300',
-  medium: 'bg-yellow-50 border-yellow-200 text-yellow-700 dark:bg-yellow-900/20 dark:border-yellow-800 dark:text-yellow-300',
-  low: 'bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-900/20 dark:border-blue-800 dark:text-blue-300',
+  high: 'bg-accent/10 border-accent/30 text-accent',
+  medium: 'bg-accent/5 border-accent/20 text-accent/80',
+  low: 'bg-primary/10 border-primary/20 text-text-primary',
 };
 
 export function UIAdvice({ report }: UIAdviceProps) {
@@ -45,7 +45,7 @@ export function UIAdvice({ report }: UIAdviceProps) {
           </h3>
 
           {execSummary && (
-            <p className='text-sm md:text-base text-text-secondary mb-4 leading-relaxed'>
+            <p className='text-sm md:text-base text-text-primary mb-4 leading-relaxed'>
               {execSummary}
             </p>
           )}
@@ -80,8 +80,8 @@ export function UIAdvice({ report }: UIAdviceProps) {
               </h4>
               <ul className='space-y-2'>
                 {simpleItems.map((item, idx) => (
-                  <li key={idx} className='flex items-start gap-2 text-sm text-text-secondary'>
-                    <span className='shrink-0 mt-0.5 w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-semibold'>
+                  <li key={idx} className='flex items-start gap-2 text-sm text-text-primary'>
+                    <span className='shrink-0 mt-0.5 w-5 h-5 rounded-full bg-primary/10 text-text-primary flex items-center justify-center text-xs font-semibold'>
                       {idx + 1}
                     </span>
                     <span>{item}</span>
@@ -99,8 +99,8 @@ export function UIAdvice({ report }: UIAdviceProps) {
               </h4>
               <ul className='space-y-2'>
                 {simpleItems.map((item, idx) => (
-                  <li key={idx} className='flex items-start gap-2 text-sm text-text-secondary'>
-                    <span className='shrink-0 mt-0.5 w-5 h-5 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 flex items-center justify-center text-xs font-semibold'>
+                  <li key={idx} className='flex items-start gap-2 text-sm text-text-primary'>
+                    <span className='shrink-0 mt-0.5 w-5 h-5 rounded-full bg-secondary/10 text-secondary flex items-center justify-center text-xs font-semibold'>
                       {idx + 1}
                     </span>
                     <span>{item}</span>
@@ -110,13 +110,13 @@ export function UIAdvice({ report }: UIAdviceProps) {
             </div>
           )}
 
-          <p className='text-sm text-text-secondary border-t border-border pt-3 mt-2'>
+          <p className='text-sm text-text-primary border-t border-border pt-3 mt-2'>
             Want to implement these improvements?{' '}
             <a
               href='https://wawaipartners.com'
               target='_blank'
               rel='noopener noreferrer'
-              className='text-primary hover:text-primary-hover font-medium'
+              className='text-text-primary hover:text-primary-hover font-medium'
             >
               Contact Wawai Partners →
             </a>

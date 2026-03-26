@@ -6,7 +6,7 @@ interface ErrorStateProps {
 export function ErrorState({ error, onReset }: ErrorStateProps) {
   return (
     <div className='w-full max-w-md space-y-4 md:space-y-6 text-center px-4 animate-fade-in'>
-      <div className='w-14 h-14 md:w-16 md:h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto animate-scale-in'>
+      <div className='w-14 h-14 md:w-16 md:h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto animate-scale-in'>
         <svg
           width='28'
           height='28'
@@ -14,7 +14,7 @@ export function ErrorState({ error, onReset }: ErrorStateProps) {
           fill='none'
           stroke='currentColor'
           strokeWidth='2'
-          className='text-red-500 md:w-8 md:h-8'
+          className='text-accent md:w-8 md:h-8'
         >
           <circle cx='12' cy='12' r='10'></circle>
           <line x1='15' y1='9' x2='9' y2='15'></line>
@@ -25,7 +25,7 @@ export function ErrorState({ error, onReset }: ErrorStateProps) {
         <h2 className='text-xl md:text-2xl font-semibold text-text-primary'>
           Oops! Something went wrong
         </h2>
-        <p className='text-sm md:text-base text-text-secondary'>{error}</p>
+        <p className='text-sm md:text-base text-text-primary'>{error}</p>
       </div>
       <button
         onClick={onReset}

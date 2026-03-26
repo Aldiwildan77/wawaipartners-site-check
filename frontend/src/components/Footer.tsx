@@ -1,17 +1,19 @@
 export function Footer() {
   return (
-    <div className='w-full bg-background/80 backdrop-blur-sm border-t border-border py-4 mt-8'>
-      <p className='text-xs text-text-secondary text-center'>
-        Developed by{' '}
+    <div className='w-full'>
+      <div className='max-w-6xl mx-auto px-4 py-4 flex items-center justify-center'>
         <a
           href='https://wawaipartners.com'
           target='_blank'
           rel='noopener noreferrer'
-          className='text-orange-400 hover:text-orange-300 transition-colors font-medium'
         >
-          Wawai Partners
+          <img
+            src='/images/logo/Teal.png'
+            alt='Wawai Partners'
+            className='h-12 opacity-90 hover:opacity-100 transition-opacity'
+          />
         </a>
-      </p>
+      </div>
     </div>
   );
 }

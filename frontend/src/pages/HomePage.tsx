@@ -9,7 +9,6 @@ import {
   ScanForm,
   ScanningState,
 } from '../components/scan';
-import { useTheme } from '../hooks/useTheme';
 import {
   cancelScan,
   EmailRequiredError,
@@ -51,7 +50,6 @@ const AVAILABLE_CHECKS = [
 
 export function HomePage() {
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useTheme();
   const [state, setState] = useState<AppState>('idle');
   const [url, setUrl] = useState('');
   const [selectedChecks, setSelectedChecks] = useState<string[]>([]);
@@ -105,7 +103,7 @@ export function HomePage() {
     setSelectedChecks((prev) =>
       prev.includes(checkId)
         ? prev.filter((id) => id !== checkId)
-        : [...prev, checkId]
+        : [...prev, checkId],
     );
   };
 
@@ -120,7 +118,7 @@ export function HomePage() {
       if (protocol !== 'http' && protocol !== 'https') {
         setState('error');
         setError(
-          `Invalid protocol "${protocol}://". Only HTTP and HTTPS are supported.`
+          `Invalid protocol "${protocol}://". Only HTTP and HTTPS are supported.`,
         );
         return;
       }
@@ -190,7 +188,7 @@ export function HomePage() {
         setEmailError(
           err instanceof Error
             ? err.message
-            : 'Something went wrong. Please try again.'
+            : 'Something went wrong. Please try again.',
         );
       }
     } finally {
@@ -216,7 +214,7 @@ export function HomePage() {
 
   return (
     <div className='min-h-screen bg-background text-text-primary flex flex-col px-4 md:px-6 lg:px-8'>
-      <Header theme={theme} onToggleTheme={toggleTheme} />
+      <Header />
 
       <div className='grow flex flex-col items-center justify-center'>
         {state === 'idle' && (
@@ -277,7 +275,7 @@ export function HomePage() {
         <div className='fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm'>
           <div className='bg-surface rounded-2xl border border-border shadow-2xl p-8 max-w-md w-full text-center space-y-6 animate-scale-in'>
             <div className='flex items-center justify-center'>
-              <div className='w-16 h-16 rounded-full bg-green-500/10 border border-green-500/30 flex items-center justify-center'>
+              <div className='w-16 h-16 rounded-full bg-secondary/10 border border-secondary/30 flex items-center justify-center'>
                 <svg
                   width='32'
                   height='32'
@@ -285,7 +283,7 @@ export function HomePage() {
                   fill='none'
                   stroke='currentColor'
                   strokeWidth='2'
-                  className='text-green-500'
+                  className='text-secondary'
                 >
                   <path d='M22 11.08V12a10 10 0 1 1-5.93-9.14'></path>
                   <polyline points='22 4 12 14.01 9 11.01'></polyline>
@@ -296,7 +294,7 @@ export function HomePage() {
               <h2 className='text-2xl font-bold text-text-primary'>
                 Scan Started!
               </h2>
-              <p className='text-text-secondary'>
+              <p className='text-text-primary'>
                 We'll email you the results when the scan is complete. You can
                 also watch the live progress.
               </p>
@@ -307,7 +305,7 @@ export function HomePage() {
                   navigate(`/result/${toastScanId}`);
                   setShowToast(false);
                 }}
-                className='w-full h-11 px-5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-sm md:text-base transition-opacity shadow-sm cursor-pointer'
+                className='w-full h-11 px-5 bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold text-sm md:text-base transition-colors cursor-pointer'
               >
                 View Live Progress
               </button>

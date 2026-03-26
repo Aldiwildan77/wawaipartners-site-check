@@ -1,8 +1,8 @@
 function Tooltip({ text }: { text: string }) {
   return (
     <div className='relative group'>
-      <span className='cursor-default text-text-secondary/50 text-xs leading-none select-none'>ⓘ</span>
-      <div className='absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-10 w-52 rounded-lg bg-surface border border-border px-3 py-2 text-xs text-text-secondary shadow-lg pointer-events-none'>
+      <span className='cursor-default text-primary/50 text-xs leading-none select-none'>ⓘ</span>
+      <div className='absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-10 w-52 rounded-lg bg-surface border border-border px-3 py-2 text-xs text-text-primary shadow-lg pointer-events-none'>
         {text}
         <div className='absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-border' />
       </div>
@@ -41,7 +41,7 @@ export function PageCounter({
 
           <div className='grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4'>
             <div className='bg-background px-4 py-3 rounded-lg'>
-              <div className='flex items-center gap-1 text-sm text-text-secondary'>
+              <div className='flex items-center gap-1 text-sm text-text-primary'>
                 Total Unique Pages
                 <Tooltip text='All unique pages found across the main domain and any subdomains.' />
               </div>
@@ -51,7 +51,7 @@ export function PageCounter({
             </div>
             {subdomainPageCount > 0 && (
               <div className='bg-background px-4 py-3 rounded-lg'>
-                <div className='flex items-center gap-1 text-sm text-text-secondary'>
+                <div className='flex items-center gap-1 text-sm text-text-primary'>
                   Subdomain Pages
                   <Tooltip text='Pages found on subdomains. Already counted in Total Pages.' />
                 </div>
@@ -62,7 +62,7 @@ export function PageCounter({
             )}
             {sitemapUrlsFound != null && sitemapUrlsFound > 0 && (
               <div className='bg-background px-4 py-3 rounded-lg'>
-                <div className='flex items-center gap-1 text-sm text-text-secondary'>
+                <div className='flex items-center gap-1 text-sm text-text-primary'>
                   Sitemap URLs
                   <Tooltip text='URLs discovered via sitemap.xml. Already included in Total Pages.' />
                 </div>
@@ -81,14 +81,14 @@ export function PageCounter({
               <div className='space-y-1 max-h-80 overflow-y-auto'>
                 {allPages.map((page, idx) => (
                   <div key={idx} className='bg-background px-3 py-2 rounded-lg flex items-start gap-2'>
-                    <span className='text-xs text-text-secondary shrink-0 w-6 text-right pt-0.5'>
+                    <span className='text-xs text-text-primary shrink-0 w-6 text-right pt-0.5'>
                       {idx + 1}.
                     </span>
                     <a
                       href={page}
                       target='_blank'
                       rel='noopener noreferrer'
-                      className='text-sm text-primary hover:underline break-all'
+                      className='text-sm text-text-primary hover:underline break-all'
                     >
                       {page}
                     </a>

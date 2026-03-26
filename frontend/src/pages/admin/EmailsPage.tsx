@@ -210,7 +210,7 @@ export function EmailsPage() {
       <div className='flex items-center justify-between'>
         <div>
           <h1 className='text-3xl font-bold text-text-primary'>Email List</h1>
-          <p className='text-sm text-text-secondary mt-1'>
+          <p className='text-sm text-text-primary mt-1'>
             Unique emails from all submissions
           </p>
         </div>
@@ -242,7 +242,7 @@ export function EmailsPage() {
                 </h3>
                 <div className='space-y-3'>
                   <div>
-                    <label className='block text-xs text-text-secondary mb-1'>
+                    <label className='block text-xs text-text-primary mb-1'>
                       Start Date
                     </label>
                     <input
@@ -253,7 +253,7 @@ export function EmailsPage() {
                     />
                   </div>
                   <div>
-                    <label className='block text-xs text-text-secondary mb-1'>
+                    <label className='block text-xs text-text-primary mb-1'>
                       End Date
                     </label>
                     <input
@@ -270,7 +270,7 @@ export function EmailsPage() {
                         setStartDate('');
                         setEndDate('');
                       }}
-                      className='flex-1 px-3 py-2 text-sm text-text-secondary border border-border rounded hover:bg-background transition-colors'
+                      className='flex-1 px-3 py-2 text-sm text-text-primary border border-primary/40 text-text-primary rounded hover:bg-primary/10 transition-colors'
                     >
                       Cancel
                     </button>
@@ -301,7 +301,7 @@ export function EmailsPage() {
       {/* Stats Cards */}
       <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
         <div className='bg-surface rounded-lg border border-border p-4'>
-          <p className='text-sm text-text-secondary mb-1'>
+          <p className='text-sm text-text-primary mb-1'>
             Total Unique Emails
           </p>
           {loading ? (
@@ -313,7 +313,7 @@ export function EmailsPage() {
           )}
         </div>
         <div className='bg-surface rounded-lg border border-border p-4'>
-          <p className='text-sm text-text-secondary mb-1'>Total Submissions</p>
+          <p className='text-sm text-text-primary mb-1'>Total Submissions</p>
           {loading ? (
             <div className='animate-pulse bg-border rounded h-7 w-16 mt-1' />
           ) : (
@@ -340,7 +340,7 @@ export function EmailsPage() {
             </div>
           ))
         ) : emails.length === 0 ? (
-          <div className='py-16 text-center text-text-secondary'>
+          <div className='py-16 text-center text-text-primary'>
             No emails found
           </div>
         ) : (
@@ -353,11 +353,11 @@ export function EmailsPage() {
                 <span className='font-medium text-sm text-text-primary'>
                   {item.email}
                 </span>
-                <span className='shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-primary-subtle text-primary'>
+                <span className='shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-primary-subtle text-text-primary'>
                   {item.count} {item.count === 1 ? 'submission' : 'submissions'}
                 </span>
               </div>
-              <p className='text-xs text-text-secondary mt-1'>
+              <p className='text-xs text-text-primary mt-1'>
                 Last submitted: {formatDate(item.lastSubmitted)}
               </p>
             </div>
@@ -379,15 +379,15 @@ export function EmailsPage() {
       <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
-            <thead className='bg-background border-b border-border'>
+            <thead className='bg-primary border-b border-primary'>
               <tr>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Email Address
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Submissions
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Last Submitted
                 </th>
               </tr>
@@ -411,7 +411,7 @@ export function EmailsPage() {
                 <tr>
                   <td
                     colSpan={3}
-                    className='px-6 py-12 text-center text-text-secondary'
+                    className='px-6 py-12 text-center text-text-primary'
                   >
                     No emails found
                   </td>
@@ -426,12 +426,12 @@ export function EmailsPage() {
                       <span className='font-medium'>{item.email}</span>
                     </td>
                     <td className='px-6 py-4 text-sm'>
-                      <span className='inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-primary-subtle text-primary'>
+                      <span className='inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-primary-subtle text-text-primary'>
                         {item.count}{' '}
                         {item.count === 1 ? 'submission' : 'submissions'}
                       </span>
                     </td>
-                    <td className='px-6 py-4 text-sm text-text-secondary'>
+                    <td className='px-6 py-4 text-sm text-text-primary'>
                       {formatDate(item.lastSubmitted)}
                     </td>
                   </tr>
@@ -443,7 +443,7 @@ export function EmailsPage() {
 
         {/* Desktop pagination footer */}
         <div className='flex items-center justify-between px-6 py-3 border-t border-border'>
-          <span className='text-sm text-text-secondary'>
+          <span className='text-sm text-text-primary'>
             Page {desktopPage} · Showing {desktopEmails.length} emails
           </span>
           <div className='flex gap-2'>

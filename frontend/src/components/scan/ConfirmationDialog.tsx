@@ -36,7 +36,7 @@ export function ConfirmationDialog({
           <h2 className='text-xl font-bold text-text-primary mb-2'>
             Confirm Your Scan
           </h2>
-          <p className='text-xs text-text-secondary'>
+          <p className='text-xs text-text-primary'>
             Please review your details before we start
           </p>
         </div>
@@ -45,7 +45,7 @@ export function ConfirmationDialog({
         <div className='px-6 py-6 space-y-4 animate-slide-up [animation-delay:100ms]'>
           {/* URL */}
           <div className='bg-background rounded-lg p-4 border border-border'>
-            <p className='text-xs text-text-secondary mb-1 uppercase tracking-wide'>
+            <p className='text-xs text-text-primary mb-1 uppercase tracking-wide'>
               Website URL:
             </p>
             <p className='text-sm text-text-primary font-medium break-all'>
@@ -55,7 +55,7 @@ export function ConfirmationDialog({
 
           {/* Email */}
           <div className='bg-background rounded-lg p-4 border border-border'>
-            <p className='text-xs text-text-secondary mb-1 uppercase tracking-wide'>
+            <p className='text-xs text-text-primary mb-1 uppercase tracking-wide'>
               Email Address:
             </p>
             <p className='text-sm text-text-primary font-medium break-all'>
@@ -65,7 +65,7 @@ export function ConfirmationDialog({
 
           {/* Selected Checks */}
           <div className='bg-background rounded-lg p-4 border border-border'>
-            <p className='text-xs text-text-secondary mb-2 uppercase tracking-wide'>
+            <p className='text-xs text-text-primary mb-2 uppercase tracking-wide'>
               Quality Checks:
             </p>
             <div className='space-y-2'>
@@ -83,7 +83,7 @@ export function ConfirmationDialog({
 
           {/* Message */}
           <div className='text-center space-y-2 pt-2'>
-            <p className='text-xs text-text-secondary'>
+            <p className='text-xs text-text-primary'>
               We'll run the scan and send you a detailed report via email.
             </p>
           </div>
@@ -93,7 +93,7 @@ export function ConfirmationDialog({
             <button
               onClick={onCancel}
               disabled={submitting}
-              className='flex-1 bg-surface hover:bg-background text-text-secondary font-medium py-3 px-6 rounded-xl border border-border disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm cursor-pointer'
+              className='flex-1 bg-surface hover:bg-background text-text-primary font-medium py-3 px-6 rounded-xl border border-border disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm cursor-pointer'
             >
               Cancel
             </button>
@@ -136,7 +136,7 @@ export function ConfirmationDialog({
             className='text-center mt-4 space-y-1'
             style={{ fontSize: '12px' }}
           >
-            <p className='text-text-secondary leading-relaxed'>
+            <p className='text-text-primary leading-relaxed'>
               🔒 Your email is secure. We only use it to send your report.
             </p>
           </div>

@@ -14,17 +14,17 @@ interface LinkCheckerProps {
 type IssueType = 'broken' | 'server_error' | 'blocked' | 'failed';
 
 const SEVERITY_COLORS: Record<IssueType, string> = {
-  broken: 'text-red-500',
-  server_error: 'text-orange-500',
-  blocked: 'text-yellow-500',
-  failed: 'text-gray-500',
+  broken: 'text-accent',
+  server_error: 'text-accent',
+  blocked: 'text-text-primary',
+  failed: 'text-text-primary',
 };
 
 const BORDER_COLORS: Record<IssueType, string> = {
-  broken: '#ef4444',
-  server_error: '#f97316',
-  blocked: '#eab308',
-  failed: '#6b7280',
+  broken: '#B6573D',
+  server_error: '#C57A5A',
+  blocked: '#9ca3af',
+  failed: '#d1d5db',
 };
 
 const TYPE_LABELS: Record<IssueType, string> = {
@@ -75,22 +75,22 @@ export function LinkChecker({ report }: LinkCheckerProps) {
 
           <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4'>
             <div className='bg-background px-4 py-3 rounded-lg'>
-              <div className='text-sm text-text-secondary'>Total Links</div>
+              <div className='text-sm text-text-primary'>Total Links</div>
               <div className='text-2xl font-semibold text-text-primary'>
                 {report.total}
               </div>
             </div>
             <div className='bg-background px-4 py-3 rounded-lg'>
-              <div className='text-sm text-text-secondary'>Working</div>
-              <div className='text-2xl font-semibold text-green-500'>
+              <div className='text-sm text-text-primary'>Working</div>
+              <div className='text-2xl font-semibold text-secondary'>
                 {report.ok}
               </div>
             </div>
             <div className='bg-background px-4 py-3 rounded-lg'>
-              <div className='text-sm text-text-secondary'>
+              <div className='text-sm text-text-primary'>
                 Potential Issues
               </div>
-              <div className='text-2xl font-semibold text-red-500'>
+              <div className='text-2xl font-semibold text-accent'>
                 {issues.length}
               </div>
             </div>
@@ -108,12 +108,12 @@ export function LinkChecker({ report }: LinkCheckerProps) {
                 </p>
                 <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
                   <div className='flex items-start gap-2.5'>
-                    <span className='mt-1 w-2.5 h-2.5 rounded-full bg-red-500 shrink-0' />
+                    <span className='mt-1 w-2.5 h-2.5 rounded-full bg-accent shrink-0' />
                     <div>
-                      <p className='text-xs font-semibold text-red-500 mb-0.5'>
+                      <p className='text-xs font-semibold text-accent mb-0.5'>
                         Broken Link
                       </p>
-                      <p className='text-xs text-text-secondary leading-relaxed'>
+                      <p className='text-xs text-text-primary leading-relaxed'>
                         This link leads to a page that no longer exists. When a
                         visitor clicks it, they will see a "Page Not Found"
                         error. This is a real problem that needs to be fixed —
@@ -123,12 +123,12 @@ export function LinkChecker({ report }: LinkCheckerProps) {
                     </div>
                   </div>
                   <div className='flex items-start gap-2.5'>
-                    <span className='mt-1 w-2.5 h-2.5 rounded-full bg-orange-500 shrink-0' />
+                    <span className='mt-1 w-2.5 h-2.5 rounded-full bg-accent/70 shrink-0' />
                     <div>
-                      <p className='text-xs font-semibold text-orange-500 mb-0.5'>
+                      <p className='text-xs font-semibold text-accent/80 mb-0.5'>
                         Server Error
                       </p>
-                      <p className='text-xs text-text-secondary leading-relaxed'>
+                      <p className='text-xs text-text-primary leading-relaxed'>
                         The linked website is having technical problems on their
                         end. When visitors click this link, they may see an
                         error page. This is usually temporary, but if it keeps
@@ -138,12 +138,12 @@ export function LinkChecker({ report }: LinkCheckerProps) {
                     </div>
                   </div>
                   <div className='flex items-start gap-2.5'>
-                    <span className='mt-1 w-2.5 h-2.5 rounded-full bg-yellow-500 shrink-0' />
+                    <span className='mt-1 w-2.5 h-2.5 rounded-full bg-text-secondary/50 shrink-0' />
                     <div>
-                      <p className='text-xs font-semibold text-yellow-500 mb-0.5'>
+                      <p className='text-xs font-semibold text-text-primary mb-0.5'>
                         Blocked
                       </p>
-                      <p className='text-xs text-text-secondary leading-relaxed'>
+                      <p className='text-xs text-text-primary leading-relaxed'>
                         This link works fine for regular visitors, but the
                         website actively blocked our automated checker. This is
                         common for large platforms like Facebook, LinkedIn, or
@@ -153,12 +153,12 @@ export function LinkChecker({ report }: LinkCheckerProps) {
                     </div>
                   </div>
                   <div className='flex items-start gap-2.5'>
-                    <span className='mt-1 w-2.5 h-2.5 rounded-full bg-gray-500 shrink-0' />
+                    <span className='mt-1 w-2.5 h-2.5 rounded-full bg-border shrink-0' />
                     <div>
-                      <p className='text-xs font-semibold text-gray-500 mb-0.5'>
+                      <p className='text-xs font-semibold text-text-primary mb-0.5'>
                         Failed to Load
                       </p>
-                      <p className='text-xs text-text-secondary leading-relaxed'>
+                      <p className='text-xs text-text-primary leading-relaxed'>
                         Our checker could not reach this link at all — it may be
                         temporarily down, very slow, or the address might be
                         mistyped. Try clicking the link yourself to see if it
@@ -179,7 +179,7 @@ export function LinkChecker({ report }: LinkCheckerProps) {
                       href={issue.url}
                       target='_blank'
                       rel='noopener noreferrer'
-                      className='text-sm text-primary hover:underline font-mono break-all mb-1 block'
+                      className='text-sm text-text-primary hover:underline font-mono break-all mb-1 block'
                     >
                       {issue.url}
                     </a>
@@ -189,18 +189,18 @@ export function LinkChecker({ report }: LinkCheckerProps) {
                       >
                         {issue.httpCodeText || `HTTP ${issue.httpCode}`}
                       </span>
-                      <span className='text-text-secondary'>•</span>
-                      <span className='text-text-secondary'>
+                      <span className='text-text-primary'>•</span>
+                      <span className='text-text-primary'>
                         {TYPE_LABELS[issue.type]}
                       </span>
                     </div>
                     {getHttpDescription(issue.httpCode) && (
-                      <p className='text-xs text-text-secondary mt-1 leading-relaxed'>
+                      <p className='text-xs text-text-primary mt-1 leading-relaxed'>
                         {getHttpDescription(issue.httpCode)}
                       </p>
                     )}
                     {issue.foundOn && (
-                      <p className='text-xs text-text-secondary font-mono mt-1 break-all'>
+                      <p className='text-xs text-text-primary font-mono mt-1 break-all'>
                         Found on: {issue.foundOn}
                       </p>
                     )}
@@ -209,7 +209,7 @@ export function LinkChecker({ report }: LinkCheckerProps) {
               </div>
             </div>
           ) : (
-            <p className='text-green-500 flex items-center gap-2'>
+            <p className='text-secondary flex items-center gap-2'>
               <span>✓</span>
               <span>No broken links found</span>
             </p>

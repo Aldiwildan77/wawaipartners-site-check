@@ -17,25 +17,25 @@ const TYPE_LABEL: Record<string, string> = {
 };
 
 const TYPE_BADGE: Record<string, string> = {
-  spelling: 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30',
-  grammar: 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/30',
-  placeholder: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/30',
+  spelling: 'bg-accent/10 text-accent border border-accent/30',
+  grammar: 'bg-accent/10 text-accent/80 border border-accent/20',
+  placeholder: 'bg-primary/10 text-text-primary border border-primary/30',
 };
 
 const SEVERITY_BADGE: Record<string, string> = {
-  high: 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30',
-  medium: 'bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border border-yellow-500/30',
-  low: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30',
+  high: 'bg-accent/10 text-accent border border-accent/30',
+  medium: 'bg-accent/10 text-accent/70 border border-accent/20',
+  low: 'bg-primary/10 text-text-primary border border-primary/30',
 };
 
 function getSeverityBorder(severity?: string) {
   switch (severity) {
     case 'high':
-      return 'border-red-500/20 bg-red-500/5';
+      return 'border-accent/20 bg-accent/5';
     case 'medium':
-      return 'border-yellow-500/20 bg-yellow-500/5';
+      return 'border-accent/10 bg-accent/5';
     case 'low':
-      return 'border-blue-500/20 bg-blue-500/5';
+      return 'border-primary/20 bg-primary/5';
     default:
       return 'border-border bg-background';
   }
@@ -91,17 +91,17 @@ export function ContentChecker({ report }: ContentCheckerProps) {
           <h3 className='text-base md:text-lg font-semibold text-text-primary mb-2'>
             Content Quality
           </h3>
-          <p className='text-sm md:text-base text-text-secondary mb-4'>{report.summary}</p>
+          <p className='text-sm md:text-base text-text-primary mb-4'>{report.summary}</p>
 
           {report.pagesChecked !== undefined && (
-            <p className='text-xs text-text-secondary mb-4'>
+            <p className='text-xs text-text-primary mb-4'>
               Checked {report.pagesChecked} page{report.pagesChecked !== 1 ? 's' : ''}
             </p>
           )}
 
           {report.hasPlaceholder && (
-            <div className='bg-yellow-500/10 border border-yellow-500/20 rounded-lg px-4 py-3 mb-4'>
-              <p className='text-sm text-yellow-600 dark:text-yellow-500 font-medium'>
+            <div className='bg-accent/10 border border-accent/20 rounded-lg px-4 py-3 mb-4'>
+              <p className='text-sm text-accent font-medium'>
                 ⚠️ Placeholder content detected on this page
               </p>
             </div>
@@ -110,24 +110,24 @@ export function ContentChecker({ report }: ContentCheckerProps) {
           {report.totalIssues > 0 && (
             <div className='flex flex-wrap items-center gap-3 mb-4'>
               <div className='bg-background px-4 py-3 rounded-lg'>
-                <div className='text-sm text-text-secondary'>Total Issues</div>
+                <div className='text-sm text-text-primary'>Total Issues</div>
                 <div className='text-2xl font-semibold text-text-primary'>
                   {report.totalIssues}
                 </div>
               </div>
               <div className='flex items-center gap-2 text-sm'>
                 {high > 0 && (
-                  <span className='bg-red-500/10 text-red-500 px-2 py-1 rounded text-xs font-semibold'>
+                  <span className='bg-accent/10 text-accent px-2 py-1 rounded text-xs font-semibold'>
                     High {high}
                   </span>
                 )}
                 {medium > 0 && (
-                  <span className='bg-yellow-500/10 text-yellow-500 px-2 py-1 rounded text-xs font-semibold'>
+                  <span className='bg-accent/10 text-accent/70 px-2 py-1 rounded text-xs font-semibold'>
                     Medium {medium}
                   </span>
                 )}
                 {low > 0 && (
-                  <span className='bg-blue-500/10 text-blue-500 px-2 py-1 rounded text-xs font-semibold'>
+                  <span className='bg-primary/10 text-text-primary px-2 py-1 rounded text-xs font-semibold'>
                     Low {low}
                   </span>
                 )}
@@ -143,21 +143,21 @@ export function ContentChecker({ report }: ContentCheckerProps) {
                   <div key={group.pageUrl} className='space-y-2'>
                     {/* Page URL header */}
                     <div className='flex items-center gap-2'>
-                      <span className='text-text-secondary text-xs'>Page:</span>
+                      <span className='text-text-primary text-xs'>Page:</span>
                       {group.pageUrl ? (
                         <a
                           href={group.pageUrl}
                           target='_blank'
                           rel='noopener noreferrer'
-                          className='text-xs text-primary hover:underline font-mono break-all'
+                          className='text-xs text-text-primary hover:underline font-mono break-all'
                           title={group.pageUrl}
                         >
                           {truncateUrl(group.pageUrl)}
                         </a>
                       ) : (
-                        <span className='text-xs text-text-secondary font-mono'>Unknown page</span>
+                        <span className='text-xs text-text-primary font-mono'>Unknown page</span>
                       )}
-                      <span className='text-xs text-text-secondary shrink-0'>
+                      <span className='text-xs text-text-primary shrink-0'>
                         ({group.issues.length} issue{group.issues.length !== 1 ? 's' : ''})
                       </span>
                     </div>
@@ -189,17 +189,17 @@ export function ContentChecker({ report }: ContentCheckerProps) {
                             </p>
                           )}
                           {issue.context && (
-                            <p className='text-sm text-text-secondary italic mb-1'>
+                            <p className='text-sm text-text-primary italic mb-1'>
                               "{issue.context}"
                             </p>
                           )}
                           {issue.suggestion && (
-                            <p className='text-sm text-green-600 dark:text-green-400 mt-1'>
+                            <p className='text-sm text-secondary mt-1'>
                               Suggestion: {issue.suggestion}
                             </p>
                           )}
                           {issue.location && (
-                            <p className='text-xs text-text-secondary mt-1 font-mono break-all'>
+                            <p className='text-xs text-text-primary mt-1 font-mono break-all'>
                               Location: {issue.location}
                             </p>
                           )}
@@ -213,7 +213,7 @@ export function ContentChecker({ report }: ContentCheckerProps) {
           )}
 
           {report.totalIssues === 0 && (
-            <p className='text-green-500 flex items-center gap-2'>
+            <p className='text-secondary flex items-center gap-2'>
               <span>✓</span>
               <span>No content issues found</span>
             </p>

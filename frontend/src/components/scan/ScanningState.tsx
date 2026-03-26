@@ -51,7 +51,7 @@ export function ScanningState({
         <h2 className='text-xl md:text-2xl font-medium text-text-primary'>
           {statusLabel}
         </h2>
-        <p className='text-sm text-text-secondary font-mono break-all'>{url}</p>
+        <p className='text-sm text-text-primary font-mono break-all'>{url}</p>
       </div>
 
       {/* Progress bar */}
@@ -67,7 +67,7 @@ export function ScanningState({
         {checks.map((checkId, index) => (
           <span
             key={checkId}
-            className='inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface border border-border rounded-full text-xs text-text-secondary transition-all duration-300 hover:scale-105 hover:border-primary animate-slide-in-right'
+            className='inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface border border-border rounded-full text-xs text-text-primary transition-all duration-300 hover:scale-105 hover:border-primary animate-slide-in-right'
             style={{ animationDelay: `${400 + index * 100}ms` }}
           >
             <span className='inline-block w-1.5 h-1.5 bg-primary rounded-full animate-pulse'></span>
@@ -76,12 +76,12 @@ export function ScanningState({
         ))}
       </div>
 
-      <p className='text-xs text-text-secondary animate-fade-in [animation-delay:500ms]'>
+      <p className='text-xs text-text-primary animate-fade-in [animation-delay:500ms]'>
         This usually takes 1-3 minutes depending on site size
       </p>
 
       <button
-        className='w-full h-10 px-5 bg-linear-to-r from-primary to-accent hover:opacity-90 text-white rounded-lg font-semibold text-sm md:text-base transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-sm cursor-pointer'
+        className='w-full h-10 px-5 bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold text-sm md:text-base transition-colors cursor-pointer'
         onClick={() => (window.location.href = '/')}
       >
         Back to Home

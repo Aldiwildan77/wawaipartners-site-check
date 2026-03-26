@@ -146,10 +146,10 @@ export function AIUsagePage() {
         <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
           <div className='overflow-x-auto'>
             <table className='w-full'>
-              <thead className='bg-background border-b border-border'>
+              <thead className='bg-primary border-b border-primary'>
                 <tr>
                   {['Date', 'Model', 'Requests', 'Prompt Tokens', 'Completion Tokens', 'Cost'].map((h) => (
-                    <th key={h} className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>{h}</th>
+                    <th key={h} className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -191,7 +191,7 @@ export function AIUsagePage() {
       <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
         <div>
           <h1 className='text-3xl font-bold text-text-primary'>AI Usage</h1>
-          <p className='text-sm text-text-secondary mt-1'>
+          <p className='text-sm text-text-primary mt-1'>
             {date
               ? `Activity for ${date}`
               : 'OpenRouter usage stats · last 30 days'}
@@ -206,7 +206,7 @@ export function AIUsagePage() {
               goTo(shiftDate(date || shiftDate(todayUTC(), 0), -1))
             }
             disabled={!canGoPrev}
-            className='flex items-center gap-1 px-3 py-2 text-sm rounded-lg border border-border bg-transparent text-text-secondary hover:bg-background hover:text-text-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed'
+            className='flex items-center gap-1 px-3 py-2 text-sm rounded-lg border border-border bg-transparent text-text-primary hover:bg-background hover:text-text-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed'
           >
             <svg
               className='w-4 h-4'
@@ -233,7 +233,7 @@ export function AIUsagePage() {
           <button
             onClick={() => goTo(shiftDate(date || newestDate, 1))}
             disabled={!canGoNext}
-            className='flex items-center gap-1 px-3 py-2 text-sm rounded-lg border border-border bg-transparent text-text-secondary hover:bg-background hover:text-text-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed'
+            className='flex items-center gap-1 px-3 py-2 text-sm rounded-lg border border-border bg-transparent text-text-primary hover:bg-background hover:text-text-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed'
           >
             <span className='hidden sm:inline'>Next</span>
             <svg
@@ -255,7 +255,7 @@ export function AIUsagePage() {
           <button
             onClick={() => goTo(newestDate)}
             disabled={date === newestDate}
-            className='px-3 py-2 text-sm rounded-lg border border-border bg-transparent text-text-secondary hover:bg-background hover:text-text-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed'
+            className='px-3 py-2 text-sm rounded-lg border border-border bg-transparent text-text-primary hover:bg-background hover:text-text-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed'
           >
             Latest
           </button>
@@ -264,7 +264,7 @@ export function AIUsagePage() {
           {date && (
             <button
               onClick={() => goTo('')}
-              className='px-3 py-2 text-sm rounded-lg border border-border bg-transparent text-text-secondary hover:bg-background hover:text-text-primary transition-colors'
+              className='px-3 py-2 text-sm rounded-lg border border-border bg-transparent text-text-primary hover:bg-background hover:text-text-primary transition-colors'
             >
               All
             </button>
@@ -290,47 +290,47 @@ export function AIUsagePage() {
       {/* Stats Cards */}
       <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'>
         <div className='bg-surface border border-border rounded-lg p-6'>
-          <p className='text-xs font-medium text-text-secondary uppercase tracking-wider mb-2'>
+          <p className='text-xs font-medium text-text-primary uppercase tracking-wider mb-2'>
             Credits Remaining
           </p>
           <p className='text-2xl font-bold text-text-primary'>
             {formatCost(credits.remaining)}
           </p>
-          <p className='text-sm text-text-secondary mt-1'>
+          <p className='text-sm text-text-primary mt-1'>
             {creditsPercent}% of {formatCost(credits.totalCredits)}
           </p>
         </div>
 
         <div className='bg-surface border border-border rounded-lg p-6'>
-          <p className='text-xs font-medium text-text-secondary uppercase tracking-wider mb-2'>
+          <p className='text-xs font-medium text-text-primary uppercase tracking-wider mb-2'>
             Credits Used
           </p>
           <p className='text-2xl font-bold text-text-primary'>
             {formatCost(credits.totalUsage)}
           </p>
-          <p className='text-sm text-text-secondary mt-1'>total spend</p>
+          <p className='text-sm text-text-primary mt-1'>total spend</p>
         </div>
 
         <div className='bg-surface border border-border rounded-lg p-6'>
-          <p className='text-xs font-medium text-text-secondary uppercase tracking-wider mb-2'>
+          <p className='text-xs font-medium text-text-primary uppercase tracking-wider mb-2'>
             Total Requests
           </p>
           <p className='text-2xl font-bold text-text-primary'>
             {summary.totalRequests.toLocaleString()}
           </p>
-          <p className='text-sm text-text-secondary mt-1'>
+          <p className='text-sm text-text-primary mt-1'>
             {date ? date : 'last 30 days'}
           </p>
         </div>
 
         <div className='bg-surface border border-border rounded-lg p-6'>
-          <p className='text-xs font-medium text-text-secondary uppercase tracking-wider mb-2'>
+          <p className='text-xs font-medium text-text-primary uppercase tracking-wider mb-2'>
             Total Tokens
           </p>
           <p className='text-2xl font-bold text-text-primary'>
             {formatTokens(summary.totalTokens)}
           </p>
-          <p className='text-sm text-text-secondary mt-1'>
+          <p className='text-sm text-text-primary mt-1'>
             prompt + completion
           </p>
         </div>
@@ -339,7 +339,7 @@ export function AIUsagePage() {
       {/* Mobile — activity cards */}
       <div className='md:hidden space-y-3'>
         {activity.length === 0 ? (
-          <div className='py-12 text-center text-text-secondary text-sm'>
+          <div className='py-12 text-center text-text-primary text-sm'>
             No activity data found
           </div>
         ) : (
@@ -349,27 +349,27 @@ export function AIUsagePage() {
               className='bg-surface border border-border rounded-xl p-4 space-y-3'
             >
               <div className='flex items-start justify-between gap-2'>
-                <span className='text-xs font-mono text-text-secondary'>{item.date}</span>
-                <span className='px-2 py-1 bg-primary-subtle text-primary rounded text-xs font-mono truncate max-w-[60%] text-right'>
+                <span className='text-xs font-mono text-text-primary'>{item.date}</span>
+                <span className='px-2 py-1 bg-primary-subtle text-text-primary rounded text-xs font-mono truncate max-w-[60%] text-right'>
                   {item.model}
                 </span>
               </div>
               <div className='grid grid-cols-3 gap-2 text-center'>
                 <div>
-                  <p className='text-xs text-text-secondary mb-0.5'>Requests</p>
+                  <p className='text-xs text-text-primary mb-0.5'>Requests</p>
                   <p className='text-sm font-semibold text-text-primary'>{item.requests.toLocaleString()}</p>
                 </div>
                 <div>
-                  <p className='text-xs text-text-secondary mb-0.5'>Prompt</p>
+                  <p className='text-xs text-text-primary mb-0.5'>Prompt</p>
                   <p className='text-sm font-semibold text-text-primary'>{formatTokens(item.promptTokens)}</p>
                 </div>
                 <div>
-                  <p className='text-xs text-text-secondary mb-0.5'>Completion</p>
+                  <p className='text-xs text-text-primary mb-0.5'>Completion</p>
                   <p className='text-sm font-semibold text-text-primary'>{formatTokens(item.completionTokens)}</p>
                 </div>
               </div>
               <div className='flex items-center justify-between pt-1 border-t border-border'>
-                <span className='text-xs text-text-secondary'>Cost</span>
+                <span className='text-xs text-text-primary'>Cost</span>
                 <span className='text-sm font-mono font-medium text-text-primary'>{formatCost(item.costUsd)}</span>
               </div>
             </div>
@@ -381,24 +381,24 @@ export function AIUsagePage() {
       <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
-            <thead className='bg-background border-b border-border'>
+            <thead className='bg-primary border-b border-primary'>
               <tr>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Date
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Model
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Total Requests
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Prompt Tokens
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Completion Tokens
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-text-secondary uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
                   Cost
                 </th>
               </tr>
@@ -408,7 +408,7 @@ export function AIUsagePage() {
                 <tr>
                   <td
                     colSpan={6}
-                    className='px-6 py-12 text-center text-text-secondary'
+                    className='px-6 py-12 text-center text-text-primary'
                   >
                     No activity data found
                   </td>
@@ -419,21 +419,21 @@ export function AIUsagePage() {
                     key={`${item.date}-${item.model}-${idx}`}
                     className='hover:bg-background transition-colors'
                   >
-                    <td className='px-6 py-4 text-sm text-text-secondary font-mono'>
+                    <td className='px-6 py-4 text-sm text-text-primary font-mono'>
                       {item.date}
                     </td>
                     <td className='px-6 py-4 text-sm text-text-primary'>
-                      <span className='px-2 py-1 bg-primary-subtle text-primary rounded text-xs font-mono'>
+                      <span className='px-2 py-1 bg-primary-subtle text-text-primary rounded text-xs font-mono'>
                         {item.model}
                       </span>
                     </td>
                     <td className='px-6 py-4 text-sm text-text-primary'>
                       {item.requests.toLocaleString()}
                     </td>
-                    <td className='px-6 py-4 text-sm text-text-secondary'>
+                    <td className='px-6 py-4 text-sm text-text-primary'>
                       {formatTokens(item.promptTokens)}
                     </td>
-                    <td className='px-6 py-4 text-sm text-text-secondary'>
+                    <td className='px-6 py-4 text-sm text-text-primary'>
                       {formatTokens(item.completionTokens)}
                     </td>
                     <td className='px-6 py-4 text-sm text-text-primary font-mono'>
@@ -447,7 +447,7 @@ export function AIUsagePage() {
         </div>
       </div>
 
-      <div className='text-sm text-text-secondary'>
+      <div className='text-sm text-text-primary'>
         {activity.length > 0
           ? `Showing ${activity.length} record${activity.length !== 1 ? 's' : ''} • Total cost: ${formatCost(summary.totalCostUsd)}`
           : 'Per-model activity data is not available for this API key tier. Credit balance shown above is sourced from /api/v1/credits.'}

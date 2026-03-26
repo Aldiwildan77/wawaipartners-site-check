@@ -52,7 +52,7 @@ export function EmailDialog({ email, onEmailChange, onSubmit, result, url, error
               fill='none'
               stroke='currentColor'
               strokeWidth='2'
-              className='text-primary'
+              className='text-text-primary'
             >
               <path d='M22 11.08V12a10 10 0 1 1-5.93-9.14'></path>
               <polyline points='22 4 12 14.01 9 11.01'></polyline>
@@ -61,7 +61,7 @@ export function EmailDialog({ email, onEmailChange, onSubmit, result, url, error
           <h2 className='text-xl font-semibold text-text-primary'>
             Scan Complete!
           </h2>
-          <p className='text-sm text-text-secondary mt-1 break-all'>{url}</p>
+          <p className='text-sm text-text-primary mt-1 break-all'>{url}</p>
         </div>
 
         {/* Preview stats — only shown when result is available */}
@@ -70,15 +70,15 @@ export function EmailDialog({ email, onEmailChange, onSubmit, result, url, error
             <div className='grid grid-cols-3 gap-3 text-center'>
               <div className='bg-background rounded-lg py-2.5 px-2 transition-all duration-300 hover:scale-105 animate-slide-up [animation-delay:200ms]'>
                 <div className='text-lg font-bold text-text-primary'>{totalPages}</div>
-                <div className='text-[10px] text-text-secondary uppercase tracking-wide'>Pages</div>
+                <div className='text-[10px] text-text-primary uppercase tracking-wide'>Pages</div>
               </div>
               <div className='bg-background rounded-lg py-2.5 px-2 transition-all duration-300 hover:scale-105 animate-slide-up [animation-delay:300ms]'>
                 <div className={`text-lg font-bold ${healthColors[healthScore]}`}>{totalIssues}</div>
-                <div className='text-[10px] text-text-secondary uppercase tracking-wide'>Issues</div>
+                <div className='text-[10px] text-text-primary uppercase tracking-wide'>Issues</div>
               </div>
               <div className='bg-background rounded-lg py-2.5 px-2 transition-all duration-300 hover:scale-105 animate-slide-up [animation-delay:400ms]'>
-                <div className='text-lg font-bold text-primary'>{totalAdvice}</div>
-                <div className='text-[10px] text-text-secondary uppercase tracking-wide'>Tips</div>
+                <div className='text-lg font-bold text-text-primary'>{totalAdvice}</div>
+                <div className='text-[10px] text-text-primary uppercase tracking-wide'>Tips</div>
               </div>
             </div>
             <p className={`text-center text-sm mt-3 font-medium ${healthColors[healthScore]} animate-fade-in [animation-delay:500ms]`}>
@@ -90,7 +90,7 @@ export function EmailDialog({ email, onEmailChange, onSubmit, result, url, error
         {/* Email capture */}
         <div className='px-6 py-5 space-y-4 animate-slide-up [animation-delay:200ms]'>
           <div className='text-center'>
-            <p className='text-sm text-text-secondary'>
+            <p className='text-sm text-text-primary'>
               Enter your email to see the full report. We'll also send a copy to your inbox.
             </p>
           </div>
@@ -143,7 +143,7 @@ export function EmailDialog({ email, onEmailChange, onSubmit, result, url, error
           >
             {submitting ? 'Loading...' : 'View Full Report'}
           </button>
-          <p className='text-[11px] text-text-secondary text-center'>
+          <p className='text-[11px] text-text-primary text-center'>
             No spam. We only send your report and occasional website tips.
           </p>
         </div>

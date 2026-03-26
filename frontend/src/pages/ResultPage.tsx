@@ -6,7 +6,6 @@ import { Header } from '../components/Header';
 import { ResultsView } from '../components/results';
 import { ScanningState } from '../components/scan';
 import { Toast } from '../components/Toast';
-import { useTheme } from '../hooks/useTheme';
 import {
   getScanResult,
   getScanStatus,
@@ -18,7 +17,6 @@ export function ResultPage() {
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useTheme();
   const [scanning, setScanning] = useState(true);
   const [progress, setProgress] = useState(0);
   const [displayProgress, setDisplayProgress] = useState(0);
@@ -159,7 +157,7 @@ export function ResultPage() {
   if (scanning) {
     return (
       <div className='min-h-screen bg-background text-text-primary flex items-center justify-center relative overflow-hidden'>
-        <Header theme={theme} onToggleTheme={toggleTheme} />
+        <Header />
 
         {/* Decorative gradient backgrounds */}
         <div className='fixed top-0 left-0 w-full h-64 bg-linear-to-b from-primary/5 via-accent/3 to-transparent pointer-events-none' />
@@ -191,7 +189,7 @@ export function ResultPage() {
   if (error || !resultData) {
     return (
       <div className='min-h-screen bg-background text-text-primary flex items-center justify-center px-4 relative overflow-hidden'>
-        <Header theme={theme} onToggleTheme={toggleTheme} />
+        <Header />
 
         {/* Decorative gradient backgrounds */}
         <div className='fixed top-0 left-0 w-full h-64 bg-linear-to-b from-red-500/5 via-orange-500/3 to-transparent pointer-events-none' />
@@ -221,7 +219,7 @@ export function ResultPage() {
           <h2 className='text-2xl font-bold text-text-primary mb-2 animate-slide-down'>
             {error ? 'Scan Interrupted' : 'Result Not Found'}
           </h2>
-          <p className='text-sm text-text-secondary mb-8 animate-slide-up [animation-delay:100ms]'>
+          <p className='text-sm text-text-primary mb-8 animate-slide-up [animation-delay:100ms]'>
             {error || 'This scan result may have expired or does not exist.'}
           </p>
           <div className='flex flex-col sm:flex-row gap-3 justify-center animate-slide-up [animation-delay:200ms]'>
@@ -245,7 +243,7 @@ export function ResultPage() {
   if (!resultData.result) {
     return (
       <div className='min-h-screen bg-background text-text-primary flex items-center justify-center px-4 relative overflow-hidden'>
-        <Header theme={theme} onToggleTheme={toggleTheme} />
+        <Header />
 
         {/* Decorative gradient backgrounds */}
         <div className='fixed top-0 left-0 w-full h-64 bg-linear-to-b from-primary/5 via-accent/3 to-transparent pointer-events-none' />
@@ -261,7 +259,7 @@ export function ResultPage() {
           <h2 className='text-2xl font-bold text-text-primary mb-2 animate-slide-down'>
             No Results Available
           </h2>
-          <p className='text-sm text-text-secondary mb-8 animate-slide-up [animation-delay:100ms]'>
+          <p className='text-sm text-text-primary mb-8 animate-slide-up [animation-delay:100ms]'>
             This scan has not completed yet or the results are not available.
           </p>
           <Button
@@ -277,7 +275,7 @@ export function ResultPage() {
 
   return (
     <div className='min-h-screen bg-background text-text-primary flex flex-col px-4 md:px-6 lg:px-8'>
-      <Header theme={theme} onToggleTheme={toggleTheme} />
+      <Header />
 
       {/* Decorative gradient blur */}
       <div className='fixed top-0 left-0 w-full h-64 bg-linear-to-b from-primary/5 via-accent/3 to-transparent pointer-events-none animate-fade-in' />

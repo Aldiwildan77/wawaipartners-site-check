@@ -145,7 +145,7 @@ export function LoginPage() {
           <h1 className='text-2xl font-bold text-text-primary mb-2'>
             Admin Access
           </h1>
-          <p className='text-sm text-text-secondary'>
+          <p className='text-sm text-text-primary'>
             {stepSubtitle[step]}
           </p>
         </div>
@@ -202,7 +202,7 @@ export function LoginPage() {
           {/* Step 2 — Method Picker (TOTP users only) */}
           {step === 'method' && (
             <div className='space-y-3'>
-              <p className='text-sm text-text-secondary mb-4'>
+              <p className='text-sm text-text-primary mb-4'>
                 Signed in as <strong className='text-text-primary'>{email}</strong>
               </p>
 
@@ -215,7 +215,7 @@ export function LoginPage() {
                 <span className='text-2xl'>📧</span>
                 <div>
                   <div className='font-medium text-text-primary'>Send email code</div>
-                  <div className='text-xs text-text-secondary'>We'll send a 6-digit code to your email</div>
+                  <div className='text-xs text-text-primary'>We'll send a 6-digit code to your email</div>
                 </div>
                 {loading && (
                   <span className='ml-auto w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin' />
@@ -231,7 +231,7 @@ export function LoginPage() {
                 <span className='text-2xl'>📱</span>
                 <div>
                   <div className='font-medium text-text-primary'>Use authenticator app</div>
-                  <div className='text-xs text-text-secondary'>Enter the code from your authenticator app</div>
+                  <div className='text-xs text-text-primary'>Enter the code from your authenticator app</div>
                 </div>
               </button>
 
@@ -239,7 +239,7 @@ export function LoginPage() {
                 type='button'
                 onClick={handleBackToEmail}
                 disabled={loading}
-                className='w-full px-4 py-2 text-sm text-text-secondary hover:text-text-primary border border-border rounded-lg hover:bg-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+                className='w-full px-4 py-2 text-sm text-text-primary hover:text-text-primary border border-primary/40 text-text-primary rounded-lg hover:bg-primary/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
               >
                 Change Email
               </button>
@@ -271,7 +271,7 @@ export function LoginPage() {
                   autoComplete='off'
                   autoFocus
                 />
-                <p className='mt-2 text-xs text-text-secondary'>
+                <p className='mt-2 text-xs text-text-primary'>
                   We sent a 6-digit code to <strong>{email}</strong>
                 </p>
               </div>
@@ -295,7 +295,7 @@ export function LoginPage() {
                 type='button'
                 onClick={handleBackToEmail}
                 disabled={loading}
-                className='w-full px-4 py-2 text-sm text-text-secondary hover:text-text-primary border border-border rounded-lg hover:bg-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+                className='w-full px-4 py-2 text-sm text-text-primary hover:text-text-primary border border-primary/40 text-text-primary rounded-lg hover:bg-primary/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
               >
                 Change Email
               </button>
@@ -329,7 +329,7 @@ export function LoginPage() {
                     autoFocus
                   />
                 </div>
-                <p className='mt-2 text-xs text-text-secondary'>
+                <p className='mt-2 text-xs text-text-primary'>
                   Enter the current 6-digit code from your app
                 </p>
               </div>
@@ -337,7 +337,7 @@ export function LoginPage() {
               <button
                 type='submit'
                 disabled={loading || code.length !== 6}
-                className='w-full px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium'
+                className='w-full px-4 py-2.5 bg-accent hover:bg-accent/90 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium'
               >
                 {loading ? (
                   <span className='flex items-center justify-center gap-2'>
@@ -353,7 +353,7 @@ export function LoginPage() {
                 type='button'
                 onClick={handleBackToEmail}
                 disabled={loading}
-                className='w-full px-4 py-2 text-sm text-text-secondary hover:text-text-primary border border-border rounded-lg hover:bg-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+                className='w-full px-4 py-2 text-sm text-text-primary hover:text-text-primary border border-primary/40 text-text-primary rounded-lg hover:bg-primary/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
               >
                 Start Over
               </button>
@@ -362,7 +362,7 @@ export function LoginPage() {
         </div>
 
         {/* Footer help text */}
-        <p className='text-center text-text-secondary text-xs mt-6'>
+        <p className='text-center text-text-primary text-xs mt-6'>
           Only authorized admin emails can access the dashboard
         </p>
       </div>
