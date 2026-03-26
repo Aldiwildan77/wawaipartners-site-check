@@ -273,7 +273,22 @@ export function HomePage() {
       {/* Scan started modal */}
       {showToast && toastScanId && (
         <div className='fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm'>
-          <div className='bg-surface rounded-2xl border border-border shadow-2xl p-8 max-w-md w-full text-center space-y-6 animate-scale-in'>
+          <div className='relative bg-surface rounded-2xl border border-border shadow-2xl p-8 max-w-md w-full text-center space-y-6 animate-scale-in'>
+            {/* Close button */}
+            <button
+              onClick={() => {
+                setShowToast(false);
+                setToastScanId(null);
+              }}
+              className='absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-border transition-colors cursor-pointer'
+              aria-label='Close'
+            >
+              <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.5' strokeLinecap='round' strokeLinejoin='round'>
+                <line x1='18' y1='6' x2='6' y2='18' />
+                <line x1='6' y1='6' x2='18' y2='18' />
+              </svg>
+            </button>
+
             <div className='flex items-center justify-center'>
               <div className='w-16 h-16 rounded-full bg-secondary/10 border border-secondary/30 flex items-center justify-center'>
                 <svg
