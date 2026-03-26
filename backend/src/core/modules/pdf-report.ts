@@ -1,5 +1,6 @@
 import { PdfGenerator } from "../../infrastructure/pdf/pdf-generator.js";
 import { TemplateBuilder } from "../../infrastructure/pdf/template-builder.js";
+import { capitalize, escapeHtml } from "../../utils/string.js";
 import { CrawlResult } from "./crawler/types.js";
 
 /**
@@ -783,17 +784,3 @@ function buildCrawlErrorBanner(crawlError: string, isBlocked?: boolean): string 
   `;
 }
 
-/** HTML-escape a string for safe embedding */
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-/** Capitalize first letter */
-function capitalize(str: string): string {
-  return str.charAt(0).toUpperCase() + str.slice(1);
-}

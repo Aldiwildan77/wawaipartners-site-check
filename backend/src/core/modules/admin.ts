@@ -15,38 +15,11 @@ import {
   SubmissionsExportResponse,
 } from "../entities/admin.js";
 import { IScanRepository } from "../repositories/scan.js";
+import { parseChecks, safeParse } from "../../utils/json.js";
 import { CrawlResult } from "./crawler/types.js";
 import { generateScanReportPdf } from "./pdf-report.js";
 import { SETTINGS_KEY_MAX_QUEUE_LENGTH } from "./scan.js";
 
-/**
- * Safely parse the `checks` field which may be:
- * - a JSON string: '["page_count","link_checker"]'
- * - already parsed by mysql2: string[]
- * - legacy comma-separated: "page_count,link_checker"
- */
-function parseChecks(value: unknown): string[] {
-  if (Array.isArray(value)) return value as string[];
-  if (typeof value === "string") {
-    try {
-      const parsed = JSON.parse(value);
-      return Array.isArray(parsed) ? parsed : [String(parsed)];
-    } catch {
-      return value.split(",").map((s) => s.trim()).filter(Boolean);
-    }
-  }
-  return [];
-}
-
-/**
- * Safely parse a JSON field that mysql2 may have already deserialized.
- * Returns null if the value is null/undefined.
- */
-function parseJsonField<T>(value: unknown): T | null {
-  if (value === null || value === undefined) return null;
-  if (typeof value === "string") return JSON.parse(value) as T;
-  return value as T;
-}
 
 type AdminServiceConfig = {
   repository: IScanRepository;
@@ -114,7 +87,7 @@ export class AdminService {
       completedAt:
         scan.created_at instanceof Date ? scan.created_at.toISOString() : String(scan.created_at),
       checks: parseChecks(scan.checks),
-      result: parseJsonField(scan.result),
+      result: safeParse(scan.result),
     };
 
     this.cache?.set(`submission:${id}`, JSON.stringify(result), 60 * 5).catch(() => {});
@@ -171,7 +144,7 @@ export class AdminService {
     }
 
     const data: SubmissionResultResponse = {
-      result: parseJsonField(scan.result),
+      result: safeParse(scan.result),
     };
 
     this.cache?.set(`submission:result:${id}`, JSON.stringify(data), 60 * 5).catch(() => {});
@@ -233,7 +206,7 @@ export class AdminService {
     if (scan.status !== "completed") throw new Error("Scan is not completed");
     const email = emailOverride?.trim() || scan.email;
     if (!email) throw new Error("No email address available");
-    const result = parseJsonField<CrawlResult>(scan.result);
+    const result = safeParse<CrawlResult>(scan.result);
     if (!result) throw new Error("No results available to send");
     if (!this.emailQueueName) throw new Error("Email queue not configured");
     const checks = parseChecks(scan.checks);
