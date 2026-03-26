@@ -116,7 +116,10 @@ export function AIUsagePage() {
         </div>
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'>
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className='bg-surface border border-border rounded-lg p-6 space-y-3'>
+            <div
+              key={i}
+              className='bg-surface border border-border rounded-lg p-6 space-y-3'
+            >
               <div className='animate-pulse bg-border rounded h-3 w-24' />
               <div className='animate-pulse bg-border rounded h-7 w-16' />
               <div className='animate-pulse bg-border rounded h-3 w-32' />
@@ -127,7 +130,10 @@ export function AIUsagePage() {
         {/* Mobile skeleton */}
         <div className='md:hidden space-y-3'>
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className='bg-surface border border-border rounded-xl p-4 space-y-3'>
+            <div
+              key={i}
+              className='bg-surface border border-border rounded-xl p-4 space-y-3'
+            >
               <div className='flex items-center justify-between'>
                 <div className='animate-pulse bg-border rounded h-3 w-20' />
                 <div className='animate-pulse bg-border rounded h-5 w-32' />
@@ -148,8 +154,20 @@ export function AIUsagePage() {
             <table className='w-full'>
               <thead className='bg-primary border-b border-primary'>
                 <tr>
-                  {['Date', 'Model', 'Requests', 'Prompt Tokens', 'Completion Tokens', 'Cost'].map((h) => (
-                    <th key={h} className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>{h}</th>
+                  {[
+                    'Date',
+                    'Model',
+                    'Requests',
+                    'Prompt Tokens',
+                    'Completion Tokens',
+                    'Cost',
+                  ].map((h) => (
+                    <th
+                      key={h}
+                      className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'
+                    >
+                      {h}
+                    </th>
                   ))}
                 </tr>
               </thead>
@@ -157,7 +175,11 @@ export function AIUsagePage() {
                 {Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i}>
                     {[20, 32, 16, 20, 20, 14].map((w, j) => (
-                      <td key={j} className='px-6 py-4'><div className={`animate-pulse bg-border rounded h-3 w-${w}`} /></td>
+                      <td key={j} className='px-6 py-4'>
+                        <div
+                          className={`animate-pulse bg-border rounded h-3 w-${w}`}
+                        />
+                      </td>
                     ))}
                   </tr>
                 ))}
@@ -255,7 +277,7 @@ export function AIUsagePage() {
           <button
             onClick={() => goTo(newestDate)}
             disabled={date === newestDate}
-            className='px-3 py-2 text-sm rounded-lg border border-border bg-transparent text-text-primary hover:bg-background hover:text-text-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed'
+            className='px-3 py-2 text-sm rounded-lg border border-border bg-transparent text-text-primary hohover:bg-accent hover:text-white transition-colors disabled:opacity-30 disabled:cursor-not-allowed'
           >
             Latest
           </button>
@@ -264,7 +286,7 @@ export function AIUsagePage() {
           {date && (
             <button
               onClick={() => goTo('')}
-              className='px-3 py-2 text-sm rounded-lg border border-border bg-transparent text-text-primary hover:bg-background hover:text-text-primary transition-colors'
+              className='px-3 py-2 text-sm rounded-lg border border-border bg-transparent text-text-primary hover:bg-accent hover:text-white transition-colors'
             >
               All
             </button>
@@ -273,7 +295,7 @@ export function AIUsagePage() {
           {/* Refresh */}
           <button
             onClick={() => fetchUsage(date || undefined)}
-            className='px-3 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center cursor-pointer hover:bg-background'
+            className='px-3 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center cursor-pointer hover:bg-accent hover:text-white'
           >
             <IoRefreshCircleOutline className='w-4 h-4' />
           </button>
@@ -330,9 +352,7 @@ export function AIUsagePage() {
           <p className='text-2xl font-bold text-text-primary'>
             {formatTokens(summary.totalTokens)}
           </p>
-          <p className='text-sm text-text-primary mt-1'>
-            prompt + completion
-          </p>
+          <p className='text-sm text-text-primary mt-1'>prompt + completion</p>
         </div>
       </div>
 
@@ -349,7 +369,9 @@ export function AIUsagePage() {
               className='bg-surface border border-border rounded-xl p-4 space-y-3'
             >
               <div className='flex items-start justify-between gap-2'>
-                <span className='text-xs font-mono text-text-primary'>{item.date}</span>
+                <span className='text-xs font-mono text-text-primary'>
+                  {item.date}
+                </span>
                 <span className='px-2 py-1 bg-primary-subtle text-text-primary rounded text-xs font-mono truncate max-w-[60%] text-right'>
                   {item.model}
                 </span>
@@ -357,20 +379,28 @@ export function AIUsagePage() {
               <div className='grid grid-cols-3 gap-2 text-center'>
                 <div>
                   <p className='text-xs text-text-primary mb-0.5'>Requests</p>
-                  <p className='text-sm font-semibold text-text-primary'>{item.requests.toLocaleString()}</p>
+                  <p className='text-sm font-semibold text-text-primary'>
+                    {item.requests.toLocaleString()}
+                  </p>
                 </div>
                 <div>
                   <p className='text-xs text-text-primary mb-0.5'>Prompt</p>
-                  <p className='text-sm font-semibold text-text-primary'>{formatTokens(item.promptTokens)}</p>
+                  <p className='text-sm font-semibold text-text-primary'>
+                    {formatTokens(item.promptTokens)}
+                  </p>
                 </div>
                 <div>
                   <p className='text-xs text-text-primary mb-0.5'>Completion</p>
-                  <p className='text-sm font-semibold text-text-primary'>{formatTokens(item.completionTokens)}</p>
+                  <p className='text-sm font-semibold text-text-primary'>
+                    {formatTokens(item.completionTokens)}
+                  </p>
                 </div>
               </div>
               <div className='flex items-center justify-between pt-1 border-t border-border'>
                 <span className='text-xs text-text-primary'>Cost</span>
-                <span className='text-sm font-mono font-medium text-text-primary'>{formatCost(item.costUsd)}</span>
+                <span className='text-sm font-mono font-medium text-text-primary'>
+                  {formatCost(item.costUsd)}
+                </span>
               </div>
             </div>
           ))

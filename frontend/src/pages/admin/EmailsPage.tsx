@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { IoRefreshCircleOutline, IoDownloadOutline } from 'react-icons/io5';
+import { IoDownloadOutline, IoRefreshCircleOutline } from 'react-icons/io5';
 import { useNavigate } from 'react-router-dom';
 import { adminPath } from '../../config/domains';
 
@@ -20,7 +20,9 @@ export function EmailsPage() {
 
   // Desktop state (page-by-page)
   const [desktopEmails, setDesktopEmails] = useState<EmailItem[]>([]);
-  const [desktopNextCursor, setDesktopNextCursor] = useState<string | null>(null);
+  const [desktopNextCursor, setDesktopNextCursor] = useState<string | null>(
+    null,
+  );
   const [desktopCursors, setDesktopCursors] = useState<string[]>([]);
   const [desktopPage, setDesktopPage] = useState(1);
   const [desktopLoading, setDesktopLoading] = useState(false);
@@ -218,13 +220,13 @@ export function EmailsPage() {
           <button
             ref={exportButtonRef}
             onClick={() => setShowExportModal(!showExportModal)}
-            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-background'
+            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-accent hover:text-white'
           >
             <IoDownloadOutline className='w-4 h-4' />
           </button>
           <button
             onClick={() => fetchEmails()}
-            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-background'
+            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-accent hover:text-white'
           >
             <IoRefreshCircleOutline className='w-4 h-4' />
           </button>
@@ -301,9 +303,7 @@ export function EmailsPage() {
       {/* Stats Cards */}
       <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
         <div className='bg-surface rounded-lg border border-border p-4'>
-          <p className='text-sm text-text-primary mb-1'>
-            Total Unique Emails
-          </p>
+          <p className='text-sm text-text-primary mb-1'>Total Unique Emails</p>
           {loading ? (
             <div className='animate-pulse bg-border rounded h-7 w-16 mt-1' />
           ) : (

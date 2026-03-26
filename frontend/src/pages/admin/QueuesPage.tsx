@@ -981,7 +981,7 @@ export function QueuesPage() {
         </div>
         <button
           onClick={refresh}
-          className='self-start sm:self-auto px-3 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1.5 cursor-pointer hover:bg-background'
+          className='self-start sm:self-auto px-3 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1.5 cursor-pointer hover:bg-accent hover:text-white'
           title='Refresh'
         >
           <IoRefreshCircleOutline className='w-4 h-4' />
