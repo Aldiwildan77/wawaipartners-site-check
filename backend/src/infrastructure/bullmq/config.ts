@@ -28,11 +28,11 @@ export const defaultQueueOptions: Omit<QueueOptions, "connection"> = {
       delay: 2000,
     },
     removeOnComplete: {
-      age: 86400, // Keep completed jobs for 24 hours
+      age: 24 * 3600, // Keep completed jobs for 24 hours
       count: 1000, // Keep last 1000 completed jobs
     },
     removeOnFail: {
-      age: 604800, // Keep failed jobs for 7 days
+      age: 7 * 24 * 3600, // Keep failed jobs for 7 days
       count: 5000, // Keep last 5000 failed jobs
     },
   },
