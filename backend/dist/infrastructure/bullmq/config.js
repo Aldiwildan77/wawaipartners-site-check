@@ -1,13 +1,14 @@
 import { env } from "../../config/index.js";
 /**
  * Redis connection configuration for BullMQ
+ * NOTE: BullMQ does not support ioredis-level keyPrefix — use the prefix option
+ * on Queue/Worker instead (see defaultQueueOptions / defaultWorkerOptions below).
  */
 export const redisConnection = {
     host: env.REDIS_HOST || "localhost",
     port: parseInt(env.REDIS_PORT || "6379", 10),
     ...(env.REDIS_USERNAME && { username: env.REDIS_USERNAME }),
     ...(env.REDIS_PASSWORD && { password: env.REDIS_PASSWORD }),
-    ...(env.REDIS_KEY_PREFIX && { keyPrefix: env.REDIS_KEY_PREFIX }),
     maxRetriesPerRequest: null, // Required for BullMQ
     enableReadyCheck: false,
 };
@@ -15,6 +16,7 @@ export const redisConnection = {
  * Default queue options
  */
 export const defaultQueueOptions = {
+    ...(env.REDIS_KEY_PREFIX && { prefix: env.REDIS_KEY_PREFIX }),
     defaultJobOptions: {
         attempts: 3,
         backoff: {
@@ -35,6 +37,7 @@ export const defaultQueueOptions = {
  * Default worker options
  */
 export const defaultWorkerOptions = {
+    ...(env.REDIS_KEY_PREFIX && { prefix: env.REDIS_KEY_PREFIX }),
     concurrency: 5,
     limiter: {
         max: 10,
