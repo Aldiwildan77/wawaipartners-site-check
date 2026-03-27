@@ -8,7 +8,7 @@ export function Footer() {
           rel='noopener noreferrer'
         >
           <img
-            src='/images/logo/Teal.png'
+            src='/images/logo/WhiteTexture_01.png'
             alt='Wawai Partners'
             className='h-12 opacity-90 hover:opacity-100 transition-opacity'
           />

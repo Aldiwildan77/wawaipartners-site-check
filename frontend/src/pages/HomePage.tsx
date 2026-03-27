@@ -26,25 +26,25 @@ const AVAILABLE_CHECKS = [
     id: 'page_counter',
     label: 'Page Counter',
     description: 'Crawl domain, count/list internal pages',
-    icon: '📊',
+    icon: '',
   },
   {
     id: 'link_checker',
     label: 'Link Checker',
     description: 'Find broken links (4xx/5xx)',
-    icon: '🔗',
+    icon: '',
   },
   {
     id: 'content_checker',
     label: 'Content Checker',
     description: 'Detect spelling & placeholder content',
-    icon: '📝',
+    icon: '',
   },
   {
     id: 'ui_advice',
     label: 'UI Advice',
     description: 'UX feedback for desktop, mobile, tablet',
-    icon: '🎨',
+    icon: '',
   },
 ];
 
@@ -213,7 +213,7 @@ export function HomePage() {
   };
 
   return (
-    <div className='min-h-screen bg-background text-text-primary flex flex-col px-4 md:px-6 lg:px-8'>
+    <div className='min-h-screen bg-primary text-text-primary flex flex-col px-4 md:px-6 lg:px-8'>
       <Header />
 
       <div className='grow flex flex-col items-center justify-center'>
@@ -283,7 +283,16 @@ export function HomePage() {
               className='absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-border transition-colors cursor-pointer'
               aria-label='Close'
             >
-              <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.5' strokeLinecap='round' strokeLinejoin='round'>
+              <svg
+                width='16'
+                height='16'
+                viewBox='0 0 24 24'
+                fill='none'
+                stroke='currentColor'
+                strokeWidth='2.5'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+              >
                 <line x1='18' y1='6' x2='6' y2='18' />
                 <line x1='6' y1='6' x2='18' y2='18' />
               </svg>

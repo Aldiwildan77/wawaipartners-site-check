@@ -53,9 +53,9 @@
   --radius-2xl: 1.25rem;
   --radius-3xl: 1.5rem;
 
-  --color-background: hsl(34 18% 92%); /* #EFECE8 warm cream */
+  --color-background: hsl(34 18% 92%); /* #eeebe7 warm cream */
   --color-surface: hsl(0 0% 100%); /* white cards */
-  --color-border: hsl(34 12% 82%);
+  --color-border: hsl(34 12% 82%); /* #d7d2cc light taupe */
   --color-text-primary: hsl(0 0% 26%); /* #424242 charcoal */
   --color-text-secondary: hsl(0 0% 46%);
   --color-primary: hsl(180 80% 25%); /* #0D7575 teal */
