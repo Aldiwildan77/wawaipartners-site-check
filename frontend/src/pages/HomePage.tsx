@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Footer } from '../components/Footer';
-import { Header } from '../components/Header';
 import { ResultsView } from '../components/results';
 import {
   EmailDialog,
@@ -214,7 +213,7 @@ export function HomePage() {
 
   return (
     <div className='min-h-screen bg-primary text-text-primary flex flex-col px-4 md:px-6 lg:px-8'>
-      <Header />
+      {/* <Header /> */}
 
       <div className='grow flex flex-col items-center justify-center'>
         {state === 'idle' && (

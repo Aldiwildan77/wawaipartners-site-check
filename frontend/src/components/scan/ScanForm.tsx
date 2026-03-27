@@ -51,13 +51,21 @@ export function ScanForm({
   };
 
   return (
-    <div className='w-full max-w-full md:max-w-2xl min-h-screen md:min-h-0 py-12 md:py-10 pb-20 space-y-8 md:space-y-10 flex flex-col justify-center animate-fade-in'>
+    <div className='w-full max-w-full md:max-w-2xl min-h-screen md:min-h-0 py-14 md:py-10 pb-20 space-y-2 md:space-y-6 flex flex-col justify-center animate-fade-in'>
+      <div className='py-4'>
+        <img
+          src='/images/logo/WhiteTexture_02.png'
+          alt='SiteCheck'
+          className='h-8 align-middle mx-auto'
+        />
+      </div>
+
       {/* Header */}
       <div className='text-center space-y-2 md:space-y-4 animate-slide-down'>
         <h1 className='text-2xl md:text-3xl lg:text-4xl font-bold text-background'>
-          Websites Page Counter & QA Assistant
+          Web Page Counter & QA Assistant
         </h1>
-        <p className='text-background text-sm md:text-lg max-w-2xl mx-auto px-2 mb-7 md:mb-0'>
+        <p className='text-background text-sm md:text-lg max-w-xl mx-auto px-2'>
           Get a comprehensive assessment of any website sent directly to your
           email.
         </p>
@@ -86,12 +94,12 @@ export function ScanForm({
                       onSubmit();
                     }
                   }}
-                  className={`w-full h-10 bg-background border  text-background placeholder-text-secondary outline-none focus:ring-2 text-sm md:text-base px-3 pr-10 transition-colors ${
+                  className={`w-full h-10 bg-background border-2 text-text-primary placeholder-text-secondary outline-none text-sm md:text-base px-3 pr-10 transition-colors handy-border ${
                     urlError
-                      ? 'border-accent focus:ring-accent/50'
+                      ? 'border-accent'
                       : urlValid && url.length > 0
-                        ? 'border-secondary focus:ring-secondary/50'
-                        : 'border-border focus:ring-primary/50'
+                        ? 'border-secondary'
+                        : 'border-text-primary'
                   }`}
                 />
                 {url.length > 0 && (
@@ -157,12 +165,12 @@ export function ScanForm({
                       onSubmit();
                     }
                   }}
-                  className={`w-full h-10 bg-background border  text-background placeholder-text-secondary outline-none focus:ring-2 text-sm md:text-base px-3 pr-10 transition-colors ${
+                  className={`w-full h-10 bg-background border-2 text-text-primary placeholder-text-secondary outline-none text-sm md:text-base px-3 pr-10 transition-colors handy-border ${
                     emailError
-                      ? 'border-accent focus:ring-accent/50'
+                      ? 'border-accent'
                       : emailValid && email.length > 0
-                        ? 'border-secondary focus:ring-secondary/50'
-                        : 'border-border focus:ring-primary/50'
+                        ? 'border-secondary'
+                        : 'border-text-primary'
                   }`}
                 />
                 {email.length > 0 && (
@@ -211,11 +219,11 @@ export function ScanForm({
 
             {/* Check Selection */}
             <div className='space-y-2 pt-1'>
-              <p className='text-xs text-background px-1'>
+              <p className='text-xs md:text-sm text-background px-1'>
                 Select which reports you want done{' '}
                 <span className='text-accent'>*</span>
               </p>
-              <div className='flex flex-wrap gap-2 justify-between'>
+              <div className='flex flex-wrap gap-2'>
                 {availableChecks.map((check) => {
                   const isActive = selectedChecks.includes(check.id);
                   return (
@@ -225,10 +233,10 @@ export function ScanForm({
                         setChecksTouched(true);
                         onCheckToggle(check.id);
                       }}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs md:text-sm border transition-all duration-200 hover:scale-105 cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs md:text-sm border-2 transition-all duration-200 hover:scale-105 cursor-pointer handy-border ${
                         isActive
-                          ? 'bg-primary/10 hover:bg-primary/15 text-background border-primary/30'
-                          : 'bg-primary hover:bg-border/50 text-background border-border'
+                          ? 'bg-background text-primary border-background font-semibold'
+                          : 'bg-transparent text-background border-background/60 hover:border-background'
                       }`}
                     >
                       <span className='text-sm md:text-base'>{check.icon}</span>
@@ -248,7 +256,7 @@ export function ScanForm({
             <button
               onClick={handleSubmit}
               disabled={!isFormValid}
-              className='w-full h-10 px-5 bg-primary hover:bg-primary-hover text-background  font-semibold text-sm md:text-base border border-text-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-1 cursor-pointer'
+              className='w-full h-10 px-5 bg-primary hover:bg-primary-hover text-background font-semibold text-sm md:text-base border-2 border-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-1 cursor-pointer handy-border'
             >
               Begin Scan
             </button>

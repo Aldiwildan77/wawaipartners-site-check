@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { HandyBorderFilter } from './components/HandyBorderFilter';
 import { HomePage } from './pages/HomePage';
 import { ResultPage } from './pages/ResultPage';
 import { ShareResultPage } from './pages/ShareResultPage';
@@ -38,21 +39,27 @@ function adminRoutes() {
 function App() {
   if (isAdminDomain()) {
     return (
-      <Routes>
+      <>
+        <HandyBorderFilter />
+        <Routes>
         {/* Root redirects to /admin on the admin domain */}
         <Route path="/" element={<Navigate to="/admin" replace />} />
         {adminRoutes()}
-      </Routes>
+        </Routes>
+      </>
     );
   }
 
   return (
-    <Routes>
+    <>
+      <HandyBorderFilter />
+      <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/result/:id" element={<ResultPage />} />
       <Route path="/share/:id" element={<ShareResultPage />} />
       {adminRoutes()}
-    </Routes>
+      </Routes>
+    </>
   );
 }
 

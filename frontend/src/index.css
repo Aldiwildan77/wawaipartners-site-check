@@ -86,6 +86,16 @@
 
 body {
   font-family: var(--font-sans);
+  cursor: url('/cursor-default.svg') 4 2, default;
+}
+
+a,
+button,
+[role='button'],
+label[for],
+select,
+summary {
+  cursor: url('/cursor-pointer.svg') 13 1, pointer;
 }
 
 code,
@@ -171,4 +181,9 @@ samp,
 
 .toast-action-button:hover::before {
   opacity: 0.25;
+}
+
+/* Hand-drawn border effect */
+.handy-border {
+  filter: url(#handy-border-filter);
 }
