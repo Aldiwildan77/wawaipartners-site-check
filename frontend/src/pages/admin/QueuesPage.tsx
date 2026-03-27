@@ -40,13 +40,13 @@ type JobStatus = 'active' | 'waiting' | 'completed' | 'failed' | 'delayed';
 
 function SkeletonBox({ className }: { className?: string }) {
   return (
-    <div className={`animate-pulse bg-border rounded ${className ?? ''}`} />
+    <div className={`animate-pulse bg-border ${className ?? ''}`} />
   );
 }
 
 function StatCardSkeleton() {
   return (
-    <div className='bg-background border border-border rounded-lg p-6 space-y-3'>
+    <div className='bg-background border border-border p-6 space-y-3'>
       <SkeletonBox className='h-3 w-20' />
       <SkeletonBox className='h-7 w-16' />
       <SkeletonBox className='h-3 w-28' />
@@ -67,7 +67,7 @@ function TableRowSkeleton() {
         <SkeletonBox className='h-3 w-36' />
       </td>
       <td className='px-6 py-4'>
-        <SkeletonBox className='h-2 w-16 rounded-md' />
+        <SkeletonBox className='h-2 w-16' />
       </td>
       <td className='px-6 py-4'>
         <SkeletonBox className='h-3 w-6' />
@@ -175,7 +175,7 @@ function RetryButton({
       <button
         onClick={retry}
         disabled={retrying}
-        className='flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
+        className='flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-background bg-accent hover:bg-accent/90 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
       >
         <svg
           className={`w-3 h-3 ${retrying ? 'animate-spin' : ''}`}
@@ -213,7 +213,7 @@ function RetryButton({
       </button>
       {msg && (
         <span
-          className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+          className={`text-xs ${msg.ok ? 'text-secondary' : 'text-accent'}`}
         >
           {msg.text}
         </span>
@@ -276,13 +276,13 @@ function StopAllWaitingButton({
         </span>
         <button
           onClick={stopAll}
-          className='px-3 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent/90 rounded-lg transition-colors cursor-pointer'
+          className='px-3 py-1.5 text-xs font-medium text-background bg-accent hover:bg-accent/90 transition-colors cursor-pointer'
         >
           Confirm
         </button>
         <button
           onClick={() => setConfirming(false)}
-          className='px-3 py-1.5 text-xs font-medium text-text-primary border border-border hover:bg-background rounded-lg transition-colors cursor-pointer'
+          className='px-3 py-1.5 text-xs font-medium text-text-primary border border-border hover:bg-background transition-colors cursor-pointer'
         >
           Cancel
         </button>
@@ -295,7 +295,7 @@ function StopAllWaitingButton({
       <button
         onClick={() => setConfirming(true)}
         disabled={stopping || waitingCount === 0}
-        className='flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent/90 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
+        className='flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-background bg-accent hover:bg-accent/90 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
       >
         <svg
           className={`w-3 h-3 ${stopping ? 'animate-spin' : ''}`}
@@ -330,7 +330,7 @@ function StopAllWaitingButton({
       </button>
       {msg && (
         <span
-          className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+          className={`text-xs ${msg.ok ? 'text-secondary' : 'text-accent'}`}
         >
           {msg.text}
         </span>
@@ -388,13 +388,13 @@ function StopButton({
         <span className='text-xs text-text-primary'>Stop this job?</span>
         <button
           onClick={stop}
-          className='px-3 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent/90 rounded-lg transition-colors cursor-pointer'
+          className='px-3 py-1.5 text-xs font-medium text-background bg-accent hover:bg-accent/90 transition-colors cursor-pointer'
         >
           Confirm
         </button>
         <button
           onClick={() => setConfirming(false)}
-          className='px-3 py-1.5 text-xs font-medium text-text-primary border border-border hover:bg-background rounded-lg transition-colors cursor-pointer'
+          className='px-3 py-1.5 text-xs font-medium text-text-primary border border-border hover:bg-background transition-colors cursor-pointer'
         >
           Cancel
         </button>
@@ -407,7 +407,7 @@ function StopButton({
       <button
         onClick={() => setConfirming(true)}
         disabled={stopping}
-        className='flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent/90 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
+        className='flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-background bg-accent hover:bg-accent/90 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
       >
         <svg
           className={`w-3 h-3 ${stopping ? 'animate-spin' : ''}`}
@@ -442,7 +442,7 @@ function StopButton({
       </button>
       {msg && (
         <span
-          className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+          className={`text-xs ${msg.ok ? 'text-secondary' : 'text-accent'}`}
         >
           {msg.text}
         </span>
@@ -487,7 +487,7 @@ function JobDetails({
             onClick={() =>
               downloadJson(job.data, `job-${job.id ?? 'data'}.json`)
             }
-            className='text-xs px-2 py-1 rounded border border-border text-text-primary hover:bg-background transition-colors cursor-pointer'
+            className='text-xs px-2 py-1 border border-border text-text-primary hover:bg-background transition-colors cursor-pointer'
           >
             Download JSON
           </button>
@@ -506,7 +506,7 @@ function JobDetails({
                   `job-${job.id ?? 'returnvalue'}-result.json`,
                 )
               }
-              className='text-xs px-2 py-1 rounded border border-border text-text-primary hover:bg-background transition-colors cursor-pointer'
+              className='text-xs px-2 py-1 border border-border text-text-primary hover:bg-background transition-colors cursor-pointer'
             >
               Download JSON
             </button>
@@ -515,20 +515,20 @@ function JobDetails({
       )}
       {job.failedReason && (
         <div>
-          <p className='text-xs font-medium text-red-500 uppercase tracking-wider mb-2'>
+          <p className='text-xs font-medium text-accent uppercase tracking-wider mb-2'>
             Failed Reason
           </p>
-          <pre className='text-xs text-red-600 dark:text-red-400 bg-background border border-red-200 dark:border-red-800 rounded-lg p-4 overflow-x-auto'>
+          <pre className='text-xs text-accent bg-background border border-accent p-4 overflow-x-auto'>
             {job.failedReason}
           </pre>
         </div>
       )}
       {job.stacktrace && job.stacktrace.length > 0 && (
         <div>
-          <p className='text-xs font-medium text-red-500 uppercase tracking-wider mb-2'>
+          <p className='text-xs font-medium text-accent uppercase tracking-wider mb-2'>
             Stacktrace
           </p>
-          <pre className='text-xs text-text-primary bg-background border border-border rounded-lg p-4 overflow-x-auto whitespace-pre-wrap'>
+          <pre className='text-xs text-text-primary bg-background border border-border p-4 overflow-x-auto whitespace-pre-wrap'>
             {job.stacktrace.join('\n')}
           </pre>
         </div>
@@ -602,7 +602,7 @@ function SettingsCard() {
   const isChanged = inputValue !== String(maxQueueLength);
 
   return (
-    <div className='bg-background border border-border rounded-xl p-5 space-y-4'>
+    <div className='bg-background border border-border p-5 space-y-4'>
       <div className='flex items-center gap-2'>
         <svg
           className='w-4 h-4 text-text-primary'
@@ -636,21 +636,21 @@ function SettingsCard() {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             disabled={maxQueueLength === null}
-            className='w-full px-3 py-1.5 rounded-lg border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50'
+            className='w-full px-3 py-1.5 border-2 border-border bg-background text-text-primary text-sm focus:outline-none disabled:opacity-50'
           />
         </div>
 
         <button
           onClick={save}
           disabled={saving || !isChanged || maxQueueLength === null}
-          className='px-4 py-1.5 rounded-lg bg-primary text-white text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer'
+          className='px-4 py-1.5 bg-primary text-background border-2 border-text-primary text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer'
         >
           {saving ? 'Saving…' : 'Save'}
         </button>
 
         {msg && (
           <span
-            className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+            className={`text-xs ${msg.ok ? 'text-secondary' : 'text-accent'}`}
           >
             {msg.text}
           </span>
@@ -708,7 +708,7 @@ function MaintenanceCard() {
   };
 
   return (
-    <div className='bg-background border border-border rounded-xl p-5 space-y-4'>
+    <div className='bg-background border border-border p-5 space-y-4'>
       <div className='flex items-center gap-2'>
         <svg
           className='w-4 h-4 text-text-primary'
@@ -737,21 +737,21 @@ function MaintenanceCard() {
             max={365}
             value={olderThanDays}
             onChange={(e) => setOlderThanDays(e.target.value)}
-            className='w-24 px-3 py-1.5 rounded-lg border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-primary/50'
+            className='w-24 px-3 py-1.5 border-2 border-border bg-background text-text-primary text-sm focus:outline-none'
           />
         </div>
 
         <button
           onClick={run}
           disabled={running}
-          className='px-4 py-1.5 rounded-lg bg-primary text-white text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer'
+          className='px-4 py-1.5 bg-primary text-background border-2 border-text-primary text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer'
         >
           {running ? 'Running…' : 'Run Cleanup Now'}
         </button>
 
         {msg && (
           <span
-            className={`text-xs ${msg.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+            className={`text-xs ${msg.ok ? 'text-secondary' : 'text-accent'}`}
           >
             {msg.text}
           </span>
@@ -951,7 +951,7 @@ export function QueuesPage() {
       { label: 'Active', key: 'active', color: 'text-blue-500' },
       { label: 'Waiting', key: 'waiting', color: 'text-yellow-500' },
       { label: 'Completed', key: 'completed', color: 'text-green-500' },
-      { label: 'Failed', key: 'failed', color: 'text-red-500' },
+      { label: 'Failed', key: 'failed', color: 'text-accent' },
     ];
 
   const statusTabs: JobStatus[] = [
@@ -981,7 +981,7 @@ export function QueuesPage() {
         </div>
         <button
           onClick={refresh}
-          className='self-start sm:self-auto px-3 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1.5 cursor-pointer hover:bg-accent hover:text-white'
+          className='self-start sm:self-auto px-3 py-2 text-text-primary transition-colors border border-border bg-transparent flex items-center gap-1.5 cursor-pointer hover:bg-accent hover:text-background'
           title='Refresh'
         >
           <IoRefreshCircleOutline className='w-4 h-4' />
@@ -991,7 +991,7 @@ export function QueuesPage() {
 
       {/* ScanId filter banner */}
       {scanIdParam && (
-        <div className='flex items-center gap-3 px-4 py-3 rounded-lg border border-primary bg-primary-subtle text-sm text-text-primary'>
+        <div className='flex items-center gap-3 px-4 py-3 border border-primary bg-primary-subtle text-sm text-text-primary'>
           <span>
             🔍 Filtering by scan ID:{' '}
             <span className='font-mono font-medium'>{scanIdParam}</span>
@@ -1007,7 +1007,7 @@ export function QueuesPage() {
 
       {/* Inline error */}
       {error && (
-        <div className='px-4 py-3 rounded-lg border border-red-200 bg-red-50 dark:bg-red-950 dark:border-red-800 text-sm text-red-600 dark:text-red-400'>
+        <div className='px-4 py-3 border border-accent bg-accent/10 text-sm text-accent'>
           {error}
         </div>
       )}
@@ -1021,7 +1021,7 @@ export function QueuesPage() {
           : statCards.map(({ label, key, color }) => (
               <div
                 key={key}
-                className='bg-background border border-border rounded-lg p-6 cursor-pointer hover:border-primary transition-colors'
+                className='bg-background border border-border p-6 cursor-pointer hover:border-primary transition-colors'
                 onClick={() => setSelectedStatus(key as JobStatus)}
               >
                 <p className='text-xs font-medium text-text-primary uppercase tracking-wider mb-2'>
@@ -1051,9 +1051,9 @@ export function QueuesPage() {
             <button
               key={q}
               onClick={() => setSelectedQueue(q)}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors border cursor-pointer ${
+              className={`px-4 py-2 text-sm font-medium transition-colors border cursor-pointer ${
                 selectedQueue === q
-                  ? 'bg-primary text-white rounded-md'
+                  ? 'bg-primary text-background'
                   : 'border-border text-text-primary hover:bg-background hover:text-text-primary'
               }`}
             >
@@ -1079,18 +1079,18 @@ export function QueuesPage() {
             <button
               key={status}
               onClick={() => setSelectedStatus(status)}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
                 selectedStatus === status
-                  ? 'bg-primary text-white'
+                  ? 'bg-primary text-background'
                   : 'text-text-primary hover:bg-background hover:text-text-primary'
               }`}
             >
               {status.charAt(0).toUpperCase() + status.slice(1)}
               {count !== null && (
                 <span
-                  className={`ml-1.5 text-xs px-1.5 py-0.5 rounded-md ${
+                  className={`ml-1.5 text-xs px-1.5 py-0.5 ${
                     selectedStatus === status
-                      ? 'bg-white/20 text-white'
+                      ? 'bg-background/20 text-background'
                       : 'bg-border text-text-primary'
                   }`}
                 >
@@ -1108,15 +1108,15 @@ export function QueuesPage() {
           Array.from({ length: 5 }).map((_, i) => (
             <div
               key={i}
-              className='bg-background border border-border rounded-xl p-4 space-y-3'
+              className='bg-background border border-border p-4 space-y-3'
             >
               <div className='flex items-center justify-between'>
-                <div className='animate-pulse bg-border rounded h-3 w-24' />
-                <div className='animate-pulse bg-border rounded h-3 w-16' />
+                <div className='animate-pulse bg-border h-3 w-24' />
+                <div className='animate-pulse bg-border h-3 w-16' />
               </div>
-              <div className='animate-pulse bg-border rounded h-3 w-40' />
-              <div className='animate-pulse bg-border rounded-md h-2 w-full' />
-              <div className='animate-pulse bg-border rounded h-3 w-28' />
+              <div className='animate-pulse bg-border h-3 w-40' />
+              <div className='animate-pulse bg-border h-2 w-full' />
+              <div className='animate-pulse bg-border h-3 w-28' />
             </div>
           ))
         ) : filteredJobs.length === 0 ? (
@@ -1134,7 +1134,7 @@ export function QueuesPage() {
             return (
               <div
                 key={rowKey}
-                className='bg-background border border-border rounded-xl overflow-hidden'
+                className='bg-background border border-border overflow-hidden'
               >
                 {/* Card header — tap to expand */}
                 <div
@@ -1172,9 +1172,9 @@ export function QueuesPage() {
 
                   {/* Progress bar */}
                   <div className='flex items-center gap-2 mb-3'>
-                    <div className='flex-1 h-1.5 bg-border rounded-md overflow-hidden'>
+                    <div className='flex-1 h-1.5 bg-border overflow-hidden'>
                       <div
-                        className='h-full bg-primary rounded-md transition-all'
+                        className='h-full bg-primary transition-all'
                         style={{ width: `${Math.min(progress, 100)}%` }}
                       />
                     </div>
@@ -1217,7 +1217,7 @@ export function QueuesPage() {
         {/* Loading more spinner (mobile) */}
         {loadingMoreJobs && (
           <div className='flex justify-center py-4'>
-            <span className='w-6 h-6 border-2 border-border border-t-primary rounded-full animate-spin' />
+            <span className='w-6 h-6 border-2 border-border border-t-primary animate-spin' />
           </div>
         )}
 
@@ -1226,30 +1226,30 @@ export function QueuesPage() {
       </div>
 
       {/* Desktop — Jobs table */}
-      <div className='hidden md:block bg-background rounded-lg border border-border overflow-hidden'>
+      <div className='hidden md:block bg-background border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
             <thead className='bg-primary border-b border-primary'>
               <tr>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Job ID
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Scan ID
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider hidden md:table-cell'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider hidden md:table-cell'>
                   URL
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Progress
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Attempts
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Created
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Duration
                 </th>
               </tr>
@@ -1318,9 +1318,9 @@ export function QueuesPage() {
                         {/* Progress bar */}
                         <td className='px-6 py-4'>
                           <div className='flex items-center gap-2'>
-                            <div className='w-16 h-1.5 bg-border rounded-md overflow-hidden'>
+                            <div className='w-16 h-1.5 bg-border overflow-hidden'>
                               <div
-                                className='h-full bg-primary rounded-md transition-all'
+                                className='h-full bg-primary transition-all'
                                 style={{ width: `${Math.min(progress, 100)}%` }}
                               />
                             </div>

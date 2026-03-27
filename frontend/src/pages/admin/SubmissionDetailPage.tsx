@@ -121,7 +121,7 @@ function ShareModal({
         className='absolute inset-0 bg-black/50 backdrop-blur-sm'
         onClick={onClose}
       />
-      <div className='relative w-full max-w-sm bg-background border border-border rounded-2xl shadow-2xl overflow-hidden'>
+      <div className='relative w-full max-w-sm bg-background border border-border shadow-2xl overflow-hidden'>
         {/* Header */}
         <div className='flex items-center justify-between px-5 py-4 border-b border-border'>
           <h2 className='text-sm font-semibold text-text-primary'>
@@ -154,7 +154,7 @@ function ShareModal({
               key={opt.value}
               onClick={() => handleSelect(opt.value)}
               disabled={saving}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border transition-colors text-left ${
+              className={`w-full flex items-center gap-3 px-4 py-3 border transition-colors text-left ${
                 current === opt.value
                   ? 'border-primary bg-primary-subtle text-text-primary'
                   : 'border-border bg-background text-text-primary hover:bg-border/50 hover:text-text-primary'
@@ -195,13 +195,13 @@ function ShareModal({
         {/* Copy link */}
         {(current === 'unlisted' || current === 'public') && (
           <div className='px-4 pb-4'>
-            <div className='flex items-center gap-2 p-2 bg-background border border-border rounded-xl'>
+            <div className='flex items-center gap-2 p-2 bg-background border border-border'>
               <span className='flex-1 text-xs text-text-primary font-mono truncate px-1'>
                 {shareUrl}
               </span>
               <button
                 onClick={handleCopy}
-                className='flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white text-xs font-medium rounded-lg hover:bg-primary-hover transition-colors shrink-0'
+                className='flex items-center gap-1.5 px-3 py-1.5 bg-primary text-background text-xs font-medium border border-text-primary hover:bg-primary-hover transition-colors shrink-0'
               >
                 {copyDone ? (
                   <>
@@ -299,7 +299,7 @@ function ResendModal({ id, defaultEmail, onClose }: ResendModalProps) {
         className='absolute inset-0 bg-black/50 backdrop-blur-sm'
         onClick={onClose}
       />
-      <div className='relative w-full max-w-sm bg-background border border-border rounded-2xl shadow-2xl overflow-hidden'>
+      <div className='relative w-full max-w-sm bg-background border border-border shadow-2xl overflow-hidden'>
         {/* Header */}
         <div className='flex items-center justify-between px-5 py-4 border-b border-border'>
           <h2 className='text-sm font-semibold text-text-primary'>
@@ -329,7 +329,7 @@ function ResendModal({ id, defaultEmail, onClose }: ResendModalProps) {
         <div className='p-5'>
           {done ? (
             <div className='flex flex-col items-center gap-3 py-4'>
-              <div className='w-10 h-10 rounded-md bg-green-100 dark:bg-green-900/30 flex items-center justify-center'>
+              <div className='w-10 h-10 bg-secondary/15 flex items-center justify-center'>
                 <svg
                   width='18'
                   height='18'
@@ -339,7 +339,7 @@ function ResendModal({ id, defaultEmail, onClose }: ResendModalProps) {
                   strokeWidth='2.5'
                   strokeLinecap='round'
                   strokeLinejoin='round'
-                  className='text-green-600 dark:text-green-400'
+                  className='text-secondary'
                 >
                   <polyline points='20 6 9 17 4 12' />
                 </svg>
@@ -363,12 +363,12 @@ function ResendModal({ id, defaultEmail, onClose }: ResendModalProps) {
                   onChange={(e) => setEmail(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                   placeholder='email@example.com'
-                  className='w-full px-3 py-2 text-sm border border-border rounded-xl bg-background text-text-primary placeholder:text-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/30'
+                  className='w-full px-3 py-2 text-sm border-2 border-border bg-background text-text-primary placeholder:text-primary/50 outline-none'
                 />
               </div>
 
               {error && (
-                <p className='text-xs text-red-600 dark:text-red-400'>
+                <p className='text-xs text-accent'>
                   {error}
                 </p>
               )}
@@ -377,13 +377,13 @@ function ResendModal({ id, defaultEmail, onClose }: ResendModalProps) {
                 <button
                   onClick={handleSend}
                   disabled={loading}
-                  className='flex-1 py-2 text-sm font-medium bg-primary text-white rounded-xl hover:bg-primary-hover transition-colors disabled:opacity-60'
+                  className='flex-1 py-2 text-sm font-medium bg-primary text-background border-2 border-text-primary hover:bg-primary-hover transition-colors disabled:opacity-60'
                 >
                   {loading ? 'Sending…' : 'Send'}
                 </button>
                 <button
                   onClick={onClose}
-                  className='flex-1 py-2 text-sm font-medium border border-border text-text-primary rounded-xl hover:bg-border/50 transition-colors'
+                  className='flex-1 py-2 text-sm font-medium border-2 border-border text-text-primary hover:bg-border/50 transition-colors'
                 >
                   Cancel
                 </button>
@@ -482,15 +482,15 @@ export function SubmissionDetailPage() {
   const getStatusBadge = (status: SubmissionMeta['status']) => {
     const styles = {
       pending:
-        'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
-      running: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+        'bg-accent/10 text-accent border border-accent/20',
+      running: 'bg-primary/15 text-primary border border-primary/30',
       completed:
-        'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-      failed: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+        'bg-secondary/15 text-secondary border border-secondary/30',
+      failed: 'bg-accent/15 text-accent border border-accent/30',
     };
     return (
       <span
-        className={`px-3 py-1 rounded-md text-sm font-medium ${styles[status]}`}
+        className={`px-3 py-1 text-sm font-medium ${styles[status]}`}
       >
         {status}
       </span>
@@ -503,7 +503,7 @@ export function SubmissionDetailPage() {
       <button
         onClick={() => setShowShare(true)}
         title='Share settings'
-        className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium'
+        className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium'
       >
         <svg
           width='13'
@@ -528,7 +528,7 @@ export function SubmissionDetailPage() {
         <button
           onClick={() => setShowResend(true)}
           title='Resend results email'
-          className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium'
+          className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium'
         >
           <svg
             width='13'
@@ -554,7 +554,7 @@ export function SubmissionDetailPage() {
     return (
       <div className='space-y-6'>
         <div className='animate-pulse bg-border rounded h-4 w-48' />
-        <div className='bg-background rounded-lg border border-border p-6 space-y-4'>
+        <div className='bg-background border border-border p-6 space-y-4'>
           <div className='animate-pulse bg-border rounded h-7 w-48' />
           <div className='animate-pulse bg-border rounded h-5 w-64' />
           <div className='grid grid-cols-1 md:grid-cols-2 gap-4 mt-4'>
@@ -572,7 +572,7 @@ export function SubmissionDetailPage() {
                 {[1, 2, 3].map((i) => (
                   <div
                     key={i}
-                    className='animate-pulse bg-border rounded-lg h-7 w-24'
+                    className='animate-pulse bg-border h-7 w-24'
                   />
                 ))}
               </div>
@@ -593,7 +593,7 @@ export function SubmissionDetailPage() {
           ]}
         />
         <div className='flex items-center justify-center h-64'>
-          <div className='text-red-600 dark:text-red-400'>
+          <div className='text-accent'>
             Error: {metaError || 'Submission not found'}
           </div>
         </div>
@@ -611,7 +611,7 @@ export function SubmissionDetailPage() {
       />
 
       {/* Header card */}
-      <div className='bg-background rounded-lg border border-border p-6'>
+      <div className='bg-background border border-border p-6'>
         <div className='flex items-start justify-between mb-4'>
           <div className='flex-1'>
             <h1 className='text-3xl font-bold text-text-primary mb-2'>
@@ -652,7 +652,7 @@ export function SubmissionDetailPage() {
               {meta.checks.map((check) => (
                 <span
                   key={check}
-                  className='px-3 py-1 bg-primary-subtle text-text-primary rounded-lg text-sm font-medium'
+                  className='px-3 py-1 bg-primary-subtle text-text-primary text-sm font-medium'
                 >
                   {check.replace(/_/g, ' ')}
                 </span>
@@ -664,12 +664,12 @@ export function SubmissionDetailPage() {
 
       {/* AI Token Metrics */}
       {!resultLoading && result?.aiMetrics && (
-        <div className='bg-background rounded-lg border border-border p-6'>
+        <div className='bg-background border border-border p-6'>
           <h2 className='text-base font-semibold text-text-primary mb-4'>
             AI Token Usage
           </h2>
           <div className='grid grid-cols-2 md:grid-cols-4 gap-4'>
-            <div className='bg-background rounded-lg border border-border px-4 py-3'>
+            <div className='bg-background border border-border px-4 py-3'>
               <p className='text-xs text-text-primary uppercase tracking-wide mb-1'>
                 Total Prompt
               </p>
@@ -677,7 +677,7 @@ export function SubmissionDetailPage() {
                 {result.aiMetrics.totalPromptTokens.toLocaleString()}
               </p>
             </div>
-            <div className='bg-background rounded-lg border border-border px-4 py-3'>
+            <div className='bg-background border border-border px-4 py-3'>
               <p className='text-xs text-text-primary uppercase tracking-wide mb-1'>
                 Total Completion
               </p>
@@ -685,7 +685,7 @@ export function SubmissionDetailPage() {
                 {result.aiMetrics.totalCompletionTokens.toLocaleString()}
               </p>
             </div>
-            <div className='bg-background rounded-lg border border-border px-4 py-3'>
+            <div className='bg-background border border-border px-4 py-3'>
               <p className='text-xs text-text-primary uppercase tracking-wide mb-1'>
                 Total Tokens
               </p>
@@ -693,7 +693,7 @@ export function SubmissionDetailPage() {
                 {result.aiMetrics.totalTokens.toLocaleString()}
               </p>
             </div>
-            <div className='bg-background rounded-lg border border-border px-4 py-3'>
+            <div className='bg-background border border-border px-4 py-3'>
               <p className='text-xs text-text-primary uppercase tracking-wide mb-1'>
                 Checks with AI
               </p>
@@ -779,7 +779,7 @@ export function SubmissionDetailPage() {
 
       {/* Results */}
       {resultLoading ? (
-        <div className='bg-background rounded-lg border border-border p-12'>
+        <div className='bg-background border border-border p-12'>
           <div className='space-y-3'>
             {[1, 2, 3].map((i) => (
               <div key={i} className='animate-pulse bg-border rounded h-4' />
@@ -819,7 +819,7 @@ export function SubmissionDetailPage() {
           )}
 
           {!result && meta.status === 'completed' && (
-            <div className='bg-background rounded-lg border border-border p-8 flex items-start gap-4'>
+            <div className='bg-background border border-border p-8 flex items-start gap-4'>
               <svg
                 width='20'
                 height='20'
@@ -849,7 +849,7 @@ export function SubmissionDetailPage() {
           )}
 
           {meta.status !== 'completed' && (
-            <div className='bg-background rounded-lg border border-border p-12 text-center space-y-4'>
+            <div className='bg-background border border-border p-12 text-center space-y-4'>
               <p className='text-text-primary'>
                 {meta.status === 'running'
                   ? 'Scan is still in progress...'
@@ -871,7 +871,7 @@ export function SubmissionDetailPage() {
                 )}
                 <Link
                   to={adminPath(`/queues?queue=sitecheck-crawl&scanId=${id}`)}
-                  className='inline-flex items-center gap-1.5 px-4 py-2 text-sm bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors'
+                  className='inline-flex items-center gap-1.5 px-4 py-2 text-sm bg-primary text-background border-2 border-text-primary hover:bg-primary-hover transition-colors'
                 >
                   <span>⚙️</span>
                   View in Queue

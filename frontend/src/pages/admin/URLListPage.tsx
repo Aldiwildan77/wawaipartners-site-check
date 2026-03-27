@@ -296,17 +296,17 @@ export function URLListPage() {
   const typeBadge = (type: 'whitelist' | 'blacklist') => {
     const styles =
       type === 'whitelist'
-        ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-        : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
+        ? 'bg-secondary/15 text-secondary border border-secondary/30'
+        : 'bg-accent/15 text-accent border border-accent/30';
     return (
-      <span className={`px-2 py-1 rounded-md text-xs font-medium ${styles}`}>
+      <span className={`px-2 py-1 text-xs font-medium ${styles}`}>
         {type}
       </span>
     );
   };
 
   const matchTypeBadge = (matchType: 'domain' | 'exact') => (
-    <span className='px-2 py-1 rounded-md text-xs font-medium bg-primary-subtle text-text-primary'>
+    <span className='px-2 py-1 text-xs font-medium bg-primary-subtle text-text-primary border border-primary/20'>
       {matchType}
     </span>
   );
@@ -326,7 +326,7 @@ export function URLListPage() {
             setAddError(null);
             setShowAddModal(true);
           }}
-          className='cursor-pointer px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors text-sm font-medium'
+          className='cursor-pointer px-4 py-2 bg-primary text-background border-2 border-text-primary hover:bg-primary-hover transition-colors text-sm font-medium handy-border'
         >
           + Add Entry
         </button>
@@ -341,7 +341,7 @@ export function URLListPage() {
             value={searchInput}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder='Search by value...'
-            className='w-full pl-9 pr-3 py-2 bg-background border border-border rounded-lg text-sm text-text-primary placeholder:text-text-primary focus:outline-none focus:ring-2 focus:ring-primary'
+            className='w-full pl-9 pr-3 py-2 bg-background border-2 border-border text-sm text-text-primary placeholder:text-text-secondary outline-none handy-border'
           />
           <svg
             className='absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-primary pointer-events-none'
@@ -359,15 +359,15 @@ export function URLListPage() {
         </div>
 
         {/* Filter tabs */}
-        <div className='flex gap-1 bg-background border border-border rounded-lg p-1'>
+        <div className='flex gap-1 bg-background border border-border p-1'>
           {(['all', 'whitelist', 'blacklist'] as FilterType[]).map((tab) => (
             <button
               key={tab}
               onClick={() => handleFilterChange(tab)}
-              className={`cursor-pointer px-4 py-1.5 rounded-md text-sm font-medium transition-colors capitalize ${
+              className={`cursor-pointer px-4 py-1.5 text-sm font-medium transition-colors capitalize ${
                 filter === tab
-                  ? 'bg-primary text-white'
-                  : 'text-secondary hover:text-text-primary hover:bg-background'
+                  ? 'bg-primary text-background'
+                  : 'text-text-secondary hover:text-text-primary hover:bg-border'
               }`}
             >
               {tab}
@@ -378,10 +378,8 @@ export function URLListPage() {
 
       {/* Error */}
       {error && !loading && (
-        <div className='p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg'>
-          <p className='text-sm text-red-600 dark:text-red-400'>
-            Error: {error}
-          </p>
+        <div className='p-4 bg-accent/10 border border-accent'>
+          <p className='text-sm text-accent'>Error: {error}</p>
         </div>
       )}
 
@@ -391,17 +389,17 @@ export function URLListPage() {
           Array.from({ length: 5 }).map((_, i) => (
             <div
               key={i}
-              className='bg-background border border-border rounded-xl p-4 space-y-3'
+              className='bg-background border border-border p-4 space-y-3'
             >
               <div className='flex items-center justify-between'>
-                <div className='animate-pulse bg-border rounded h-3 w-48' />
+                <div className='animate-pulse bg-border h-3 w-48' />
                 <div className='flex gap-2'>
-                  <div className='animate-pulse bg-border rounded-md h-5 w-20' />
-                  <div className='animate-pulse bg-border rounded-md h-5 w-16' />
+                  <div className='animate-pulse bg-border h-5 w-20' />
+                  <div className='animate-pulse bg-border h-5 w-16' />
                 </div>
               </div>
-              <div className='animate-pulse bg-border rounded h-3 w-32' />
-              <div className='animate-pulse bg-border rounded h-3 w-28' />
+              <div className='animate-pulse bg-border h-3 w-32' />
+              <div className='animate-pulse bg-border h-3 w-28' />
             </div>
           ))
         ) : mobileEntries.length === 0 ? (
@@ -412,7 +410,7 @@ export function URLListPage() {
           mobileEntries.map((entry) => (
             <div
               key={entry.id}
-              className='bg-background border border-border rounded-xl p-4 space-y-2'
+              className='bg-background border border-border p-4 space-y-2'
             >
               <div className='flex items-start justify-between gap-2'>
                 <span className='font-mono text-sm text-text-primary break-all'>
@@ -420,7 +418,7 @@ export function URLListPage() {
                 </span>
                 <button
                   onClick={() => handleDelete(entry.id)}
-                  className='cursor-pointer shrink-0 px-2 py-1 text-xs text-accent border border-accent/30 rounded hover:bg-accent/10 transition-colors'
+                  className='cursor-pointer shrink-0 px-2 py-1 text-xs text-accent border border-accent/30 hover:bg-accent/10 transition-colors'
                 >
                   Delete
                 </button>
@@ -451,27 +449,27 @@ export function URLListPage() {
       </div>
 
       {/* Desktop — Table */}
-      <div className='hidden md:block bg-background rounded-lg border border-border overflow-hidden'>
+      <div className='hidden md:block bg-background border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
             <thead className='bg-primary border-b border-primary'>
               <tr>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Value
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Type
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Match
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Note
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Created At
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Actions
                 </th>
               </tr>
@@ -481,22 +479,22 @@ export function URLListPage() {
                 Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} className='border-b border-border'>
                     <td className='px-6 py-4'>
-                      <div className='animate-pulse bg-border rounded h-3 w-48' />
+                      <div className='animate-pulse bg-border h-3 w-48' />
                     </td>
                     <td className='px-6 py-4'>
-                      <div className='animate-pulse bg-border rounded-md h-5 w-20' />
+                      <div className='animate-pulse bg-border h-5 w-20' />
                     </td>
                     <td className='px-6 py-4'>
-                      <div className='animate-pulse bg-border rounded-md h-5 w-16' />
+                      <div className='animate-pulse bg-border h-5 w-16' />
                     </td>
                     <td className='px-6 py-4'>
-                      <div className='animate-pulse bg-border rounded h-3 w-32' />
+                      <div className='animate-pulse bg-border h-3 w-32' />
                     </td>
                     <td className='px-6 py-4'>
-                      <div className='animate-pulse bg-border rounded h-3 w-28' />
+                      <div className='animate-pulse bg-border h-3 w-28' />
                     </td>
                     <td className='px-6 py-4'>
-                      <div className='animate-pulse bg-border rounded h-7 w-16' />
+                      <div className='animate-pulse bg-border h-7 w-16' />
                     </td>
                   </tr>
                 ))
@@ -515,7 +513,7 @@ export function URLListPage() {
                 entries.map((entry) => (
                   <tr
                     key={entry.id}
-                    className='hover:bg-background transition-colors'
+                    className='hover:bg-border/20 transition-colors'
                   >
                     <td className='px-6 py-4 text-sm text-text-primary font-mono'>
                       {entry.value}
@@ -537,7 +535,7 @@ export function URLListPage() {
                     <td className='px-6 py-4 text-sm'>
                       <button
                         onClick={() => handleDelete(entry.id)}
-                        className='cursor-pointer px-3 py-1 text-xs text-accent border border-accent/30 rounded hover:bg-accent/10 transition-colors'
+                        className='cursor-pointer px-3 py-1 text-xs text-accent border border-accent/30 hover:bg-accent/10 transition-colors'
                       >
                         Delete
                       </button>
@@ -558,14 +556,14 @@ export function URLListPage() {
             <button
               onClick={handlePreviousPage}
               disabled={currentPage === 1 || loading}
-              className='px-3 py-1.5 text-sm border border-border rounded text-text-primary hover:bg-background transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
+              className='px-3 py-1.5 text-sm border-2 border-border text-text-primary hover:bg-border transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
             >
               Previous
             </button>
             <button
               onClick={handleNextPage}
               disabled={!nextCursor || loading}
-              className='px-3 py-1.5 text-sm border border-border rounded text-text-primary hover:bg-background transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
+              className='px-3 py-1.5 text-sm border-2 border-border text-text-primary hover:bg-border transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
             >
               Next
             </button>
@@ -581,7 +579,7 @@ export function URLListPage() {
             onClick={() => setShowAddModal(false)}
           />
           <div className='fixed inset-0 z-50 flex items-center justify-center p-4'>
-            <div className='bg-background border border-border rounded-xl shadow-xl w-full max-w-md p-6'>
+            <div className='bg-background border-2 border-border shadow-xl w-full max-w-md p-6'>
               <h2 className='text-lg font-semibold text-text-primary mb-4'>
                 Add URL List Entry
               </h2>
@@ -599,7 +597,7 @@ export function URLListPage() {
                         type: e.target.value as 'whitelist' | 'blacklist',
                       }))
                     }
-                    className='cursor-pointer w-full px-3 py-2 bg-background border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary'
+                    className='cursor-pointer w-full px-3 py-2 bg-background border-2 border-border text-sm text-text-primary outline-none'
                   >
                     <option value='whitelist'>Whitelist (auto-pass)</option>
                     <option value='blacklist'>Blacklist (auto-fail)</option>
@@ -618,7 +616,7 @@ export function URLListPage() {
                         matchType: e.target.value as 'domain' | 'exact',
                       }))
                     }
-                    className='cursor-pointer w-full px-3 py-2 bg-background border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary'
+                    className='cursor-pointer w-full px-3 py-2 bg-background border-2 border-border text-sm text-text-primary outline-none'
                   >
                     <option value='domain'>
                       Domain (matches hostname + subdomains)
@@ -644,7 +642,7 @@ export function URLListPage() {
                         ? 'example.com'
                         : 'https://example.com/page'
                     }
-                    className='w-full px-3 py-2 bg-background border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary'
+                    className='w-full px-3 py-2 bg-background border-2 border-border text-sm text-text-primary outline-none'
                   />
                 </div>
 
@@ -659,14 +657,12 @@ export function URLListPage() {
                     }
                     placeholder='Reason for this entry...'
                     rows={2}
-                    className='w-full px-3 py-2 bg-background border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary resize-none'
+                    className='w-full px-3 py-2 bg-background border-2 border-border text-sm text-text-primary outline-none resize-none'
                   />
                 </div>
 
                 {addError && (
-                  <p className='text-xs text-red-600 dark:text-red-400'>
-                    {addError}
-                  </p>
+                  <p className='text-xs text-accent'>{addError}</p>
                 )}
               </div>
 
@@ -682,14 +678,14 @@ export function URLListPage() {
                     });
                     setAddError(null);
                   }}
-                  className='cursor-pointer flex-1 px-4 py-2 text-sm text-text-primary border border-primary/40 text-text-primary rounded-lg hover:bg-primary/10 transition-colors'
+                  className='cursor-pointer flex-1 px-4 py-2 text-sm text-text-primary border-2 border-border hover:bg-border transition-colors'
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleAdd}
                   disabled={adding}
-                  className='cursor-pointer flex-1 px-4 py-2 text-sm bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+                  className='cursor-pointer flex-1 px-4 py-2 text-sm bg-primary text-background border-2 border-text-primary hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
                 >
                   {adding ? 'Adding...' : 'Add Entry'}
                 </button>

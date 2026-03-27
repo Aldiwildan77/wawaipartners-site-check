@@ -141,7 +141,7 @@ export function LoginPage() {
       <div className='w-full max-w-md'>
         {/* Header */}
         <div className='text-center mb-8'>
-          <div className='inline-flex items-center justify-center w-16 h-16 bg-primary rounded-md mb-4'>
+          <div className='inline-flex items-center justify-center w-16 h-16 bg-primary mb-4'>
             <span className='text-3xl'>🔐</span>
           </div>
           <h1 className='text-2xl font-bold text-text-primary mb-2'>
@@ -151,11 +151,11 @@ export function LoginPage() {
         </div>
 
         {/* Card */}
-        <div className='bg-background border border-border rounded-xl p-6 shadow-sm'>
+        <div className='bg-background border border-border p-6'>
           {/* Error */}
           {error && (
-            <div className='mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg'>
-              <p className='text-sm text-red-600 dark:text-red-400'>{error}</p>
+            <div className='mb-4 p-3 bg-accent/10 border border-accent'>
+              <p className='text-sm text-accent'>{error}</p>
             </div>
           )}
 
@@ -175,7 +175,7 @@ export function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className='w-full px-4 py-2.5 bg-background border border-border rounded-lg text-text-primary placeholder-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all'
+                  className='w-full px-4 py-2.5 bg-background border-2 border-border text-text-primary placeholder-text-secondary/50 outline-none transition-all'
                   placeholder='admin@example.com'
                   disabled={loading}
                   autoFocus
@@ -185,11 +185,11 @@ export function LoginPage() {
               <button
                 type='submit'
                 disabled={loading}
-                className='w-full px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium'
+                className='w-full px-4 py-2.5 bg-primary text-background border-2 border-text-primary hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium'
               >
                 {loading ? (
                   <span className='flex items-center justify-center gap-2'>
-                    <span className='w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin' />
+                    <span className='w-4 h-4 border-2 border-background/30 border-t-background rounded-full animate-spin' />
                     Checking...
                   </span>
                 ) : (
@@ -211,7 +211,7 @@ export function LoginPage() {
                 type='button'
                 onClick={handleChooseEmail}
                 disabled={loading}
-                className='w-full flex items-center gap-4 px-4 py-4 bg-background border border-border rounded-lg hover:border-primary hover:bg-primary-subtle transition-all disabled:opacity-50 disabled:cursor-not-allowed text-left'
+                className='w-full flex items-center gap-4 px-4 py-4 bg-background border border-border hover:border-primary hover:bg-border transition-all disabled:opacity-50 disabled:cursor-not-allowed text-left'
               >
                 <span className='text-2xl'>📧</span>
                 <div>
@@ -231,7 +231,7 @@ export function LoginPage() {
                 type='button'
                 onClick={handleChooseTOTP}
                 disabled={loading}
-                className='w-full flex items-center gap-4 px-4 py-4 bg-background border border-border rounded-lg hover:border-amber-500 hover:bg-amber-50/50 dark:hover:bg-amber-900/10 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-left'
+                className='w-full flex items-center gap-4 px-4 py-4 bg-background border border-border hover:border-primary hover:bg-border transition-all disabled:opacity-50 disabled:cursor-not-allowed text-left'
               >
                 <span className='text-2xl'>📱</span>
                 <div>
@@ -248,7 +248,7 @@ export function LoginPage() {
                 type='button'
                 onClick={handleBackToEmail}
                 disabled={loading}
-                className='w-full px-4 py-2 text-sm text-text-primary hover:text-text-primary border border-primary/40 text-text-primary rounded-lg hover:bg-primary/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+                className='w-full px-4 py-2 text-sm text-text-primary hover:text-text-primary border-2 border-primary/40 text-text-primary hover:bg-border/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
               >
                 Change Email
               </button>
@@ -274,7 +274,7 @@ export function LoginPage() {
                   }
                   required
                   maxLength={6}
-                  className='w-full px-4 py-3 bg-background border border-border rounded-lg text-text-primary text-center text-2xl tracking-[0.5em] font-mono focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all'
+                  className='w-full px-4 py-3 bg-background border-2 border-border text-text-primary text-center text-2xl tracking-[0.5em] font-mono outline-none transition-all'
                   placeholder='000000'
                   disabled={loading}
                   autoComplete='off'
@@ -288,11 +288,11 @@ export function LoginPage() {
               <button
                 type='submit'
                 disabled={loading || code.length !== 6}
-                className='w-full px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium'
+                className='w-full px-4 py-2.5 bg-primary text-background border-2 border-text-primary hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium'
               >
                 {loading ? (
                   <span className='flex items-center justify-center gap-2'>
-                    <span className='w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin' />
+                    <span className='w-4 h-4 border-2 border-background/30 border-t-background rounded-full animate-spin' />
                     Verifying...
                   </span>
                 ) : (
@@ -304,14 +304,14 @@ export function LoginPage() {
                 type='button'
                 onClick={handleBackToEmail}
                 disabled={loading}
-                className='w-full px-4 py-2 text-sm text-text-primary hover:text-text-primary border border-primary/40 text-text-primary rounded-lg hover:bg-primary/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+                className='w-full px-4 py-2 text-sm text-text-primary hover:text-text-primary border-2 border-primary/40 text-text-primary hover:bg-border/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
               >
                 Change Email
               </button>
             </form>
           )}
 
-          {/* Step 3b — TOTP (amber accent) */}
+          {/* Step 3b — TOTP (accent) */}
           {step === 'totp' && (
             <form onSubmit={handleVerifyTOTP} className='space-y-4'>
               <div>
@@ -321,7 +321,7 @@ export function LoginPage() {
                 >
                   Authenticator Code
                 </label>
-                <div className='rounded-lg bg-amber-50 dark:bg-amber-900/10 p-1'>
+                <div className='p-1'>
                   <input
                     type='text'
                     id='totpCode'
@@ -331,7 +331,7 @@ export function LoginPage() {
                     }
                     required
                     maxLength={6}
-                    className='w-full px-4 py-3 bg-background border border-amber-400 dark:border-amber-600 rounded-lg text-text-primary text-center text-2xl tracking-[0.5em] font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all'
+                    className='w-full px-4 py-3 bg-background border-2 border-accent text-text-primary text-center text-2xl tracking-[0.5em] font-mono outline-none transition-all'
                     placeholder='000000'
                     disabled={loading}
                     autoComplete='off'
@@ -346,11 +346,11 @@ export function LoginPage() {
               <button
                 type='submit'
                 disabled={loading || code.length !== 6}
-                className='w-full px-4 py-2.5 bg-accent hover:bg-accent/90 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium'
+                className='w-full px-4 py-2.5 bg-accent hover:bg-accent/90 text-background border-2 border-text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium'
               >
                 {loading ? (
                   <span className='flex items-center justify-center gap-2'>
-                    <span className='w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin' />
+                    <span className='w-4 h-4 border-2 border-background/30 border-t-background rounded-full animate-spin' />
                     Verifying...
                   </span>
                 ) : (
@@ -362,7 +362,7 @@ export function LoginPage() {
                 type='button'
                 onClick={handleBackToEmail}
                 disabled={loading}
-                className='w-full px-4 py-2 text-sm text-text-primary hover:text-text-primary border border-primary/40 text-text-primary rounded-lg hover:bg-primary/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+                className='w-full px-4 py-2 text-sm text-text-primary hover:text-text-primary border-2 border-primary/40 text-text-primary hover:bg-border/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
               >
                 Start Over
               </button>

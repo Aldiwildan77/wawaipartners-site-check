@@ -211,14 +211,14 @@ export function SubmissionsPage() {
 
   const getStatusBadge = (status: Submission['status']) => {
     const statusStyles = {
-      running: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+      running: 'bg-primary/15 text-primary border border-primary/30',
       completed:
-        'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-      failed: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+        'bg-secondary/15 text-secondary border border-secondary/30',
+      failed: 'bg-accent/15 text-accent border border-accent/30',
     };
     return (
       <span
-        className={`px-2 py-1 rounded-md text-xs font-medium ${statusStyles[status]}`}
+        className={`px-2 py-1 text-xs font-medium ${statusStyles[status]}`}
       >
         {status}
       </span>
@@ -249,13 +249,13 @@ export function SubmissionsPage() {
           <button
             ref={exportButtonRef}
             onClick={() => setShowExportModal(!showExportModal)}
-            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-accent hover:text-white'
+            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-accent hover:text-background'
           >
             <IoDownloadOutline className='w-4 h-4' />
           </button>
           <button
             onClick={() => fetchSubmissions()}
-            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-accent hover:text-white'
+            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-accent hover:text-background'
           >
             <IoRefreshCircleOutline className='w-4 h-4' />
           </button>
@@ -267,7 +267,7 @@ export function SubmissionsPage() {
                 className='fixed inset-0 z-10'
                 onClick={() => setShowExportModal(false)}
               />
-              <div className='absolute top-12 right-0 z-20 bg-background border border-border rounded-lg shadow-lg p-4 w-80'>
+              <div className='absolute top-12 right-0 z-20 bg-background border border-border shadow-lg p-4 w-80'>
                 <h3 className='text-sm font-semibold text-text-primary mb-3'>
                   Export Submissions
                 </h3>
@@ -280,7 +280,7 @@ export function SubmissionsPage() {
                       type='date'
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
-                      className='w-full px-3 py-2 bg-background border border-border rounded text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary'
+                      className='w-full px-3 py-2 bg-background border-2 border-border text-sm text-text-primary focus:outline-none'
                     />
                   </div>
                   <div>
@@ -291,7 +291,7 @@ export function SubmissionsPage() {
                       type='date'
                       value={endDate}
                       onChange={(e) => setEndDate(e.target.value)}
-                      className='w-full px-3 py-2 bg-background border border-border rounded text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary'
+                      className='w-full px-3 py-2 bg-background border-2 border-border text-sm text-text-primary focus:outline-none'
                     />
                   </div>
                   <div className='flex gap-2 pt-2'>
@@ -301,14 +301,14 @@ export function SubmissionsPage() {
                         setStartDate('');
                         setEndDate('');
                       }}
-                      className='flex-1 px-3 py-2 text-sm text-text-primary border border-primary/40 text-text-primary rounded hover:bg-primary/10 transition-colors'
+                      className='flex-1 px-3 py-2 text-sm text-text-primary border-2 border-primary/40 hover:bg-border/30 transition-colors'
                     >
                       Cancel
                     </button>
                     <button
                       onClick={handleExport}
                       disabled={exporting || !startDate || !endDate}
-                      className='flex-1 px-3 py-2 text-sm bg-primary text-white rounded hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+                      className='flex-1 px-3 py-2 text-sm bg-primary text-background border-2 border-text-primary hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
                     >
                       {exporting ? 'Exporting...' : 'Export CSV'}
                     </button>
@@ -322,8 +322,8 @@ export function SubmissionsPage() {
 
       {/* Error */}
       {error && !loading && (
-        <div className='p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg'>
-          <p className='text-sm text-red-600 dark:text-red-400'>
+        <div className='p-4 bg-accent/10 border border-accent'>
+          <p className='text-sm text-accent'>
             Error: {error}
           </p>
         </div>
@@ -335,7 +335,7 @@ export function SubmissionsPage() {
           Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className='bg-background border border-border rounded-xl p-4 space-y-3'
+              className='bg-background border border-border p-4 space-y-3'
             >
               <div className='flex items-center justify-between'>
                 <div className='animate-pulse bg-border rounded h-4 w-48' />
@@ -360,7 +360,7 @@ export function SubmissionsPage() {
               onClick={() =>
                 navigate(adminPath(`/submissions/${submission.id}`))
               }
-              className='bg-background border border-border rounded-xl p-4 hover:border-primary hover:bg-background transition-all cursor-pointer'
+              className='bg-background border border-border p-4 hover:border-primary hover:bg-background transition-all cursor-pointer'
             >
               <div className='flex items-start justify-between gap-3 mb-2'>
                 <a
@@ -381,7 +381,7 @@ export function SubmissionsPage() {
                 {submission.checks.map((check) => (
                   <span
                     key={check}
-                    className='px-2 py-0.5 bg-primary-subtle text-text-primary rounded text-xs'
+                    className='px-2 py-0.5 bg-primary-subtle text-text-primary text-xs'
                   >
                     {check.replace('_', ' ')}
                   </span>
@@ -409,24 +409,24 @@ export function SubmissionsPage() {
       </div>
 
       {/* Desktop — table with pagination */}
-      <div className='hidden md:block bg-background rounded-lg border border-border overflow-hidden'>
+      <div className='hidden md:block bg-background border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
             <thead className='bg-primary border-b border-primary'>
               <tr>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   URL
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Email
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Checks
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Status
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Created At
                 </th>
               </tr>
@@ -489,7 +489,7 @@ export function SubmissionsPage() {
                         {submission.checks.map((check) => (
                           <span
                             key={check}
-                            className='px-2 py-1 bg-primary-subtle text-text-primary rounded text-xs'
+                            className='px-2 py-1 bg-primary-subtle text-text-primary text-xs'
                           >
                             {check.replace('_', ' ')}
                           </span>
@@ -518,14 +518,14 @@ export function SubmissionsPage() {
             <button
               onClick={handlePreviousPage}
               disabled={desktopPage <= 1 || desktopLoading}
-              className='px-3 py-1.5 text-sm border border-border rounded text-text-primary hover:bg-background transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
+              className='px-3 py-1.5 text-sm border-2 border-border text-text-primary hover:bg-background transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
             >
               Previous
             </button>
             <button
               onClick={handleNextPage}
               disabled={!desktopNextCursor || desktopLoading}
-              className='px-3 py-1.5 text-sm border border-border rounded text-text-primary hover:bg-background transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
+              className='px-3 py-1.5 text-sm border-2 border-border text-text-primary hover:bg-background transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
             >
               Next
             </button>

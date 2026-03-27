@@ -126,7 +126,7 @@ export function SetupTOTPPage() {
       <div className='w-full max-w-md'>
         {/* Header */}
         <div className='text-center mb-8'>
-          <div className='inline-flex items-center justify-center w-16 h-16 bg-primary rounded-md mb-4'>
+          <div className='inline-flex items-center justify-center w-16 h-16 bg-primary mb-4'>
             <span className='text-3xl'>🔑</span>
           </div>
           <h1 className='text-2xl font-bold text-text-primary mb-2'>
@@ -136,11 +136,11 @@ export function SetupTOTPPage() {
         </div>
 
         {/* Card */}
-        <div className='bg-background border border-border rounded-xl p-6 shadow-sm'>
+        <div className='bg-background border-2 border-border p-6'>
           {/* Error */}
           {error && (
-            <div className='mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg'>
-              <p className='text-sm text-red-600 dark:text-red-400'>{error}</p>
+            <div className='mb-4 p-3 bg-accent/10 border border-accent'>
+              <p className='text-sm text-accent'>{error}</p>
             </div>
           )}
 
@@ -154,11 +154,11 @@ export function SetupTOTPPage() {
           {/* Choice — already has TOTP */}
           {step === 'choice' && (
             <div className='space-y-4'>
-              <div className='p-4 bg-amber-50 dark:bg-amber-900/15 border border-amber-300 dark:border-amber-700 rounded-lg'>
-                <p className='text-sm font-medium text-amber-800 dark:text-amber-300 mb-1'>
+              <div className='p-4 bg-accent/10 border border-accent'>
+                <p className='text-sm font-medium text-accent mb-1'>
                   Authenticator already active
                 </p>
-                <p className='text-sm text-amber-700 dark:text-amber-400'>
+                <p className='text-sm text-accent/80'>
                   You already have an authenticator app set up. If you replace
                   it or scan a new QR code,
                   <strong>
@@ -178,7 +178,7 @@ export function SetupTOTPPage() {
                   type='button'
                   onClick={handleGenerate}
                   disabled={loading}
-                  className='w-full flex items-center gap-4 px-4 py-4 bg-background border border-border rounded-lg hover:border-primary hover:bg-primary-subtle transition-all disabled:opacity-50 disabled:cursor-not-allowed text-left'
+                  className='w-full flex items-center gap-4 px-4 py-4 bg-background border border-border hover:border-primary hover:bg-border transition-all disabled:opacity-50 disabled:cursor-not-allowed text-left'
                 >
                   <span className='text-2xl'>🔄</span>
                   <div>
@@ -199,11 +199,11 @@ export function SetupTOTPPage() {
                   type='button'
                   onClick={handleRemove}
                   disabled={loading}
-                  className='w-full flex items-center gap-4 px-4 py-4 bg-background border border-red-300 dark:border-red-800 rounded-lg hover:border-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-left'
+                  className='w-full flex items-center gap-4 px-4 py-4 bg-background border border-accent/40 hover:border-accent hover:bg-accent/5 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-left'
                 >
                   <span className='text-2xl'>🗑️</span>
                   <div>
-                    <div className='font-medium text-red-600 dark:text-red-400'>
+                    <div className='font-medium text-accent'>
                       Remove authenticator
                     </div>
                     <div className='text-xs text-text-primary'>
@@ -233,11 +233,11 @@ export function SetupTOTPPage() {
                 type='button'
                 onClick={handleGenerate}
                 disabled={loading}
-                className='w-full px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium'
+                className='w-full px-4 py-2.5 bg-primary text-background border-2 border-text-primary hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium'
               >
                 {loading ? (
                   <span className='flex items-center justify-center gap-2'>
-                    <span className='w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin' />
+                    <span className='w-4 h-4 border-2 border-background/30 border-t-background rounded-full animate-spin' />
                     Generating...
                   </span>
                 ) : (
@@ -262,7 +262,8 @@ export function SetupTOTPPage() {
                   Scan this QR code with Google Authenticator, Authy, or any
                   TOTP app:
                 </p>
-                <div className='p-3 bg-white rounded-xl border border-border inline-block'>
+                {/* White bg intentional — QR codes require white background */}
+                <div className='p-3 bg-white border border-border inline-block'>
                   <img
                     src={scanData.qrCodeDataUrl}
                     alt='TOTP QR Code'
@@ -277,13 +278,13 @@ export function SetupTOTPPage() {
                   Or enter the secret manually:
                 </p>
                 <div className='flex items-center gap-2'>
-                  <code className='flex-1 px-3 py-2 bg-background border border-border rounded-lg text-xs font-mono text-text-primary break-all'>
+                  <code className='flex-1 px-3 py-2 bg-background border border-border text-xs font-mono text-text-primary break-all'>
                     {scanData.secret}
                   </code>
                   <button
                     type='button'
                     onClick={handleCopySecret}
-                    className='px-3 py-2 text-xs text-text-primary hover:text-text-primary border border-primary/40 text-text-primary rounded-lg hover:bg-primary/10 transition-colors whitespace-nowrap'
+                    className='px-3 py-2 text-xs text-text-primary border-2 border-primary/40 hover:bg-border transition-colors whitespace-nowrap'
                   >
                     {copied ? 'Copied!' : 'Copy'}
                   </button>
@@ -310,7 +311,7 @@ export function SetupTOTPPage() {
                     }
                     required
                     maxLength={6}
-                    className='w-full px-4 py-3 bg-background border border-border rounded-lg text-text-primary text-center text-2xl tracking-[0.5em] font-mono focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all'
+                    className='w-full px-4 py-3 bg-background border-2 border-border text-text-primary text-center text-2xl tracking-[0.5em] font-mono outline-none transition-all'
                     placeholder='000000'
                     disabled={loading}
                     autoComplete='off'
@@ -321,11 +322,11 @@ export function SetupTOTPPage() {
                 <button
                   type='submit'
                   disabled={loading || confirmCode.length !== 6}
-                  className='w-full px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium'
+                  className='w-full px-4 py-2.5 bg-primary text-background border-2 border-text-primary hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium'
                 >
                   {loading ? (
                     <span className='flex items-center justify-center gap-2'>
-                      <span className='w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin' />
+                      <span className='w-4 h-4 border-2 border-background/30 border-t-background rounded-full animate-spin' />
                       Confirming...
                     </span>
                   ) : (
@@ -339,7 +340,7 @@ export function SetupTOTPPage() {
           {/* Done */}
           {step === 'done' && (
             <div className='space-y-4 text-center'>
-              <div className='inline-flex items-center justify-center w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-md'>
+              <div className='inline-flex items-center justify-center w-16 h-16 bg-secondary/15'>
                 <span className='text-3xl'>✅</span>
               </div>
               <div>
@@ -353,7 +354,7 @@ export function SetupTOTPPage() {
               </div>
               <Link
                 to='/admin'
-                className='block w-full px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors font-medium text-center'
+                className='block w-full px-4 py-2.5 bg-primary text-background border-2 border-text-primary hover:bg-primary-hover transition-colors font-medium text-center'
               >
                 Back to Dashboard
               </Link>
@@ -363,7 +364,7 @@ export function SetupTOTPPage() {
           {/* Removed */}
           {step === 'removed' && (
             <div className='space-y-4 text-center'>
-              <div className='inline-flex items-center justify-center w-16 h-16 bg-text-secondary/10 rounded-md'>
+              <div className='inline-flex items-center justify-center w-16 h-16 bg-text-secondary/10'>
                 <span className='text-3xl'>🔓</span>
               </div>
               <div>
@@ -377,7 +378,7 @@ export function SetupTOTPPage() {
               </div>
               <Link
                 to='/admin'
-                className='block w-full px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors font-medium text-center'
+                className='block w-full px-4 py-2.5 bg-primary text-background border-2 border-text-primary hover:bg-primary-hover transition-colors font-medium text-center'
               >
                 Back to Dashboard
               </Link>

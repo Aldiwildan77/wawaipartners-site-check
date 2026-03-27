@@ -116,9 +116,9 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         >
           {!isCollapsed && (
             <div className='flex items-center gap-2.5 overflow-hidden'>
-              <div className='w-7 h-7 rounded-lg bg-primary flex items-center justify-center shrink-0'>
+              <div className='w-7 h-7 bg-primary flex items-center justify-center shrink-0'>
                 <svg
-                  className='w-4 h-4 text-white'
+                  className='w-4 h-4 text-background'
                   fill='none'
                   stroke='currentColor'
                   viewBox='0 0 24 24'
@@ -140,7 +140,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           {/* Desktop toggle — only visible on lg+ */}
           <button
             onClick={onToggle}
-            className='hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-text-primary hover:bg-background hover:text-text-primary transition-colors shrink-0'
+            className='hidden lg:flex items-center justify-center w-7 h-7 text-text-primary hover:bg-border transition-colors shrink-0'
             aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             <svg
@@ -178,12 +178,12 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                   to={adminPath(item.rel)}
                   onClick={closeMobileMenu}
                   className={`
-                    flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium
+                    flex items-center gap-3 px-3 py-2.5 text-sm font-medium
                     transition-all duration-150
                     ${
                       active
-                        ? 'bg-primary text-white shadow-sm'
-                        : 'text-text-primary hover:bg-background hover:text-text-primary'
+                        ? 'bg-primary text-background'
+                        : 'text-text-primary hover:bg-border hover:text-text-primary'
                     }
                     ${isCollapsed ? 'lg:justify-center lg:px-2' : ''}
                   `}
@@ -225,8 +225,8 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             <button
               onClick={handleLogout}
               className={`
-                w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium
-                text-text-primary hover:bg-background hover:text-red-500
+                w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium
+                text-text-primary hover:bg-border hover:text-accent
                 transition-all duration-150
                 ${isCollapsed ? 'lg:justify-center lg:px-2' : ''}
               `}
