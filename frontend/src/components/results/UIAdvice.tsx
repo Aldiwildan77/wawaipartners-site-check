@@ -22,9 +22,9 @@ interface UIAdviceProps {
 }
 
 const SEVERITY_STYLES: Record<string, string> = {
-  high: 'bg-accent/10 border-accent/30 text-accent',
-  medium: 'bg-accent/5 border-accent/20 text-accent/80',
-  low: 'bg-primary/10 border-primary/20 text-text-primary',
+  high: 'border-l-4 border-accent bg-accent/8 text-text-primary',
+  medium: 'border-l-4 border-text-secondary bg-border/30 text-text-primary',
+  low: 'border-l-4 border-primary bg-primary/5 text-text-primary',
 };
 
 export function UIAdvice({ report }: UIAdviceProps) {
@@ -34,9 +34,9 @@ export function UIAdvice({ report }: UIAdviceProps) {
   const execSummary = report.executiveSummary ?? report.summary;
 
   return (
-    <div className='bg-surface rounded-xl border border-border p-4 md:p-6'>
+    <div className='bg-background handy-border border border-border p-4 md:p-6'>
       <div className='flex items-start gap-3 md:gap-4'>
-        <div className='shrink-0 w-10 h-10 md:w-12 md:h-12 bg-primary/10 rounded-xl flex items-center justify-center text-xl md:text-2xl'>
+        <div className='shrink-0 w-10 h-10 md:w-12 md:h-12 bg-primary/10 handy-border flex items-center justify-center text-xl md:text-2xl'>
           🎨
         </div>
         <div className='flex-1 min-w-0'>
@@ -56,7 +56,7 @@ export function UIAdvice({ report }: UIAdviceProps) {
               {adviceItems.map((item, idx) => (
                 <div
                   key={idx}
-                  className={`rounded-lg border p-3 text-sm ${SEVERITY_STYLES[item.severity] ?? SEVERITY_STYLES.low}`}
+                  className={`border p-3 text-sm ${SEVERITY_STYLES[item.severity] ?? SEVERITY_STYLES.low}`}
                 >
                   <div className='flex items-start gap-2'>
                     <span className='shrink-0 mt-0.5 font-semibold text-xs uppercase tracking-wide opacity-70'>
@@ -65,7 +65,9 @@ export function UIAdvice({ report }: UIAdviceProps) {
                     <span className='font-medium'>{item.issue}</span>
                   </div>
                   {item.recommendation && (
-                    <p className='mt-1 opacity-80 text-xs leading-relaxed'>{item.recommendation}</p>
+                    <p className='mt-1 opacity-80 text-xs leading-relaxed'>
+                      {item.recommendation}
+                    </p>
                   )}
                 </div>
               ))}
@@ -80,8 +82,11 @@ export function UIAdvice({ report }: UIAdviceProps) {
               </h4>
               <ul className='space-y-2'>
                 {simpleItems.map((item, idx) => (
-                  <li key={idx} className='flex items-start gap-2 text-sm text-text-primary'>
-                    <span className='shrink-0 mt-0.5 w-5 h-5 rounded-full bg-primary/10 text-text-primary flex items-center justify-center text-xs font-semibold'>
+                  <li
+                    key={idx}
+                    className='flex items-start gap-2 text-sm text-text-primary'
+                  >
+                    <span className='shrink-0 mt-0.5 w-5 h-5 bg-primary/10 text-text-primary flex items-center justify-center text-xs font-semibold'>
                       {idx + 1}
                     </span>
                     <span>{item}</span>
@@ -99,8 +104,11 @@ export function UIAdvice({ report }: UIAdviceProps) {
               </h4>
               <ul className='space-y-2'>
                 {simpleItems.map((item, idx) => (
-                  <li key={idx} className='flex items-start gap-2 text-sm text-text-primary'>
-                    <span className='shrink-0 mt-0.5 w-5 h-5 rounded-full bg-secondary/10 text-secondary flex items-center justify-center text-xs font-semibold'>
+                  <li
+                    key={idx}
+                    className='flex items-start gap-2 text-sm text-text-primary'
+                  >
+                    <span className='shrink-0 mt-0.5 w-5 h-5 bg-secondary/10 text-secondary flex items-center justify-center text-xs font-semibold'>
                       {idx + 1}
                     </span>
                     <span>{item}</span>

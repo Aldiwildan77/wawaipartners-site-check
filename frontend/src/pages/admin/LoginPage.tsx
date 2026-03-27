@@ -4,7 +4,9 @@ import { adminPath } from '../../config/domains';
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const [step, setStep] = useState<'email' | 'method' | 'otp' | 'totp'>('email');
+  const [step, setStep] = useState<'email' | 'method' | 'otp' | 'totp'>(
+    'email',
+  );
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
@@ -145,13 +147,11 @@ export function LoginPage() {
           <h1 className='text-2xl font-bold text-text-primary mb-2'>
             Admin Access
           </h1>
-          <p className='text-sm text-text-primary'>
-            {stepSubtitle[step]}
-          </p>
+          <p className='text-sm text-text-primary'>{stepSubtitle[step]}</p>
         </div>
 
         {/* Card */}
-        <div className='bg-surface border border-border rounded-xl p-6 shadow-sm'>
+        <div className='bg-background border border-border rounded-xl p-6 shadow-sm'>
           {/* Error */}
           {error && (
             <div className='mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg'>
@@ -203,7 +203,8 @@ export function LoginPage() {
           {step === 'method' && (
             <div className='space-y-3'>
               <p className='text-sm text-text-primary mb-4'>
-                Signed in as <strong className='text-text-primary'>{email}</strong>
+                Signed in as{' '}
+                <strong className='text-text-primary'>{email}</strong>
               </p>
 
               <button
@@ -214,8 +215,12 @@ export function LoginPage() {
               >
                 <span className='text-2xl'>📧</span>
                 <div>
-                  <div className='font-medium text-text-primary'>Send email code</div>
-                  <div className='text-xs text-text-primary'>We'll send a 6-digit code to your email</div>
+                  <div className='font-medium text-text-primary'>
+                    Send email code
+                  </div>
+                  <div className='text-xs text-text-primary'>
+                    We'll send a 6-digit code to your email
+                  </div>
                 </div>
                 {loading && (
                   <span className='ml-auto w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin' />
@@ -230,8 +235,12 @@ export function LoginPage() {
               >
                 <span className='text-2xl'>📱</span>
                 <div>
-                  <div className='font-medium text-text-primary'>Use authenticator app</div>
-                  <div className='text-xs text-text-primary'>Enter the code from your authenticator app</div>
+                  <div className='font-medium text-text-primary'>
+                    Use authenticator app
+                  </div>
+                  <div className='text-xs text-text-primary'>
+                    Enter the code from your authenticator app
+                  </div>
                 </div>
               </button>
 

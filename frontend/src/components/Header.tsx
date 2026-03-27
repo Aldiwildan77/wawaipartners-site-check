@@ -4,7 +4,7 @@ export function Header() {
   const navigate = useNavigate();
 
   return (
-    <div className='fixed top-0 left-0 right-0 bg-primary backdrop-blur-sm z-20 animate-slide-down py-10'>
+    <div className='fixed top-0 left-0 right-0 bg-primary backdrop-blur-sm z-20 animate-slide-down py-4'>
       <div className='max-w-6xl mx-auto px-4 flex items-center justify-between'>
         <button onClick={() => navigate('/')} className='cursor-pointer w-full'>
           <img

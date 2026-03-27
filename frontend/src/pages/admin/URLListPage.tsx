@@ -30,7 +30,9 @@ export function URLListPage() {
   // Derive current state from URL
   const filterParam = searchParams.get('type');
   const filter: FilterType =
-    filterParam === 'whitelist' || filterParam === 'blacklist' ? filterParam : 'all';
+    filterParam === 'whitelist' || filterParam === 'blacklist'
+      ? filterParam
+      : 'all';
   const search = searchParams.get('search') || '';
   const cursorParam = searchParams.get('cursor') || undefined;
   const currentPage = Math.max(1, Number(searchParams.get('page') || 1));
@@ -74,7 +76,9 @@ export function URLListPage() {
         if (cursorParam) apiUrl.searchParams.set('cursor', cursorParam);
         if (search.trim()) apiUrl.searchParams.set('search', search.trim());
 
-        const response = await fetch(apiUrl.toString(), { credentials: 'include' });
+        const response = await fetch(apiUrl.toString(), {
+          credentials: 'include',
+        });
 
         if (response.status === 401) {
           navigate(adminPath('/login'));
@@ -112,8 +116,13 @@ export function URLListPage() {
       apiUrl.searchParams.set('cursor', cursor);
       if (search.trim()) apiUrl.searchParams.set('search', search.trim());
 
-      const response = await fetch(apiUrl.toString(), { credentials: 'include' });
-      if (response.status === 401) { navigate(adminPath('/login')); return; }
+      const response = await fetch(apiUrl.toString(), {
+        credentials: 'include',
+      });
+      if (response.status === 401) {
+        navigate(adminPath('/login'));
+        return;
+      }
       if (!response.ok) throw new Error('Failed to fetch URL lists');
 
       const data = await response.json();
@@ -230,7 +239,12 @@ export function URLListPage() {
       if (!response.ok) throw new Error('Failed to create entry');
 
       setShowAddModal(false);
-      setAddForm({ type: 'whitelist', matchType: 'domain', value: '', note: '' });
+      setAddForm({
+        type: 'whitelist',
+        matchType: 'domain',
+        value: '',
+        note: '',
+      });
 
       // Reset to page 1 and force refetch (resets both desktop + mobile)
       setCursors([]);
@@ -242,7 +256,9 @@ export function URLListPage() {
       });
       setRefreshKey((k) => k + 1);
     } catch (err) {
-      setAddError(err instanceof Error ? err.message : 'Failed to create entry');
+      setAddError(
+        err instanceof Error ? err.message : 'Failed to create entry',
+      );
     } finally {
       setAdding(false);
     }
@@ -283,7 +299,9 @@ export function URLListPage() {
         ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
         : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
     return (
-      <span className={`px-2 py-1 rounded-md text-xs font-medium ${styles}`}>{type}</span>
+      <span className={`px-2 py-1 rounded-md text-xs font-medium ${styles}`}>
+        {type}
+      </span>
     );
   };
 
@@ -323,7 +341,7 @@ export function URLListPage() {
             value={searchInput}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder='Search by value...'
-            className='w-full pl-9 pr-3 py-2 bg-surface border border-border rounded-lg text-sm text-text-primary placeholder:text-text-primary focus:outline-none focus:ring-2 focus:ring-primary'
+            className='w-full pl-9 pr-3 py-2 bg-background border border-border rounded-lg text-sm text-text-primary placeholder:text-text-primary focus:outline-none focus:ring-2 focus:ring-primary'
           />
           <svg
             className='absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-primary pointer-events-none'
@@ -341,7 +359,7 @@ export function URLListPage() {
         </div>
 
         {/* Filter tabs */}
-        <div className='flex gap-1 bg-surface border border-border rounded-lg p-1'>
+        <div className='flex gap-1 bg-background border border-border rounded-lg p-1'>
           {(['all', 'whitelist', 'blacklist'] as FilterType[]).map((tab) => (
             <button
               key={tab}
@@ -361,7 +379,9 @@ export function URLListPage() {
       {/* Error */}
       {error && !loading && (
         <div className='p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg'>
-          <p className='text-sm text-red-600 dark:text-red-400'>Error: {error}</p>
+          <p className='text-sm text-red-600 dark:text-red-400'>
+            Error: {error}
+          </p>
         </div>
       )}
 
@@ -369,7 +389,10 @@ export function URLListPage() {
       <div className='md:hidden space-y-3'>
         {loading ? (
           Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className='bg-surface border border-border rounded-xl p-4 space-y-3'>
+            <div
+              key={i}
+              className='bg-background border border-border rounded-xl p-4 space-y-3'
+            >
               <div className='flex items-center justify-between'>
                 <div className='animate-pulse bg-border rounded h-3 w-48' />
                 <div className='flex gap-2'>
@@ -389,10 +412,12 @@ export function URLListPage() {
           mobileEntries.map((entry) => (
             <div
               key={entry.id}
-              className='bg-surface border border-border rounded-xl p-4 space-y-2'
+              className='bg-background border border-border rounded-xl p-4 space-y-2'
             >
               <div className='flex items-start justify-between gap-2'>
-                <span className='font-mono text-sm text-text-primary break-all'>{entry.value}</span>
+                <span className='font-mono text-sm text-text-primary break-all'>
+                  {entry.value}
+                </span>
                 <button
                   onClick={() => handleDelete(entry.id)}
                   className='cursor-pointer shrink-0 px-2 py-1 text-xs text-accent border border-accent/30 rounded hover:bg-accent/10 transition-colors'
@@ -407,7 +432,9 @@ export function URLListPage() {
               {entry.note && (
                 <p className='text-xs text-text-primary'>{entry.note}</p>
               )}
-              <p className='text-xs text-text-primary'>{formatDate(entry.createdAt)}</p>
+              <p className='text-xs text-text-primary'>
+                {formatDate(entry.createdAt)}
+              </p>
             </div>
           ))
         )}
@@ -424,7 +451,7 @@ export function URLListPage() {
       </div>
 
       {/* Desktop — Table */}
-      <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
+      <div className='hidden md:block bg-background rounded-lg border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
             <thead className='bg-primary border-b border-primary'>
@@ -475,20 +502,34 @@ export function URLListPage() {
                 ))
               ) : entries.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className='px-6 py-12 text-center text-text-primary'>
-                    {search ? `No entries matching "${search}"` : 'No entries found'}
+                  <td
+                    colSpan={6}
+                    className='px-6 py-12 text-center text-text-primary'
+                  >
+                    {search
+                      ? `No entries matching "${search}"`
+                      : 'No entries found'}
                   </td>
                 </tr>
               ) : (
                 entries.map((entry) => (
-                  <tr key={entry.id} className='hover:bg-background transition-colors'>
+                  <tr
+                    key={entry.id}
+                    className='hover:bg-background transition-colors'
+                  >
                     <td className='px-6 py-4 text-sm text-text-primary font-mono'>
                       {entry.value}
                     </td>
-                    <td className='px-6 py-4 text-sm'>{typeBadge(entry.type)}</td>
-                    <td className='px-6 py-4 text-sm'>{matchTypeBadge(entry.matchType)}</td>
+                    <td className='px-6 py-4 text-sm'>
+                      {typeBadge(entry.type)}
+                    </td>
+                    <td className='px-6 py-4 text-sm'>
+                      {matchTypeBadge(entry.matchType)}
+                    </td>
                     <td className='px-6 py-4 text-sm text-text-primary'>
-                      {entry.note || <span className='italic text-border'>—</span>}
+                      {entry.note || (
+                        <span className='italic text-border'>—</span>
+                      )}
                     </td>
                     <td className='px-6 py-4 text-sm text-text-primary'>
                       {formatDate(entry.createdAt)}
@@ -540,16 +581,23 @@ export function URLListPage() {
             onClick={() => setShowAddModal(false)}
           />
           <div className='fixed inset-0 z-50 flex items-center justify-center p-4'>
-            <div className='bg-surface border border-border rounded-xl shadow-xl w-full max-w-md p-6'>
-              <h2 className='text-lg font-semibold text-text-primary mb-4'>Add URL List Entry</h2>
+            <div className='bg-background border border-border rounded-xl shadow-xl w-full max-w-md p-6'>
+              <h2 className='text-lg font-semibold text-text-primary mb-4'>
+                Add URL List Entry
+              </h2>
 
               <div className='space-y-4'>
                 <div>
-                  <label className='block text-xs font-medium text-text-primary mb-1'>Type</label>
+                  <label className='block text-xs font-medium text-text-primary mb-1'>
+                    Type
+                  </label>
                   <select
                     value={addForm.type}
                     onChange={(e) =>
-                      setAddForm((f) => ({ ...f, type: e.target.value as 'whitelist' | 'blacklist' }))
+                      setAddForm((f) => ({
+                        ...f,
+                        type: e.target.value as 'whitelist' | 'blacklist',
+                      }))
                     }
                     className='cursor-pointer w-full px-3 py-2 bg-background border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary'
                   >
@@ -565,11 +613,16 @@ export function URLListPage() {
                   <select
                     value={addForm.matchType}
                     onChange={(e) =>
-                      setAddForm((f) => ({ ...f, matchType: e.target.value as 'domain' | 'exact' }))
+                      setAddForm((f) => ({
+                        ...f,
+                        matchType: e.target.value as 'domain' | 'exact',
+                      }))
                     }
                     className='cursor-pointer w-full px-3 py-2 bg-background border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary'
                   >
-                    <option value='domain'>Domain (matches hostname + subdomains)</option>
+                    <option value='domain'>
+                      Domain (matches hostname + subdomains)
+                    </option>
                     <option value='exact'>Exact URL</option>
                   </select>
                 </div>
@@ -583,9 +636,13 @@ export function URLListPage() {
                   <input
                     type='text'
                     value={addForm.value}
-                    onChange={(e) => setAddForm((f) => ({ ...f, value: e.target.value }))}
+                    onChange={(e) =>
+                      setAddForm((f) => ({ ...f, value: e.target.value }))
+                    }
                     placeholder={
-                      addForm.matchType === 'domain' ? 'example.com' : 'https://example.com/page'
+                      addForm.matchType === 'domain'
+                        ? 'example.com'
+                        : 'https://example.com/page'
                     }
                     className='w-full px-3 py-2 bg-background border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary'
                   />
@@ -597,7 +654,9 @@ export function URLListPage() {
                   </label>
                   <textarea
                     value={addForm.note}
-                    onChange={(e) => setAddForm((f) => ({ ...f, note: e.target.value }))}
+                    onChange={(e) =>
+                      setAddForm((f) => ({ ...f, note: e.target.value }))
+                    }
                     placeholder='Reason for this entry...'
                     rows={2}
                     className='w-full px-3 py-2 bg-background border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary resize-none'
@@ -605,7 +664,9 @@ export function URLListPage() {
                 </div>
 
                 {addError && (
-                  <p className='text-xs text-red-600 dark:text-red-400'>{addError}</p>
+                  <p className='text-xs text-red-600 dark:text-red-400'>
+                    {addError}
+                  </p>
                 )}
               </div>
 
@@ -613,7 +674,12 @@ export function URLListPage() {
                 <button
                   onClick={() => {
                     setShowAddModal(false);
-                    setAddForm({ type: 'whitelist', matchType: 'domain', value: '', note: '' });
+                    setAddForm({
+                      type: 'whitelist',
+                      matchType: 'domain',
+                      value: '',
+                      note: '',
+                    });
                     setAddError(null);
                   }}
                   className='cursor-pointer flex-1 px-4 py-2 text-sm text-text-primary border border-primary/40 text-text-primary rounded-lg hover:bg-primary/10 transition-colors'

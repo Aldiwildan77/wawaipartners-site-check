@@ -30,9 +30,9 @@ export function ConfirmationDialog({
 
   return (
     <div className='fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in'>
-      <div className='bg-surface rounded-2xl border border-border shadow-2xl max-w-md w-full overflow-hidden animate-scale-in'>
+      <div className='bg-background border-2 border-border max-w-md w-full overflow-hidden animate-scale-in'>
         {/* Header */}
-        <div className='bg-linear-to-br from-primary/10 to-orange-500/10 border-b border-border px-6 py-6 text-center animate-slide-down'>
+        <div className='bg-primary/5 border-b border-border px-6 py-6 text-center animate-slide-down'>
           <h2 className='text-xl font-bold text-text-primary mb-2'>
             Confirm Your Scan
           </h2>
@@ -44,7 +44,7 @@ export function ConfirmationDialog({
         {/* Content */}
         <div className='px-6 py-6 space-y-4 animate-slide-up [animation-delay:100ms]'>
           {/* URL */}
-          <div className='bg-background rounded-lg p-4 border border-border'>
+          <div className='bg-background p-4 border border-border'>
             <p className='text-xs text-text-primary mb-1 uppercase tracking-wide'>
               Website URL:
             </p>
@@ -54,7 +54,7 @@ export function ConfirmationDialog({
           </div>
 
           {/* Email */}
-          <div className='bg-background rounded-lg p-4 border border-border'>
+          <div className='bg-background p-4 border border-border'>
             <p className='text-xs text-text-primary mb-1 uppercase tracking-wide'>
               Email Address:
             </p>
@@ -64,7 +64,7 @@ export function ConfirmationDialog({
           </div>
 
           {/* Selected Checks */}
-          <div className='bg-background rounded-lg p-4 border border-border'>
+          <div className='bg-background p-4 border border-border'>
             <p className='text-xs text-text-primary mb-2 uppercase tracking-wide'>
               Quality Checks:
             </p>
@@ -93,14 +93,14 @@ export function ConfirmationDialog({
             <button
               onClick={onCancel}
               disabled={submitting}
-              className='flex-1 bg-surface hover:bg-background text-text-primary font-medium py-3 px-6 rounded-xl border border-border disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm cursor-pointer'
+              className='flex-1 bg-background hover:bg-background text-text-primary font-medium py-3 px-6 handy-border border-2 border-border disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm cursor-pointer'
             >
               Cancel
             </button>
             <button
               onClick={onConfirm}
               disabled={submitting}
-              className='flex-1 bg-primary hover:bg-primary-hover text-white font-medium py-3 px-6 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm shadow-lg shadow-primary/20'
+              className='flex-1 bg-primary hover:bg-primary-hover text-background font-medium py-3 px-6 border-2 border-text-primary handy-border disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm'
             >
               {submitting ? (
                 <span className='flex items-center justify-center gap-2'>

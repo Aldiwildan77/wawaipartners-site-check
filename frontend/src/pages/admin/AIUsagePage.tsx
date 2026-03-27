@@ -118,7 +118,7 @@ export function AIUsagePage() {
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className='bg-surface border border-border rounded-lg p-6 space-y-3'
+              className='bg-background border border-border rounded-lg p-6 space-y-3'
             >
               <div className='animate-pulse bg-border rounded h-3 w-24' />
               <div className='animate-pulse bg-border rounded h-7 w-16' />
@@ -132,7 +132,7 @@ export function AIUsagePage() {
           {Array.from({ length: 5 }).map((_, i) => (
             <div
               key={i}
-              className='bg-surface border border-border rounded-xl p-4 space-y-3'
+              className='bg-background border border-border rounded-xl p-4 space-y-3'
             >
               <div className='flex items-center justify-between'>
                 <div className='animate-pulse bg-border rounded h-3 w-20' />
@@ -149,7 +149,7 @@ export function AIUsagePage() {
         </div>
 
         {/* Desktop skeleton */}
-        <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
+        <div className='hidden md:block bg-background rounded-lg border border-border overflow-hidden'>
           <div className='overflow-x-auto'>
             <table className='w-full'>
               <thead className='bg-primary border-b border-primary'>
@@ -247,7 +247,7 @@ export function AIUsagePage() {
           </button>
 
           {/* Current label */}
-          <span className='px-3 py-2 text-sm font-medium text-text-primary border border-border rounded-lg bg-surface min-w-[100px] text-center'>
+          <span className='px-3 py-2 text-sm font-medium text-text-primary border border-border rounded-lg bg-background min-w-[100px] text-center'>
             {date || 'Last 30 days'}
           </span>
 
@@ -311,7 +311,7 @@ export function AIUsagePage() {
 
       {/* Stats Cards */}
       <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'>
-        <div className='bg-surface border border-border rounded-lg p-6'>
+        <div className='bg-background border border-border rounded-lg p-6'>
           <p className='text-xs font-medium text-text-primary uppercase tracking-wider mb-2'>
             Credits Remaining
           </p>
@@ -323,7 +323,7 @@ export function AIUsagePage() {
           </p>
         </div>
 
-        <div className='bg-surface border border-border rounded-lg p-6'>
+        <div className='bg-background border border-border rounded-lg p-6'>
           <p className='text-xs font-medium text-text-primary uppercase tracking-wider mb-2'>
             Credits Used
           </p>
@@ -333,7 +333,7 @@ export function AIUsagePage() {
           <p className='text-sm text-text-primary mt-1'>total spend</p>
         </div>
 
-        <div className='bg-surface border border-border rounded-lg p-6'>
+        <div className='bg-background border border-border rounded-lg p-6'>
           <p className='text-xs font-medium text-text-primary uppercase tracking-wider mb-2'>
             Total Requests
           </p>
@@ -345,7 +345,7 @@ export function AIUsagePage() {
           </p>
         </div>
 
-        <div className='bg-surface border border-border rounded-lg p-6'>
+        <div className='bg-background border border-border rounded-lg p-6'>
           <p className='text-xs font-medium text-text-primary uppercase tracking-wider mb-2'>
             Total Tokens
           </p>
@@ -366,7 +366,7 @@ export function AIUsagePage() {
           activity.map((item, idx) => (
             <div
               key={`${item.date}-${item.model}-${idx}`}
-              className='bg-surface border border-border rounded-xl p-4 space-y-3'
+              className='bg-background border border-border rounded-xl p-4 space-y-3'
             >
               <div className='flex items-start justify-between gap-2'>
                 <span className='text-xs font-mono text-text-primary'>
@@ -408,7 +408,7 @@ export function AIUsagePage() {
       </div>
 
       {/* Desktop — Activity Table */}
-      <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
+      <div className='hidden md:block bg-background rounded-lg border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
             <thead className='bg-primary border-b border-primary'>

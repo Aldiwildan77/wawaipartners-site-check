@@ -1,8 +1,10 @@
 function Tooltip({ text }: { text: string }) {
   return (
     <div className='relative group'>
-      <span className='cursor-default text-primary/50 text-xs leading-none select-none'>ⓘ</span>
-      <div className='absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-10 w-52 rounded-lg bg-surface border border-border px-3 py-2 text-xs text-text-primary shadow-lg pointer-events-none'>
+      <span className='cursor-default text-primary/50 text-xs leading-none select-none'>
+        ⓘ
+      </span>
+      <div className='absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-10 w-52 rounded-lg bg-background border border-border px-3 py-2 text-xs text-text-primary shadow-lg pointer-events-none'>
         {text}
         <div className='absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-border' />
       </div>
@@ -29,9 +31,9 @@ export function PageCounter({
   const allPages = [...pages, ...subdomainPages, ...(sitemapOnlyPages ?? [])];
 
   return (
-    <div className='bg-surface rounded-xl border border-border p-4 md:p-6'>
+    <div className='bg-background handy-border border border-border p-4 md:p-6'>
       <div className='flex items-start gap-3 md:gap-4'>
-        <div className='shrink-0 w-10 h-10 md:w-12 md:h-12 bg-primary/10 rounded-xl flex items-center justify-center text-xl md:text-2xl'>
+        <div className='shrink-0 w-10 h-10 md:w-12 md:h-12 bg-primary/10 handy-border flex items-center justify-center text-xl md:text-2xl'>
           📊
         </div>
         <div className='flex-1'>
@@ -80,7 +82,10 @@ export function PageCounter({
               </h4>
               <div className='space-y-1 max-h-80 overflow-y-auto'>
                 {allPages.map((page, idx) => (
-                  <div key={idx} className='bg-background px-3 py-2 rounded-lg flex items-start gap-2'>
+                  <div
+                    key={idx}
+                    className='bg-background px-3 py-2 rounded-lg flex items-start gap-2'
+                  >
                     <span className='text-xs text-text-primary shrink-0 w-6 text-right pt-0.5'>
                       {idx + 1}.
                     </span>

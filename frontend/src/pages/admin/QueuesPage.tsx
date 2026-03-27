@@ -46,7 +46,7 @@ function SkeletonBox({ className }: { className?: string }) {
 
 function StatCardSkeleton() {
   return (
-    <div className='bg-surface border border-border rounded-lg p-6 space-y-3'>
+    <div className='bg-background border border-border rounded-lg p-6 space-y-3'>
       <SkeletonBox className='h-3 w-20' />
       <SkeletonBox className='h-7 w-16' />
       <SkeletonBox className='h-3 w-28' />
@@ -602,7 +602,7 @@ function SettingsCard() {
   const isChanged = inputValue !== String(maxQueueLength);
 
   return (
-    <div className='bg-surface border border-border rounded-xl p-5 space-y-4'>
+    <div className='bg-background border border-border rounded-xl p-5 space-y-4'>
       <div className='flex items-center gap-2'>
         <svg
           className='w-4 h-4 text-text-primary'
@@ -708,7 +708,7 @@ function MaintenanceCard() {
   };
 
   return (
-    <div className='bg-surface border border-border rounded-xl p-5 space-y-4'>
+    <div className='bg-background border border-border rounded-xl p-5 space-y-4'>
       <div className='flex items-center gap-2'>
         <svg
           className='w-4 h-4 text-text-primary'
@@ -1021,7 +1021,7 @@ export function QueuesPage() {
           : statCards.map(({ label, key, color }) => (
               <div
                 key={key}
-                className='bg-surface border border-border rounded-lg p-6 cursor-pointer hover:border-primary transition-colors'
+                className='bg-background border border-border rounded-lg p-6 cursor-pointer hover:border-primary transition-colors'
                 onClick={() => setSelectedStatus(key as JobStatus)}
               >
                 <p className='text-xs font-medium text-text-primary uppercase tracking-wider mb-2'>
@@ -1108,7 +1108,7 @@ export function QueuesPage() {
           Array.from({ length: 5 }).map((_, i) => (
             <div
               key={i}
-              className='bg-surface border border-border rounded-xl p-4 space-y-3'
+              className='bg-background border border-border rounded-xl p-4 space-y-3'
             >
               <div className='flex items-center justify-between'>
                 <div className='animate-pulse bg-border rounded h-3 w-24' />
@@ -1134,7 +1134,7 @@ export function QueuesPage() {
             return (
               <div
                 key={rowKey}
-                className='bg-surface border border-border rounded-xl overflow-hidden'
+                className='bg-background border border-border rounded-xl overflow-hidden'
               >
                 {/* Card header — tap to expand */}
                 <div
@@ -1226,7 +1226,7 @@ export function QueuesPage() {
       </div>
 
       {/* Desktop — Jobs table */}
-      <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
+      <div className='hidden md:block bg-background rounded-lg border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
             <thead className='bg-primary border-b border-primary'>

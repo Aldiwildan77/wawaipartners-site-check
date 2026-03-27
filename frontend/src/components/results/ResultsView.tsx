@@ -48,7 +48,7 @@ export function ResultsView({
     content_checker: false,
     ui_advice: false,
   });
-  const [showRawJson, setShowRawJson] = useState(false);
+  const [showRawJson] = useState(false);
   const [isRawResultCopied, setRawResultCopied] = useState(false);
 
   const handleRawResultCopy = () => {
@@ -97,20 +97,20 @@ export function ResultsView({
       {/* Header */}
       <div className='mb-6 md:mb-8 animate-slide-down flex flex-col md:flex-row md:items-start md:justify-between gap-3 md:gap-x-4'>
         <div className='min-w-0 flex-1'>
-          <h2 className='text-lg md:text-2xl font-semibold text-text-primary mb-2'>
+          <h2 className='text-lg md:text-2xl font-semibold text-background mb-2'>
             Quality Check Results
           </h2>
-          <p className='text-xs md:text-sm text-text-primary break-all'>
+          <p className='text-xs md:text-sm text-background/80 break-all'>
             {url}
             {result.emails && result.emails.length > 0 && (
-              <span className='ml-2 text-xs text-text-primary'>
+              <span className='ml-2 text-xs text-background/70'>
                 • {result.emails.length} email
                 {result.emails.length !== 1 ? 's' : ''} found
               </span>
             )}
           </p>
           {formattedDate && (
-            <p className='text-[10px] md:text-xs text-text-primary mt-1'>
+            <p className='text-[10px] md:text-xs text-background/60 mt-1'>
               Scanned on {formattedDate}
             </p>
           )}
@@ -121,7 +121,7 @@ export function ResultsView({
             {onQueue && (
               <button
                 onClick={onQueue}
-                className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium'
+                className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium handy-border'
                 title='View in Queue'
               >
                 <svg
@@ -144,7 +144,7 @@ export function ResultsView({
             {onPdf && (
               <button
                 onClick={onPdf}
-                className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium'
+                className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium handy-border'
                 title='Export as PDF'
               >
                 <svg
@@ -171,7 +171,7 @@ export function ResultsView({
               >
                 <button
                   disabled={sharedEvent?.isShared}
-                  className={`flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium ${sharedEvent?.isShared ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
+                  className={`flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium handy-border ${sharedEvent?.isShared ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
                 >
                   <svg
                     xmlns='http://www.w3.org'
@@ -191,30 +191,10 @@ export function ResultsView({
                 </button>
               </CopyToClipboard>
             )}
-            <button
-              onClick={() => setShowRawJson((v) => !v)}
-              className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium cursor-pointer'
-              title='Toggle raw JSON'
-            >
-              <svg
-                width='13'
-                height='13'
-                viewBox='0 0 24 24'
-                fill='none'
-                stroke='currentColor'
-                strokeWidth='2'
-                strokeLinecap='round'
-                strokeLinejoin='round'
-              >
-                <polyline points='16 18 22 12 16 6' />
-                <polyline points='8 6 2 12 8 18' />
-              </svg>
-              {showRawJson ? 'Hide' : 'Raw'}
-            </button>
           </div>
           {/* Row 2: admin toolbar slot */}
           {toolbarSlot && (
-            <div className='flex items-center gap-1.5 w-full md:w-auto'>
+            <div className='flex items-center gap-1.5 w-full md:w-auto handy-border border'>
               {toolbarSlot}
             </div>
           )}
@@ -223,11 +203,11 @@ export function ResultsView({
 
       {/* Raw JSON viewer */}
       {showRawJson && (
-        <div className='rounded-xl border border-border bg-[#1a1a1a] overflow-auto max-h-[60vh] animate-scale-in'>
+        <div className='border border-border bg-[#1a1a1a] overflow-auto max-h-[60vh] animate-scale-in'>
           <div className='flex justify-end px-3 pt-2.5'>
             <button
               onClick={handleRawResultCopy}
-              className='flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors bg-white/10 hover:bg-white/20 text-green-300'
+              className='flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium transition-colors bg-white/10 hover:bg-white/20 text-green-300'
             >
               {isRawResultCopied ? (
                 <>
@@ -274,10 +254,10 @@ export function ResultsView({
       {/* Block / crawl-error banner */}
       {result.crawlError && (
         <div
-          className={`rounded-xl border px-4 py-3 text-sm flex gap-3 items-start ${
+          className={`border-2 px-4 py-3 text-sm flex gap-3 items-start ${
             result.isBlocked
-              ? 'bg-accent/10 border-accent/30 text-accent'
-              : 'bg-accent/10 border-accent/30 text-accent'
+              ? 'bg-accent/25 border-accent text-background'
+              : 'bg-background/15 border-background/50 text-background'
           }`}
         >
           <span className='text-lg leading-none mt-0.5'>
@@ -302,7 +282,7 @@ export function ResultsView({
       <div className='grid grid-cols-2 sm:grid-cols-5 gap-2 md:gap-4 animate-slide-up [animation-delay:100ms]'>
         <button
           onClick={() => scrollToSection('page_counter')}
-          className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'
+          className='bg-background border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 cursor-pointer handy-border'
         >
           <div className='text-lg md:text-xl font-bold text-text-primary'>
             {result.pageCount}
@@ -313,7 +293,7 @@ export function ResultsView({
         </button>
         <button
           onClick={() => scrollToSection('link_checker')}
-          className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'
+          className='bg-background border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 cursor-pointer handy-border'
         >
           <div className='text-lg md:text-xl font-bold text-secondary'>
             {result.linkReport?.ok || 0}
@@ -324,7 +304,7 @@ export function ResultsView({
         </button>
         <button
           onClick={() => scrollToSection('link_checker')}
-          className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'
+          className='bg-background border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 cursor-pointer handy-border'
         >
           <div
             className={`text-lg md:text-xl font-bold ${
@@ -339,7 +319,7 @@ export function ResultsView({
         </button>
         <button
           onClick={() => scrollToSection('content_checker')}
-          className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'
+          className='bg-background border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 cursor-pointer handy-border'
         >
           <div
             className={`text-lg md:text-xl font-bold ${
@@ -356,7 +336,7 @@ export function ResultsView({
         </button>
         <button
           onClick={() => scrollToSection('ui_advice')}
-          className='bg-surface rounded-xl border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer'
+          className='bg-background border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 cursor-pointer handy-border'
         >
           <div className='text-lg md:text-xl font-bold text-text-primary'>
             {result.uiAdviceReport?.improvements?.length ??
@@ -376,7 +356,7 @@ export function ResultsView({
           <div id='section-page_counter' className='space-y-2'>
             <button
               onClick={() => toggleSection('page_counter')}
-              className='w-full flex items-center justify-between p-3 md:p-4 bg-surface rounded-xl border border-border hover:bg-border/50 transition-all duration-300'
+              className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300 handy-border'
             >
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>📊</span>
@@ -419,7 +399,7 @@ export function ResultsView({
           <div className='space-y-2'>
             <button
               onClick={() => toggleSection('emails')}
-              className='w-full flex items-center justify-between p-3 md:p-4 bg-surface rounded-xl border border-border hover:bg-border/50 transition-all duration-300'
+              className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300 handy-border'
             >
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>📧</span>
@@ -453,7 +433,7 @@ export function ResultsView({
           <div id='section-link_checker' className='space-y-2'>
             <button
               onClick={() => toggleSection('link_checker')}
-              className='w-full flex items-center justify-between p-3 md:p-4 bg-surface rounded-xl border border-border hover:bg-border/50 transition-all duration-300'
+              className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300 handy-border'
             >
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>🔗</span>
@@ -487,7 +467,7 @@ export function ResultsView({
           <div id='section-content_checker' className='space-y-2'>
             <button
               onClick={() => toggleSection('content_checker')}
-              className='w-full flex items-center justify-between p-3 md:p-4 bg-surface rounded-xl border border-border hover:bg-border/50 transition-all duration-300'
+              className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300 handy-border'
             >
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>📝</span>
@@ -521,7 +501,7 @@ export function ResultsView({
           <div id='section-ui_advice' className='space-y-2'>
             <button
               onClick={() => toggleSection('ui_advice')}
-              className='w-full flex items-center justify-between p-3 md:p-4 bg-surface rounded-xl border border-border hover:bg-border/50 transition-all duration-300'
+              className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300 handy-border'
             >
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>🎨</span>
@@ -555,7 +535,7 @@ export function ResultsView({
       {onReset && (
         <button
           onClick={onReset}
-          className='w-full h-10 px-5 bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold text-sm md:text-base transition-colors cursor-pointer'
+          className='w-full h-10 px-5 bg-primary hover:bg-primary-hover text-background border-2 border-text-primary font-semibold text-sm md:text-base transition-colors cursor-pointer handy-border'
         >
           Start New Scan
         </button>

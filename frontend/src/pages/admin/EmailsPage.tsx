@@ -238,7 +238,7 @@ export function EmailsPage() {
                 className='fixed inset-0 z-10'
                 onClick={() => setShowExportModal(false)}
               />
-              <div className='absolute top-12 right-0 z-20 bg-surface border border-border rounded-lg shadow-lg p-4 w-80'>
+              <div className='absolute top-12 right-0 z-20 bg-background border border-border rounded-lg shadow-lg p-4 w-80'>
                 <h3 className='text-sm font-semibold text-text-primary mb-3'>
                   Export Emails
                 </h3>
@@ -302,7 +302,7 @@ export function EmailsPage() {
 
       {/* Stats Cards */}
       <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-        <div className='bg-surface rounded-lg border border-border p-4'>
+        <div className='bg-background rounded-lg border border-border p-4'>
           <p className='text-sm text-text-primary mb-1'>Total Unique Emails</p>
           {loading ? (
             <div className='animate-pulse bg-border rounded h-7 w-16 mt-1' />
@@ -312,7 +312,7 @@ export function EmailsPage() {
             </p>
           )}
         </div>
-        <div className='bg-surface rounded-lg border border-border p-4'>
+        <div className='bg-background rounded-lg border border-border p-4'>
           <p className='text-sm text-text-primary mb-1'>Total Submissions</p>
           {loading ? (
             <div className='animate-pulse bg-border rounded h-7 w-16 mt-1' />
@@ -330,7 +330,7 @@ export function EmailsPage() {
           Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className='bg-surface border border-border rounded-xl p-4 space-y-2'
+              className='bg-background border border-border rounded-xl p-4 space-y-2'
             >
               <div className='flex items-center justify-between'>
                 <div className='animate-pulse bg-border rounded h-4 w-48' />
@@ -347,7 +347,7 @@ export function EmailsPage() {
           emails.map((item) => (
             <div
               key={item.email}
-              className='bg-surface border border-border rounded-xl p-4 hover:bg-background transition-colors'
+              className='bg-background border border-border rounded-xl p-4 hover:bg-background transition-colors'
             >
               <div className='flex items-center justify-between gap-3'>
                 <span className='font-medium text-sm text-text-primary'>
@@ -376,7 +376,7 @@ export function EmailsPage() {
       </div>
 
       {/* Desktop — table with pagination */}
-      <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
+      <div className='hidden md:block bg-background rounded-lg border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
             <thead className='bg-primary border-b border-primary'>

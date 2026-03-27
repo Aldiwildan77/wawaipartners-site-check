@@ -189,7 +189,7 @@ export function Toast({
       }}
     >
       <div
-        className={`flex flex-col gap-3 px-5 py-4 rounded-xl border backdrop-blur-sm shadow-lg max-w-md ${colorClasses[type]}`}
+        className={`flex flex-col gap-3 px-5 py-4 handy-border border backdrop-blur-sm shadow-lg max-w-md ${colorClasses[type]}`}
         style={{
           boxShadow: isEntering
             ? '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'

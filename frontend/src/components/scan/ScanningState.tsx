@@ -33,13 +33,13 @@ export function ScanningState({
       {/* Spinner with progress */}
       <div className='flex justify-center animate-scale-in'>
         <div className='relative w-20 h-20 transition-transform duration-300 hover:scale-110'>
-          <div className='absolute inset-0 border-4 border-border rounded-full'></div>
+          <div className='absolute inset-0 border-4 border-background/30 rounded-full'></div>
           <div
-            className='absolute inset-0 border-4 border-primary border-t-transparent rounded-full animate-spin'
+            className='absolute inset-0 border-4 border-background border-t-transparent rounded-full animate-spin'
             style={{ animationDuration: '1s' }}
           ></div>
           <div className='absolute inset-0 flex items-center justify-center'>
-            <span className='text-lg font-semibold text-text-primary'>
+            <span className='text-lg font-semibold text-background'>
               {progressPercent}%
             </span>
           </div>
@@ -48,16 +48,16 @@ export function ScanningState({
 
       {/* Status */}
       <div className='space-y-2 animate-slide-down [animation-delay:100ms]'>
-        <h2 className='text-xl md:text-2xl font-medium text-text-primary'>
+        <h2 className='text-xl md:text-2xl font-medium text-background'>
           {statusLabel}
         </h2>
-        <p className='text-sm text-text-primary font-mono break-all'>{url}</p>
+        <p className='text-sm text-background/80 font-mono break-all'>{url}</p>
       </div>
 
       {/* Progress bar */}
-      <div className='w-full bg-border rounded-full h-2 overflow-hidden animate-slide-up [animation-delay:200ms]'>
+      <div className='w-full bg-background/20 h-2 overflow-hidden animate-slide-up [animation-delay:200ms]'>
         <div
-          className='h-full bg-primary rounded-full transition-all duration-500 ease-out'
+          className='h-full bg-background transition-all duration-500 ease-out'
           style={{ width: `${Math.max(progressPercent, 3)}%` }}
         />
       </div>
@@ -67,21 +67,21 @@ export function ScanningState({
         {checks.map((checkId, index) => (
           <span
             key={checkId}
-            className='inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface border border-border rounded-full text-xs text-text-primary transition-all duration-300 hover:scale-105 hover:border-primary animate-slide-in-right'
+            className='inline-flex items-center gap-1.5 px-3 py-1.5 bg-transparent border-2 border-background/60 text-xs text-background transition-all duration-300 hover:scale-105 hover:border-background animate-slide-in-right'
             style={{ animationDelay: `${400 + index * 100}ms` }}
           >
-            <span className='inline-block w-1.5 h-1.5 bg-primary rounded-full animate-pulse'></span>
+            <span className='inline-block w-1.5 h-1.5 bg-background rounded-full animate-pulse'></span>
             {CHECK_LABELS[checkId] || checkId}
           </span>
         ))}
       </div>
 
-      <p className='text-xs text-text-primary animate-fade-in [animation-delay:500ms]'>
+      <p className='text-xs text-background/70 animate-fade-in [animation-delay:500ms]'>
         This usually takes 1-3 minutes depending on site size
       </p>
 
       <button
-        className='w-full h-10 px-5 bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold text-sm md:text-base transition-colors cursor-pointer'
+        className='w-full h-10 px-5 bg-background hover:bg-border text-primary border-2 border-background font-semibold text-sm md:text-base transition-colors cursor-pointer handy-border'
         onClick={() => (window.location.href = '/')}
       >
         Back to Home

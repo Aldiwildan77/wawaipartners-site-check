@@ -72,7 +72,7 @@ export function ScanForm({
       </div>
 
       {/* Input Container - Unified Clean Design */}
-      <div className='relative animate-slide-up [animation-delay:100ms]'>
+      <div className='relative animate-slide-up [animation-delay:100ms] border-2 border-background/70 max-w-2xl mx-auto w-full shadow-lg handy-border overflow-hidden'>
         <div className='p-4 md:p-5 transition-shadow duration-300'>
           <div className='flex flex-col gap-3'>
             {/* URL Input */}
@@ -256,7 +256,7 @@ export function ScanForm({
             <button
               onClick={handleSubmit}
               disabled={!isFormValid}
-              className='w-full h-10 px-5 bg-primary hover:bg-primary-hover text-background font-semibold text-sm md:text-base border-2 border-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-1 cursor-pointer handy-border'
+              className='w-full h-10 px-5 bg-background hover:bg-border text-primary font-semibold text-sm md:text-base border-2 border-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-1 cursor-pointer handy-border'
             >
               Begin Scan
             </button>

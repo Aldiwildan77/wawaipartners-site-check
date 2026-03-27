@@ -51,7 +51,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   return (
     <>
       {/* Mobile top bar */}
-      <div className='lg:hidden fixed top-0 left-0 right-0 z-40 bg-surface border-b border-border px-4 h-14 flex items-center justify-between'>
+      <div className='lg:hidden fixed top-0 left-0 right-0 z-40 bg-background border-b border-border px-4 h-14 flex items-center justify-between'>
         <div className='flex items-center gap-2.5'>
           {/* <div className='w-7 h-7 rounded-lg bg-primary flex items-center justify-center'>
             <svg className='w-4 h-4 text-white' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
@@ -104,7 +104,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50
           w-64 ${isCollapsed ? 'lg:w-16' : 'lg:w-64'}
           h-screen
-          bg-surface border-r border-border
+          bg-background border-r border-border
           flex flex-col
           transition-all duration-300 ease-in-out
           ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}

@@ -156,14 +156,9 @@ export function ResultPage() {
   // Show scanning state with progress bar
   if (scanning) {
     return (
-      <div className='min-h-screen bg-background text-text-primary flex items-center justify-center relative overflow-hidden'>
+      <div className='min-h-screen bg-primary flex items-center justify-center relative overflow-hidden'>
         <Header />
-
-        {/* Decorative gradient backgrounds */}
-        <div className='fixed top-0 left-0 w-full h-64 bg-linear-to-b from-primary/5 via-accent/3 to-transparent pointer-events-none' />
-        <div className='fixed bottom-0 right-0 w-96 h-96 bg-linear-to-tl from-orange-500/10 via-transparent to-transparent rounded-full blur-3xl pointer-events-none' />
-
-        <div className='relative z-10'>
+        <div className='relative z-10 pt-20'>
           <ScanningState
             url={searchParams.get('url') || resultData?.url || 'Scanning...'}
             progress={displayProgress}
@@ -173,7 +168,6 @@ export function ResultPage() {
           />
         </div>
 
-        {/* Toast notification */}
         {showToast && (
           <Toast
             message="We're scanning your website! Results will be sent to your email shortly. ✨"
@@ -188,45 +182,35 @@ export function ResultPage() {
 
   if (error || !resultData) {
     return (
-      <div className='min-h-screen bg-background text-text-primary flex items-center justify-center px-4 relative overflow-hidden'>
+      <div className='min-h-screen bg-primary flex items-center justify-center px-4'>
         <Header />
-
-        {/* Decorative gradient backgrounds */}
-        <div className='fixed top-0 left-0 w-full h-64 bg-linear-to-b from-red-500/5 via-orange-500/3 to-transparent pointer-events-none' />
-        <div className='fixed bottom-0 left-0 w-96 h-96 bg-linear-to-tr from-red-500/10 via-transparent to-transparent rounded-full blur-3xl pointer-events-none' />
-
-        <div className='text-center max-w-md animate-fade-in relative z-10'>
-          <div className='relative w-20 h-20 mx-auto mb-6'>
-            <div className='absolute inset-0 bg-red-500/10 rounded-full animate-pulse'></div>
-            <div className='absolute inset-0 flex items-center justify-center'>
-              <div className='w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center animate-scale-in'>
-                <svg
-                  width='32'
-                  height='32'
-                  viewBox='0 0 24 24'
-                  fill='none'
-                  stroke='currentColor'
-                  strokeWidth='2'
-                  className='text-red-400'
-                >
-                  <circle cx='12' cy='12' r='10'></circle>
-                  <line x1='15' y1='9' x2='9' y2='15'></line>
-                  <line x1='9' y1='9' x2='15' y2='15'></line>
-                </svg>
-              </div>
-            </div>
+        <div className='text-center max-w-md animate-fade-in'>
+          <div className='w-16 h-16 bg-accent/30 border-2 border-accent flex items-center justify-center mx-auto mb-6 animate-scale-in'>
+            <svg
+              width='32'
+              height='32'
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              strokeWidth='2'
+              className='text-background'
+            >
+              <circle cx='12' cy='12' r='10'></circle>
+              <line x1='15' y1='9' x2='9' y2='15'></line>
+              <line x1='9' y1='9' x2='15' y2='15'></line>
+            </svg>
           </div>
-          <h2 className='text-2xl font-bold text-text-primary mb-2 animate-slide-down'>
+          <h2 className='text-2xl font-bold text-background mb-2 animate-slide-down'>
             {error ? 'Scan Interrupted' : 'Result Not Found'}
           </h2>
-          <p className='text-sm text-text-primary mb-8 animate-slide-up [animation-delay:100ms]'>
+          <p className='text-sm text-background/80 mb-8 animate-slide-up [animation-delay:100ms]'>
             {error || 'This scan result may have expired or does not exist.'}
           </p>
           <div className='flex flex-col sm:flex-row gap-3 justify-center animate-slide-up [animation-delay:200ms]'>
             {error && (
               <button
                 onClick={() => window.location.reload()}
-                className='border border-border text-text-primary hover:bg-surface font-medium py-2.5 px-5 rounded-xl transition-all duration-200 text-sm'
+                className='border-2 border-background text-background hover:bg-background/10 font-medium py-2.5 px-5 transition-all duration-200 text-sm handy-border'
               >
                 Refresh
               </button>
@@ -242,24 +226,14 @@ export function ResultPage() {
 
   if (!resultData.result) {
     return (
-      <div className='min-h-screen bg-background text-text-primary flex items-center justify-center px-4 relative overflow-hidden'>
+      <div className='min-h-screen bg-primary flex items-center justify-center px-4'>
         <Header />
-
-        {/* Decorative gradient backgrounds */}
-        <div className='fixed top-0 left-0 w-full h-64 bg-linear-to-b from-primary/5 via-accent/3 to-transparent pointer-events-none' />
-        <div className='fixed bottom-0 right-0 w-96 h-96 bg-linear-to-tl from-orange-500/10 via-transparent to-transparent rounded-full blur-3xl pointer-events-none' />
-
-        <div className='text-center max-w-md animate-fade-in relative z-10'>
-          <div className='w-20 h-20 mx-auto mb-6 relative'>
-            <div className='absolute inset-0 bg-primary/10 rounded-full animate-pulse'></div>
-            <div className='absolute inset-0 flex items-center justify-center'>
-              <div className='text-4xl animate-bounce'>⏳</div>
-            </div>
-          </div>
-          <h2 className='text-2xl font-bold text-text-primary mb-2 animate-slide-down'>
+        <div className='text-center max-w-md animate-fade-in'>
+          <div className='text-4xl animate-bounce mb-6'>⏳</div>
+          <h2 className='text-2xl font-bold text-background mb-2 animate-slide-down'>
             No Results Available
           </h2>
-          <p className='text-sm text-text-primary mb-8 animate-slide-up [animation-delay:100ms]'>
+          <p className='text-sm text-background/80 mb-8 animate-slide-up [animation-delay:100ms]'>
             This scan has not completed yet or the results are not available.
           </p>
           <Button
@@ -274,12 +248,8 @@ export function ResultPage() {
   }
 
   return (
-    <div className='min-h-screen bg-background text-text-primary flex flex-col px-4 md:px-6 lg:px-8'>
+    <div className='min-h-screen bg-primary flex flex-col px-4 md:px-6 lg:px-8'>
       <Header />
-
-      {/* Decorative gradient blur */}
-      <div className='fixed top-0 left-0 w-full h-64 bg-linear-to-b from-primary/5 via-accent/3 to-transparent pointer-events-none animate-fade-in' />
-      <div className='fixed bottom-0 right-0 w-96 h-96 bg-linear-to-tl from-orange-500/10 via-transparent to-transparent rounded-full blur-3xl pointer-events-none animate-fade-in' />
 
       <div className='grow flex flex-col items-center justify-center pt-24 pb-8'>
         <ResultsView

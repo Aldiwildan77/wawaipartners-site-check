@@ -6,9 +6,9 @@ export function EmailsFound({ emails }: EmailsFoundProps) {
   if (!emails || emails.length === 0) return null;
 
   return (
-    <div className='bg-surface rounded-xl border border-border p-4 md:p-6'>
+    <div className='bg-background handy-border border border-border p-4 md:p-6'>
       <div className='flex items-start gap-3 md:gap-4'>
-        <div className='shrink-0 w-10 h-10 md:w-12 md:h-12 bg-primary/10 rounded-xl flex items-center justify-center text-xl md:text-2xl'>
+        <div className='shrink-0 w-10 h-10 md:w-12 md:h-12 bg-primary/10 handy-border flex items-center justify-center text-xl md:text-2xl'>
           📧
         </div>
         <div className='flex-1'>

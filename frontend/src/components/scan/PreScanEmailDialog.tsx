@@ -22,10 +22,10 @@ export function PreScanEmailDialog({
   const isEmailValid = email.length > 0 && isValidEmail(email);
   return (
     <div className='fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in'>
-      <div className='bg-surface rounded-2xl border border-border shadow-2xl max-w-md w-full overflow-hidden animate-scale-in'>
+      <div className='bg-background border-2 border-border max-w-md w-full overflow-hidden animate-scale-in'>
         {/* Header */}
-        <div className='bg-gradient-to-br from-primary/10 to-orange-500/10 border-b border-border px-6 py-6 text-center animate-slide-down'>
-          <div className='w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4'>
+        <div className='bg-primary/5 border-b border-border px-6 py-6 text-center animate-slide-down'>
+          <div className='w-16 h-16 bg-primary/20 border-2 border-primary/30 flex items-center justify-center mx-auto mb-4'>
             <svg
               width='32'
               height='32'
@@ -50,7 +50,7 @@ export function PreScanEmailDialog({
         {/* Content */}
         <div className='px-6 py-6 space-y-5 animate-slide-up [animation-delay:100ms]'>
           {/* URL being scanned */}
-          <div className='bg-background rounded-lg p-4 border border-border'>
+          <div className='bg-background p-4 border border-border'>
             <p className='text-xs text-text-primary mb-1 uppercase tracking-wide'>
               Scanning:
             </p>
@@ -81,23 +81,41 @@ export function PreScanEmailDialog({
                     onSubmit();
                   }
                 }}
-                className={`w-full px-4 py-3 bg-background border rounded-xl text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary text-sm transition-all ${
-                  error ? 'border-red-500' : isEmailValid ? 'border-green-500' : 'border-border'
+                className={`w-full px-4 py-3 bg-background border-2 handy-border text-text-primary placeholder-text-secondary outline-none text-sm transition-all ${
+                  error
+                    ? 'border-accent'
+                    : isEmailValid
+                      ? 'border-secondary'
+                      : 'border-text-primary'
                 } ${isEmailValid || error ? 'pr-12' : ''}`}
                 autoFocus
                 disabled={submitting}
               />
               {isEmailValid && !error && (
-                <div className='absolute right-4 top-1/2 -translate-y-1/2 text-green-500'>
-                  <svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2'>
+                <div className='absolute right-4 top-1/2 -translate-y-1/2 text-secondary'>
+                  <svg
+                    width='20'
+                    height='20'
+                    viewBox='0 0 24 24'
+                    fill='none'
+                    stroke='currentColor'
+                    strokeWidth='2'
+                  >
                     <path d='M22 11.08V12a10 10 0 1 1-5.93-9.14'></path>
                     <polyline points='22 4 12 14.01 9 11.01'></polyline>
                   </svg>
                 </div>
               )}
               {error && (
-                <div className='absolute right-4 top-1/2 -translate-y-1/2 text-red-500'>
-                  <svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2'>
+                <div className='absolute right-4 top-1/2 -translate-y-1/2 text-accent'>
+                  <svg
+                    width='20'
+                    height='20'
+                    viewBox='0 0 24 24'
+                    fill='none'
+                    stroke='currentColor'
+                    strokeWidth='2'
+                  >
                     <circle cx='12' cy='12' r='10'></circle>
                     <line x1='15' y1='9' x2='9' y2='15'></line>
                     <line x1='9' y1='9' x2='15' y2='15'></line>
@@ -105,21 +123,21 @@ export function PreScanEmailDialog({
                 </div>
               )}
             </div>
-            {error && <p className='text-xs text-red-400 mt-2'>{error}</p>}
+            {error && <p className='text-xs text-accent mt-2'>{error}</p>}
           </div>
           {/* Buttons */}
           <div className='flex gap-3'>
             <button
               onClick={onCancel}
               disabled={submitting}
-              className='flex-1 bg-surface hover:bg-background text-text-primary font-medium py-3 px-6 rounded-xl border border-border disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm cursor-pointer'
+              className='flex-1 bg-background hover:bg-background text-text-primary font-medium py-3 px-6 handy-border border-2 border-border disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm cursor-pointer'
             >
               Cancel
             </button>
             <button
               onClick={onSubmit}
               disabled={!isEmailValid || submitting}
-              className='flex-1 bg-primary hover:bg-primary-hover text-white font-medium py-3 px-6 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm shadow-lg shadow-primary/20'
+              className='flex-1 bg-primary hover:bg-primary-hover text-background font-medium py-3 px-6 border-2 border-text-primary handy-border disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm'
             >
               {submitting ? (
                 <span className='flex items-center justify-center gap-2'>

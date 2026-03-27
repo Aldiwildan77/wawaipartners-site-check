@@ -11,14 +11,14 @@ export function Button({
   ...props
 }: ButtonProps) {
   const baseStyles =
-    'font-semibold py-3 px-8 rounded-xl transition-all duration-200';
+    'font-semibold py-3 px-8 border-2 transition-all duration-200 handy-border';
 
   const variantStyles = {
-    primary: 'bg-primary hover:bg-primary-hover text-white',
+    primary: 'bg-primary hover:bg-primary-hover text-background border-background',
     secondary:
-      'bg-surface hover:bg-border text-text-primary border border-border',
+      'bg-background hover:bg-border text-text-primary border-text-primary',
     outline:
-      'bg-transparent hover:bg-border text-text-primary border border-border',
+      'bg-transparent hover:bg-border/30 text-background border-background',
   };
 
   return (

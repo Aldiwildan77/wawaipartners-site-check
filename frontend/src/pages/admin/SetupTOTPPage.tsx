@@ -136,7 +136,7 @@ export function SetupTOTPPage() {
         </div>
 
         {/* Card */}
-        <div className='bg-surface border border-border rounded-xl p-6 shadow-sm'>
+        <div className='bg-background border border-border rounded-xl p-6 shadow-sm'>
           {/* Error */}
           {error && (
             <div className='mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg'>

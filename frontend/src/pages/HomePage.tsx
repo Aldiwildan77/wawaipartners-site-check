@@ -272,14 +272,14 @@ export function HomePage() {
       {/* Scan started modal */}
       {showToast && toastScanId && (
         <div className='fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm'>
-          <div className='relative bg-surface rounded-2xl border border-border shadow-2xl p-8 max-w-md w-full text-center space-y-6 animate-scale-in'>
+          <div className='relative bg-background border border-border shadow-2xl p-8 max-w-md w-full text-center space-y-6 animate-scale-in'>
             {/* Close button */}
             <button
               onClick={() => {
                 setShowToast(false);
                 setToastScanId(null);
               }}
-              className='absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-border transition-colors cursor-pointer'
+              className='absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-border transition-colors cursor-pointer'
               aria-label='Close'
             >
               <svg
@@ -298,7 +298,7 @@ export function HomePage() {
             </button>
 
             <div className='flex items-center justify-center'>
-              <div className='w-16 h-16 rounded-full bg-secondary/10 border border-secondary/30 flex items-center justify-center'>
+              <div className='w-16 h-16 bg-secondary/20 border-2 border-secondary flex items-center justify-center'>
                 <svg
                   width='32'
                   height='32'
@@ -328,7 +328,7 @@ export function HomePage() {
                   navigate(`/result/${toastScanId}`);
                   setShowToast(false);
                 }}
-                className='w-full h-11 px-5 bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold text-sm md:text-base transition-colors cursor-pointer'
+                className='w-full h-11 px-5 bg-primary hover:bg-primary-hover text-background border-2 border-text-primary font-semibold text-sm md:text-base transition-colors cursor-pointer handy-border'
               >
                 View Live Progress
               </button>
@@ -337,7 +337,7 @@ export function HomePage() {
                   setShowToast(false);
                   setToastScanId(null);
                 }}
-                className='w-full h-11 px-5 bg-background hover:bg-border border border-border text-text-primary rounded-lg font-semibold text-sm md:text-base transition-colors cursor-pointer'
+                className='w-full h-11 px-5 bg-background hover:bg-border border-2 border-text-primary text-text-primary font-semibold text-sm md:text-base transition-colors cursor-pointer handy-border'
               >
                 Scan Another Website
               </button>

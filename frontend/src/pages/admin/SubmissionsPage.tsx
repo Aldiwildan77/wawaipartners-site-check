@@ -267,7 +267,7 @@ export function SubmissionsPage() {
                 className='fixed inset-0 z-10'
                 onClick={() => setShowExportModal(false)}
               />
-              <div className='absolute top-12 right-0 z-20 bg-surface border border-border rounded-lg shadow-lg p-4 w-80'>
+              <div className='absolute top-12 right-0 z-20 bg-background border border-border rounded-lg shadow-lg p-4 w-80'>
                 <h3 className='text-sm font-semibold text-text-primary mb-3'>
                   Export Submissions
                 </h3>
@@ -335,7 +335,7 @@ export function SubmissionsPage() {
           Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className='bg-surface border border-border rounded-xl p-4 space-y-3'
+              className='bg-background border border-border rounded-xl p-4 space-y-3'
             >
               <div className='flex items-center justify-between'>
                 <div className='animate-pulse bg-border rounded h-4 w-48' />
@@ -360,7 +360,7 @@ export function SubmissionsPage() {
               onClick={() =>
                 navigate(adminPath(`/submissions/${submission.id}`))
               }
-              className='bg-surface border border-border rounded-xl p-4 hover:border-primary hover:bg-background transition-all cursor-pointer'
+              className='bg-background border border-border rounded-xl p-4 hover:border-primary hover:bg-background transition-all cursor-pointer'
             >
               <div className='flex items-start justify-between gap-3 mb-2'>
                 <a
@@ -374,7 +374,9 @@ export function SubmissionsPage() {
                 </a>
                 {getStatusBadge(submission.status)}
               </div>
-              <p className='text-sm text-text-primary mb-2'>{submission.email}</p>
+              <p className='text-sm text-text-primary mb-2'>
+                {submission.email}
+              </p>
               <div className='flex flex-wrap gap-1 mb-3'>
                 {submission.checks.map((check) => (
                   <span
@@ -407,7 +409,7 @@ export function SubmissionsPage() {
       </div>
 
       {/* Desktop — table with pagination */}
-      <div className='hidden md:block bg-surface rounded-lg border border-border overflow-hidden'>
+      <div className='hidden md:block bg-background rounded-lg border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
             <thead className='bg-primary border-b border-primary'>
