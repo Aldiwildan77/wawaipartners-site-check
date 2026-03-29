@@ -220,13 +220,13 @@ export function EmailsPage() {
           <button
             ref={exportButtonRef}
             onClick={() => setShowExportModal(!showExportModal)}
-            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-accent hover:text-white'
+            className='px-4 py-2 text-text-primary transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-accent hover:text-background'
           >
             <IoDownloadOutline className='w-4 h-4' />
           </button>
           <button
             onClick={() => fetchEmails()}
-            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-accent hover:text-white'
+            className='px-4 py-2 text-text-primary transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-accent hover:text-background'
           >
             <IoRefreshCircleOutline className='w-4 h-4' />
           </button>
@@ -238,7 +238,7 @@ export function EmailsPage() {
                 className='fixed inset-0 z-10'
                 onClick={() => setShowExportModal(false)}
               />
-              <div className='absolute top-12 right-0 z-20 bg-background border border-border rounded-lg shadow-lg p-4 w-80'>
+              <div className='absolute top-12 right-0 z-20 bg-background border border-border p-4 w-80'>
                 <h3 className='text-sm font-semibold text-text-primary mb-3'>
                   Export Emails
                 </h3>
@@ -251,7 +251,7 @@ export function EmailsPage() {
                       type='date'
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
-                      className='w-full px-3 py-2 bg-background border border-border rounded text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary'
+                      className='w-full px-3 py-2 bg-background border-2 border-border text-sm text-text-primary outline-none'
                     />
                   </div>
                   <div>
@@ -262,7 +262,7 @@ export function EmailsPage() {
                       type='date'
                       value={endDate}
                       onChange={(e) => setEndDate(e.target.value)}
-                      className='w-full px-3 py-2 bg-background border border-border rounded text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary'
+                      className='w-full px-3 py-2 bg-background border-2 border-border text-sm text-text-primary outline-none'
                     />
                   </div>
                   <div className='flex gap-2 pt-2'>
@@ -272,14 +272,14 @@ export function EmailsPage() {
                         setStartDate('');
                         setEndDate('');
                       }}
-                      className='flex-1 px-3 py-2 text-sm text-text-primary border border-primary/40 text-text-primary rounded hover:bg-primary/10 transition-colors'
+                      className='flex-1 px-3 py-2 text-sm text-text-primary border-2 border-border hover:bg-border transition-colors'
                     >
                       Cancel
                     </button>
                     <button
                       onClick={handleExport}
                       disabled={exporting || !startDate || !endDate}
-                      className='flex-1 px-3 py-2 text-sm bg-primary text-white rounded hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+                      className='flex-1 px-3 py-2 text-sm bg-primary text-background border-2 border-text-primary hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
                     >
                       {exporting ? 'Exporting...' : 'Export CSV'}
                     </button>
@@ -293,8 +293,8 @@ export function EmailsPage() {
 
       {/* Error */}
       {error && !loading && (
-        <div className='p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg'>
-          <p className='text-sm text-red-600 dark:text-red-400'>
+        <div className='p-4 bg-accent/10 border border-accent'>
+          <p className='text-sm text-accent'>
             Error: {error}
           </p>
         </div>
@@ -302,7 +302,7 @@ export function EmailsPage() {
 
       {/* Stats Cards */}
       <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-        <div className='bg-background rounded-lg border border-border p-4'>
+        <div className='bg-background border border-border p-4'>
           <p className='text-sm text-text-primary mb-1'>Total Unique Emails</p>
           {loading ? (
             <div className='animate-pulse bg-border rounded h-7 w-16 mt-1' />
@@ -312,7 +312,7 @@ export function EmailsPage() {
             </p>
           )}
         </div>
-        <div className='bg-background rounded-lg border border-border p-4'>
+        <div className='bg-background border border-border p-4'>
           <p className='text-sm text-text-primary mb-1'>Total Submissions</p>
           {loading ? (
             <div className='animate-pulse bg-border rounded h-7 w-16 mt-1' />
@@ -330,7 +330,7 @@ export function EmailsPage() {
           Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className='bg-background border border-border rounded-xl p-4 space-y-2'
+              className='bg-background border border-border p-4 space-y-2'
             >
               <div className='flex items-center justify-between'>
                 <div className='animate-pulse bg-border rounded h-4 w-48' />
@@ -347,13 +347,13 @@ export function EmailsPage() {
           emails.map((item) => (
             <div
               key={item.email}
-              className='bg-background border border-border rounded-xl p-4 hover:bg-background transition-colors'
+              className='bg-background border border-border p-4 hover:bg-background transition-colors'
             >
               <div className='flex items-center justify-between gap-3'>
                 <span className='font-medium text-sm text-text-primary'>
                   {item.email}
                 </span>
-                <span className='shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-primary-subtle text-text-primary'>
+                <span className='shrink-0 inline-flex items-center px-2.5 py-0.5 text-xs font-medium bg-primary-subtle text-text-primary'>
                   {item.count} {item.count === 1 ? 'submission' : 'submissions'}
                 </span>
               </div>
@@ -376,18 +376,18 @@ export function EmailsPage() {
       </div>
 
       {/* Desktop — table with pagination */}
-      <div className='hidden md:block bg-background rounded-lg border border-border overflow-hidden'>
+      <div className='hidden md:block bg-background border border-border overflow-hidden'>
         <div className='overflow-x-auto'>
           <table className='w-full'>
             <thead className='bg-primary border-b border-primary'>
               <tr>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Email Address
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Submissions
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-medium text-white/90 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-medium text-background/90 uppercase tracking-wider'>
                   Last Submitted
                 </th>
               </tr>
@@ -426,7 +426,7 @@ export function EmailsPage() {
                       <span className='font-medium'>{item.email}</span>
                     </td>
                     <td className='px-6 py-4 text-sm'>
-                      <span className='inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-primary-subtle text-text-primary'>
+                      <span className='inline-flex items-center px-2.5 py-0.5 text-xs font-medium bg-primary-subtle text-text-primary'>
                         {item.count}{' '}
                         {item.count === 1 ? 'submission' : 'submissions'}
                       </span>
@@ -450,14 +450,14 @@ export function EmailsPage() {
             <button
               onClick={handlePreviousPage}
               disabled={desktopPage <= 1 || desktopLoading}
-              className='px-3 py-1.5 text-sm border border-border rounded text-text-primary hover:bg-background transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
+              className='px-3 py-1.5 text-sm border-2 border-border text-text-primary hover:bg-border transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
             >
               Previous
             </button>
             <button
               onClick={handleNextPage}
               disabled={!desktopNextCursor || desktopLoading}
-              className='px-3 py-1.5 text-sm border border-border rounded text-text-primary hover:bg-background transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
+              className='px-3 py-1.5 text-sm border-2 border-border text-text-primary hover:bg-border transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
             >
               Next
             </button>
