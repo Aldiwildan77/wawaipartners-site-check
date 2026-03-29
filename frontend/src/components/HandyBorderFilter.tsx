@@ -41,7 +41,7 @@ export function HandyBorderFilter() {
             type='fractalNoise'
             baseFrequency='0.012 0.028'
             numOctaves='2'
-            seed='10'
+            seed='42'
             result='noise'
           />
 
