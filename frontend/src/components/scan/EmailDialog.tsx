@@ -134,7 +134,13 @@ export function EmailDialog({
           </div>
 
           <div>
-            <div className='relative'>
+            <div className={`relative bg-background handy-border border-2 ${
+                  error
+                    ? 'border-accent'
+                    : isEmailValid
+                      ? 'border-secondary'
+                      : 'border-text-primary'
+                }`}>
               <input
                 type='email'
                 placeholder='your@email.com'
@@ -145,13 +151,7 @@ export function EmailDialog({
                     onSubmit();
                   }
                 }}
-                className={`w-full px-4 py-3 bg-background border-2 text-text-primary placeholder-text-secondary outline-none text-sm transition-all handy-border ${
-                  error
-                    ? 'border-accent'
-                    : isEmailValid
-                      ? 'border-secondary'
-                      : 'border-text-primary'
-                } ${isEmailValid || error ? 'pr-12' : ''}`}
+                className={`w-full px-4 py-3 bg-background text-text-primary placeholder-text-secondary outline-none text-sm transition-all ${isEmailValid || error ? 'pr-12' : ''}`}
                 autoFocus
                 disabled={submitting}
               />

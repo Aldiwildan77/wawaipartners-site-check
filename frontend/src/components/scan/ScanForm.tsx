@@ -80,7 +80,13 @@ export function ScanForm({
               <p className='text-background text-xs md:text-sm mb-2'>
                 Website URL
               </p>
-              <div className='relative'>
+              <div className={`relative h-10 bg-background handy-border border-2 ${
+                    urlError
+                      ? 'border-accent'
+                      : urlValid && url.length > 0
+                        ? 'border-secondary'
+                        : 'border-background'
+                  }`}>
                 <input
                   id='field-url'
                   type='url'
@@ -94,13 +100,7 @@ export function ScanForm({
                       onSubmit();
                     }
                   }}
-                  className={`w-full h-10 bg-background border-2 text-text-primary placeholder-text-secondary outline-none text-sm md:text-base px-3 pr-10 transition-colors handy-border ${
-                    urlError
-                      ? 'border-accent'
-                      : urlValid && url.length > 0
-                        ? 'border-secondary'
-                        : 'border-background'
-                  }`}
+                  className='w-full h-full bg-background text-text-primary placeholder-text-secondary outline-none text-sm md:text-base px-3 pr-10 transition-colors'
                 />
                 {url.length > 0 && (
                   <div className='absolute right-3 top-1/2 -translate-y-1/2 flex items-center'>
@@ -151,7 +151,13 @@ export function ScanForm({
               <p className='text-background text-xs md:text-sm mb-2'>
                 Email Address
               </p>
-              <div className='relative'>
+              <div className={`relative h-10 bg-background handy-border border-2 ${
+                    emailError
+                      ? 'border-accent'
+                      : emailValid && email.length > 0
+                        ? 'border-secondary'
+                        : 'border-background'
+                  }`}>
                 <input
                   id='field-email'
                   type='email'
@@ -165,13 +171,7 @@ export function ScanForm({
                       onSubmit();
                     }
                   }}
-                  className={`w-full h-10 bg-background border-2 text-text-primary placeholder-text-secondary outline-none text-sm md:text-base px-3 pr-10 transition-colors handy-border ${
-                    emailError
-                      ? 'border-accent'
-                      : emailValid && email.length > 0
-                        ? 'border-secondary'
-                        : 'border-background'
-                  }`}
+                  className='w-full h-full bg-background text-text-primary placeholder-text-secondary outline-none text-sm md:text-base px-3 pr-10 transition-colors'
                 />
                 {email.length > 0 && (
                   <div className='absolute right-3 top-1/2 -translate-y-1/2 flex items-center'>

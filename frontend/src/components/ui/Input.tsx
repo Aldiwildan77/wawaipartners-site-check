@@ -18,9 +18,9 @@ export function Input({
   ...props
 }: InputProps) {
   return (
-    <div className='relative'>
+    <div className={`relative h-10 bg-background handy-border border-2 ${STATE_BORDER[state]}`}>
       <input
-        className={`w-full h-10 bg-background border-2 text-text-primary placeholder-text-secondary outline-none text-sm px-3 transition-colors handy-border ${STATE_BORDER[state]} ${showValidIcon ? 'pr-10' : ''} ${className}`}
+        className={`w-full h-full bg-background text-text-primary placeholder-text-secondary outline-none text-sm px-3 transition-colors ${showValidIcon ? 'pr-10' : ''} ${className}`}
         {...props}
       />
       {showValidIcon && state === 'valid' && (

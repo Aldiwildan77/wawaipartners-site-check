@@ -22,7 +22,7 @@ export function EmailsFound({ emails }: EmailsFoundProps) {
             {emails.map((email, idx) => (
               <span
                 key={idx}
-                className='inline-flex items-center px-3 py-1.5 bg-background border border-border rounded-lg text-sm text-text-primary font-mono'
+                className='inline-flex items-center px-3 py-1.5 bg-background border border-border handy-border text-sm text-text-primary font-mono '
               >
                 {email}
               </span>

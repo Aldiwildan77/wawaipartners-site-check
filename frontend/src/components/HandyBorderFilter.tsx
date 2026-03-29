@@ -23,39 +23,39 @@ export function HandyBorderFilter() {
       <defs>
         <filter
           id='handy-border-filter'
-          x='-5%'
-          y='-12%'
-          width='110%'
-          height='124%'
+          x='-20%'
+          y='-20%'
+          width='140%'
+          height='140%'
           colorInterpolationFilters='sRGB'
         >
-          {/* 1. Soften edges — converts hard border pixels into a smooth gradient */}
+          {/* 1. Soften edges — turns hard pixel edge into a smooth gradient for clean displacement */}
           <feGaussianBlur
             in='SourceGraphic'
-            stdDeviation='0.1'
+            stdDeviation='0.4'
             result='blurred'
           />
 
-          {/* 2. Low-frequency noise — long wavelengths = smooth hand-like curves */}
+          {/* 2. Low-frequency noise — long wavelengths = smooth hand-like curves, not grainy */}
           <feTurbulence
             type='fractalNoise'
             baseFrequency='0.012 0.028'
             numOctaves='2'
-            seed='42'
+            seed='7'
             result='noise'
           />
 
-          {/* 3. Displace the softened source — no pixel scatter since edges are gradients */}
+          {/* 3. Displace the softened source — gradients move cleanly, no pixel scatter */}
           <feDisplacementMap
             in='blurred'
             in2='noise'
-            scale='4'
+            scale='3.5'
             xChannelSelector='R'
             yChannelSelector='G'
             result='displaced'
           />
 
-          {/* 4. Sharpen alpha — removes fringe, restores clean hard edges at displaced position */}
+          {/* 4. Sharpen alpha — removes semi-transparent fringe, restores clean hard edge */}
           <feComponentTransfer in='displaced'>
             <feFuncA type='linear' slope='8' intercept='-2' />
           </feComponentTransfer>

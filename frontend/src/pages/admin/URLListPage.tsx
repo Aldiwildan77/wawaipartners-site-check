@@ -335,13 +335,13 @@ export function URLListPage() {
       {/* Filter + Search row */}
       <div className='flex flex-wrap items-center gap-3 justify-between'>
         {/* Search */}
-        <div className='relative flex-1 min-w-48 max-w-sm'>
+        <div className='relative flex-1 min-w-48 max-w-sm bg-background handy-border border-2 border-border'>
           <input
             type='text'
             value={searchInput}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder='Search by value...'
-            className='w-full pl-9 pr-3 py-2 bg-background border-2 border-border text-sm text-text-primary placeholder:text-text-secondary outline-none handy-border'
+            className='w-full pl-9 pr-3 py-2 bg-background text-sm text-text-primary placeholder:text-text-secondary outline-none'
           />
           <svg
             className='absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-primary pointer-events-none'

@@ -169,7 +169,39 @@ samp,
   opacity: 0.25;
 }
 
-/* Hand-drawn border effect */
+/* Hand-drawn border effect.
+ * Filter is applied ONLY to a ::before pseudo-element that draws the border line.
+ * The element itself has no filter — text and content inside stay perfectly crisp.
+ *
+ * Non-layered CSS has higher cascade priority than Tailwind's @layer utilities,
+ * so border-color: transparent reliably overrides all border-color utility classes. */
 .handy-border {
+  position: relative;
+  border-color: transparent;
+  --_hb-color: var(--color-border);
+  --_hb-width: 2px;
+}
+
+.handy-border.border-border        { --_hb-color: var(--color-border); }
+.handy-border.border-text-primary  { --_hb-color: var(--color-text-primary); }
+.handy-border.border-background    { --_hb-color: var(--color-background); }
+.handy-border.border-primary       { --_hb-color: var(--color-primary); }
+.handy-border.border-accent        { --_hb-color: var(--color-accent); }
+.handy-border.border-secondary     { --_hb-color: var(--color-secondary); }
+
+.handy-border.toast-success { --_hb-color: var(--toast-success-border); border-color: transparent; }
+.handy-border.toast-info    { --_hb-color: var(--toast-info-border);    border-color: transparent; }
+.handy-border.toast-warning { --_hb-color: var(--toast-warning-border); border-color: transparent; }
+.handy-border.toast-error   { --_hb-color: var(--toast-error-border);   border-color: transparent; }
+
+.handy-border.border { --_hb-width: 1px; }
+
+
+.handy-border::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--_hb-width));
+  border: var(--_hb-width) solid var(--_hb-color);
+  pointer-events: none;
   filter: url(#handy-border-filter);
 }
