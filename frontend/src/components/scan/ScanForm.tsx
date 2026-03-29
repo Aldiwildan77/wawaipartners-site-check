@@ -72,7 +72,7 @@ export function ScanForm({
       </div>
 
       {/* Input Container - Unified Clean Design */}
-      <div className='relative animate-slide-up [animation-delay:100ms] border-2 border-background/70 max-w-2xl mx-auto w-full shadow-lg handy-border overflow-hidden'>
+      <div className='relative animate-slide-up [animation-delay:100ms] max-w-2xl mx-auto w-full overflow-hidden'>
         <div className='p-4 md:p-5 transition-shadow duration-300'>
           <div className='flex flex-col gap-3'>
             {/* URL Input */}
@@ -99,7 +99,7 @@ export function ScanForm({
                       ? 'border-accent'
                       : urlValid && url.length > 0
                         ? 'border-secondary'
-                        : 'border-text-primary'
+                        : 'border-background'
                   }`}
                 />
                 {url.length > 0 && (
@@ -170,7 +170,7 @@ export function ScanForm({
                       ? 'border-accent'
                       : emailValid && email.length > 0
                         ? 'border-secondary'
-                        : 'border-text-primary'
+                        : 'border-background'
                   }`}
                 />
                 {email.length > 0 && (
