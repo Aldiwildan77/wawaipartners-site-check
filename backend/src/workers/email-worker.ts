@@ -9,6 +9,7 @@ import { BaseWorker } from "../infrastructure/bullmq/index.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { MailerService } from "../infrastructure/mailer/index.js";
 import { pdfGenerator } from "../infrastructure/pdf/index.js";
+import { safeParse } from "../utils/json.js";
 
 /**
  * Email job payload — kept small intentionally.
@@ -79,7 +80,11 @@ export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
       if (!scanData || !scanData.result) {
         throw new Error(`Scan result not found in DB for scanId=${scanId}`);
       }
-      const result: CrawlResult = JSON.parse(scanData.result as string);
+      // mysql2 may auto-deserialize JSON columns into objects; safeParse handles both cases
+      const result = safeParse<CrawlResult>(scanData.result);
+      if (!result) {
+        throw new Error(`Failed to parse scan result for scanId=${scanId}`);
+      }
 
       await job.updateProgress(20);
 
