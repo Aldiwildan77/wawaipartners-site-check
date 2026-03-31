@@ -25,25 +25,25 @@ const AVAILABLE_CHECKS = [
     id: 'page_counter',
     label: 'Page Counter',
     description: 'Crawl domain, count/list internal pages',
-    icon: '/public/images/bookmark.png',
+    icon: '/images/bookmark.png',
   },
   {
     id: 'link_checker',
     label: 'Link Checker',
     description: 'Find broken links (4xx/5xx)',
-    icon: '/public/images/link.png',
+    icon: '/images/link.png',
   },
   {
     id: 'content_checker',
     label: 'Content Checker',
     description: 'Detect spelling & placeholder content',
-    icon: '/public/images/sound.png',
+    icon: '/images/sound.png',
   },
   {
     id: 'ui_advice',
     label: 'UI Advice',
     description: 'UX feedback for desktop, mobile, tablet',
-    icon: '/public/images/ideas.png',
+    icon: '/images/ideas.png',
   },
 ];
 
