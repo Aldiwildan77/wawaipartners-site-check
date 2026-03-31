@@ -278,7 +278,7 @@ export function ResultPage() {
         )}
       </div>
 
-      <div className='flex flex-1 w-full h-full items-start justify-center -mt-10 mb-4'>
+      <div className='flex flex-1 w-full h-full items-start justify-center py-4'>
         <LogoTexture />
       </div>
     </div>
