@@ -324,7 +324,7 @@ export function URLListPage() {
             setAddError(null);
             setShowAddModal(true);
           }}
-          className='cursor-pointer px-4 py-2 bg-primary text-background border-2 border-text-primary hover:bg-primary-hover transition-colors text-sm font-medium handy-border'
+          className='cursor-pointer px-4 py-2 bg-primary text-background border-2 border-text-primary hover:bg-primary-hover transition-colors text-sm font-medium'
         >
           + Add Entry
         </button>

@@ -21,12 +21,13 @@ export function ScanningState({
   queueLength,
 }: ScanningStateProps) {
   const progressPercent = Math.min(Math.round(progress), 99);
-  const isQueued = status === 'pending' && typeof queueLength === 'number' && queueLength > 1;
+  const isQueued =
+    status === 'pending' && typeof queueLength === 'number' && queueLength > 1;
   const statusLabel = isQueued
     ? `${queueLength} scan${queueLength === 1 ? '' : 's'} in queue ahead of you`
     : status === 'pending'
-    ? 'Starting scan...'
-    : 'Scanning in progress...';
+      ? 'Starting scan...'
+      : 'Scanning in progress...';
 
   return (
     <div className='w-full max-w-lg space-y-6 text-center px-4 animate-fade-in'>
@@ -81,7 +82,7 @@ export function ScanningState({
       </p>
 
       <button
-        className='w-full h-10 px-5 bg-background hover:bg-border text-primary border-2 border-background font-semibold text-sm md:text-base transition-colors cursor-pointer handy-border'
+        className='w-full h-10 px-5 bg-background hover:bg-border text-primary border-2 border-background font-semibold text-sm md:text-base transition-colors cursor-pointer'
         onClick={() => (window.location.href = '/')}
       >
         Back to Home

@@ -195,7 +195,7 @@ export function EmailDialog({
           <button
             onClick={onSubmit}
             disabled={!isEmailValid || submitting}
-            className='w-full bg-primary hover:bg-primary-hover text-background font-medium py-3 px-6 border-2 border-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm handy-border'
+            className='w-full bg-primary hover:bg-primary-hover text-background font-medium py-3 px-6 border-2 border-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm'
           >
             {submitting ? 'Loading...' : 'View Full Report'}
           </button>

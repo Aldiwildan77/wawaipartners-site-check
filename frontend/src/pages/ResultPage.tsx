@@ -210,7 +210,7 @@ export function ResultPage() {
             {error && (
               <button
                 onClick={() => window.location.reload()}
-                className='border-2 border-background text-background hover:bg-background/10 font-medium py-2.5 px-5 transition-all duration-200 text-sm handy-border'
+                className='border-2 border-background text-background hover:bg-background/10 font-medium py-2.5 px-5 transition-all duration-200 text-sm'
               >
                 Refresh
               </button>

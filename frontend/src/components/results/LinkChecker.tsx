@@ -93,7 +93,7 @@ export function LinkChecker({ report }: LinkCheckerProps) {
                 Link Issues:
               </h4>
 
-              <div className='bg-background rounded-lg p-3 border border-border space-y-3 mb-2 handy-border'>
+              <div className='bg-background rounded-lg p-3 border border-border space-y-3 mb-2'>
                 <p className='text-xs font-semibold text-text-primary'>
                   What do these errors mean?
                 </p>

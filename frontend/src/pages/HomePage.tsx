@@ -334,7 +334,7 @@ export function HomePage() {
                   navigate(`/result/${toastScanId}`);
                   setShowToast(false);
                 }}
-                className='w-full h-11 px-5 bg-primary hover:bg-primary-hover text-background border-2 border-text-primary font-semibold text-sm md:text-base transition-colors cursor-pointer handy-border'
+                className='w-full h-11 px-5 bg-primary hover:bg-primary-hover text-background border-2 border-text-primary font-semibold text-sm md:text-base transition-colors cursor-pointer'
               >
                 View Live Progress
               </button>
@@ -343,7 +343,7 @@ export function HomePage() {
                   setShowToast(false);
                   setToastScanId(null);
                 }}
-                className='w-full h-11 px-5 bg-background hover:bg-border border-2 border-text-primary text-text-primary font-semibold text-sm md:text-base transition-colors cursor-pointer handy-border'
+                className='w-full h-11 px-5 bg-background hover:bg-border border-2 border-text-primary text-text-primary font-semibold text-sm md:text-base transition-colors cursor-pointer'
               >
                 Scan Another Website
               </button>

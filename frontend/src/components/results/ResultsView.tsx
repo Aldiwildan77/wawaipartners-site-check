@@ -115,7 +115,7 @@ export function ResultsView({
             {onQueue && (
               <button
                 onClick={onQueue}
-                className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium handy-border'
+                className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium'
                 title='View in Queue'
               >
                 <svg
@@ -138,7 +138,7 @@ export function ResultsView({
             {onPdf && (
               <button
                 onClick={onPdf}
-                className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium handy-border'
+                className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium'
                 title='Export as PDF'
               >
                 <svg
@@ -276,7 +276,7 @@ export function ResultsView({
       <div className='grid grid-cols-2 sm:grid-cols-5 gap-2 md:gap-4 animate-slide-up [animation-delay:100ms]'>
         <button
           onClick={() => scrollToSection('page_counter')}
-          className='bg-background border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 cursor-pointer handy-border'
+          className='bg-background border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 cursor-pointer'
         >
           <div className='text-lg md:text-xl font-bold text-text-primary'>
             {result.pageCount}
@@ -287,7 +287,7 @@ export function ResultsView({
         </button>
         <button
           onClick={() => scrollToSection('link_checker')}
-          className='bg-background border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 cursor-pointer handy-border'
+          className='bg-background border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 cursor-pointer'
         >
           <div className='text-lg md:text-xl font-bold text-secondary'>
             {result.linkReport?.ok || 0}
@@ -298,7 +298,7 @@ export function ResultsView({
         </button>
         <button
           onClick={() => scrollToSection('link_checker')}
-          className='bg-background border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 cursor-pointer handy-border'
+          className='bg-background border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 cursor-pointer'
         >
           <div
             className={`text-lg md:text-xl font-bold ${
@@ -313,7 +313,7 @@ export function ResultsView({
         </button>
         <button
           onClick={() => scrollToSection('content_checker')}
-          className='bg-background border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 cursor-pointer handy-border'
+          className='bg-background border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 cursor-pointer'
         >
           <div
             className={`text-lg md:text-xl font-bold ${
@@ -330,7 +330,7 @@ export function ResultsView({
         </button>
         <button
           onClick={() => scrollToSection('ui_advice')}
-          className='bg-background border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 cursor-pointer handy-border'
+          className='bg-background border border-border px-3 py-2.5 md:px-4 md:py-3 text-center transition-all duration-300 hover:scale-105 cursor-pointer'
         >
           <div className='text-lg md:text-xl font-bold text-text-primary'>
             {result.uiAdviceReport?.improvements?.length ??
@@ -350,7 +350,7 @@ export function ResultsView({
           <div id='section-page_counter' className='space-y-2'>
             <button
               onClick={() => toggleSection('page_counter')}
-              className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300 handy-border'
+              className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300'
             >
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>📊</span>
@@ -393,7 +393,7 @@ export function ResultsView({
           <div className='space-y-2'>
             <button
               onClick={() => toggleSection('emails')}
-              className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300 handy-border'
+              className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300'
             >
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>📧</span>
@@ -427,7 +427,7 @@ export function ResultsView({
           <div id='section-link_checker' className='space-y-2'>
             <button
               onClick={() => toggleSection('link_checker')}
-              className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300 handy-border'
+              className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300'
             >
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>🔗</span>
@@ -461,7 +461,7 @@ export function ResultsView({
           <div id='section-content_checker' className='space-y-2'>
             <button
               onClick={() => toggleSection('content_checker')}
-              className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300 handy-border'
+              className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300'
             >
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>📝</span>
@@ -495,7 +495,7 @@ export function ResultsView({
           <div id='section-ui_advice' className='space-y-2'>
             <button
               onClick={() => toggleSection('ui_advice')}
-              className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300 handy-border'
+              className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300'
             >
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>🎨</span>

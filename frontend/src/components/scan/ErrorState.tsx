@@ -29,7 +29,7 @@ export function ErrorState({ error, onReset }: ErrorStateProps) {
       </div>
       <button
         onClick={onReset}
-        className='bg-background hover:bg-border text-primary font-medium py-2.5 md:py-3 px-5 md:px-6 border-2 border-background transition-all duration-300 hover:scale-105 text-sm md:text-base animate-slide-up [animation-delay:200ms] handy-border'
+        className='bg-background hover:bg-border text-primary font-medium py-2.5 md:py-3 px-5 md:px-6 border-2 border-background transition-all duration-300 hover:scale-105 text-sm md:text-base animate-slide-up [animation-delay:200ms]'
       >
         Try Again
       </button>
