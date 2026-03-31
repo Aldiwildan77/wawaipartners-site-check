@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '../components/Button';
-import { Footer } from '../components/Footer';
 import { PdfReportModal, ResultsView } from '../components/results';
 import { ScanningState } from '../components/scan';
 import { Toast } from '../components/Toast';
+import { LogoTexture } from '../components/ui/LogoTexture';
 import {
   getScanResult,
   getScanStatus,
@@ -248,10 +248,10 @@ export function ResultPage() {
   }
 
   return (
-    <div className='bg-primary flex flex-col px-4 md:px-6 lg:px-8'>
+    <div className='min-h-screen bg-primary flex flex-col px-4 md:px-6 lg:px-8'>
       {/* <Header /> */}
 
-      <div className='min-h-screen md:min-h-0 grow flex flex-col items-center justify-center'>
+      <div className='grow flex flex-col items-center justify-center'>
         <ResultsView
           url={resultData.url}
           result={resultData.result}
@@ -278,7 +278,9 @@ export function ResultPage() {
         )}
       </div>
 
-      <Footer />
+      <div className='flex flex-1 w-full h-full items-start justify-center -mt-10 mb-4'>
+        <LogoTexture />
+      </div>
     </div>
   );
 }
