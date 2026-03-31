@@ -1,3 +1,5 @@
+import { LogoTexture } from './ui/LogoTexture';
+
 export function Footer() {
   return (
     <div className='w-full'>
@@ -7,11 +9,7 @@ export function Footer() {
           target='_blank'
           rel='noopener noreferrer'
         >
-          <img
-            src='/images/logo/white-merged.png'
-            alt='Wawai Partners Icon'
-            className='w-18 h-14'
-          />
+          <LogoTexture />
         </a>
       </div>
     </div>

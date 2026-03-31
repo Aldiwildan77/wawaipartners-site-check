@@ -7,6 +7,7 @@ import {
   ScanForm,
   ScanningState,
 } from '../components/scan';
+import { LogoTexture } from '../components/ui/LogoTexture';
 import {
   cancelScan,
   EmailRequiredError,
@@ -267,11 +268,7 @@ export function HomePage() {
       {(state === 'idle' || state === 'complete' || state === 'error') && (
         // <Footer />
         <div className='flex flex-1 w-full h-full items-start justify-center -mt-10 mb-4'>
-          <img
-            src='/images/logo/white-merged.png'
-            alt='Wawai Partners Icon'
-            className='w-28 h-24'
-          />
+          <LogoTexture />
         </div>
       )}
 
