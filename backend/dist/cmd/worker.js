@@ -67,7 +67,7 @@ async function startWorkers() {
     // Initialize workers
     logger.info("[Worker] Initializing workers...");
     const crawlWorker = new CrawlWorker(QUEUE_NAMES.CRAWL, QUEUE_NAMES.EMAIL, scanRepository, urlListService, env.CRAWL_WORKER_CONCURRENCY, env.METRICS_ENABLED);
-    const emailWorker = new EmailWorker(QUEUE_NAMES.EMAIL, mailer, env.EMAIL_WORKER_CONCURRENCY, env.METRICS_ENABLED);
+    const emailWorker = new EmailWorker(QUEUE_NAMES.EMAIL, mailer, scanRepository, env.EMAIL_WORKER_CONCURRENCY, env.METRICS_ENABLED);
     // Register repeatable maintenance job (idempotent — BullMQ deduplicates by name+repeat key)
     await queueManager.addJob(QUEUE_NAMES.MAINTENANCE, "truncate-results", {}, { repeat: { every: 24 * 60 * 60 * 1000 } });
     logger.info("[Worker] Scheduled repeatable job registered", {

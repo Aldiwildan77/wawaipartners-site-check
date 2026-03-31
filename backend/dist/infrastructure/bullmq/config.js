@@ -24,12 +24,12 @@ export const defaultQueueOptions = {
             delay: 2000,
         },
         removeOnComplete: {
-            age: 24 * 3600, // Keep completed jobs for 24 hours
-            count: 1000, // Keep last 1000 completed jobs
+            age: 3600, // Keep completed jobs for 1 hour
+            count: 100, // Keep last 100 completed jobs
         },
         removeOnFail: {
-            age: 7 * 24 * 3600, // Keep failed jobs for 7 days
-            count: 5000, // Keep last 5000 failed jobs
+            age: 24 * 3600, // Keep failed jobs for 1 day
+            count: 200, // Keep last 200 failed jobs
         },
     },
 };

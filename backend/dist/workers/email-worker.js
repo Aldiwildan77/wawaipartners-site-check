@@ -1,7 +1,9 @@
 import { env } from "../config/index.js";
+import { generateScanReportPdf } from "../core/modules/pdf-report.js";
 import { generateScanResultEmail } from "../core/modules/scan.template.js";
 import { BaseWorker } from "../infrastructure/bullmq/index.js";
 import { logger } from "../infrastructure/logger/index.js";
+import { pdfGenerator } from "../infrastructure/pdf/index.js";
 /**
  * Email Worker
  * Processes email sending jobs with PDF attachments
@@ -9,7 +11,8 @@ import { logger } from "../infrastructure/logger/index.js";
 export class EmailWorker extends BaseWorker {
     mailer;
     queueName;
-    constructor(queueName, mailer, concurrency = 10, metricsEnabled = false) {
+    repository;
+    constructor(queueName, mailer, repository, concurrency = 10, metricsEnabled = false) {
         super(queueName, {
             concurrency,
             limiter: {
@@ -19,11 +22,19 @@ export class EmailWorker extends BaseWorker {
         }, metricsEnabled);
         this.queueName = queueName;
         this.mailer = mailer;
+        this.repository = repository;
     }
     async process(job) {
-        const { scanId, to, url, checks, result, completedAt, pdfBuffer } = job.data;
+        const { scanId, to, url, checks, completedAt } = job.data;
         try {
             logger.info("[EmailWorker] Sending results", { scanId, to });
+            await job.updateProgress(10);
+            // Fetch crawl result from DB (not from Redis job payload)
+            const scanData = await this.repository.findById(scanId);
+            if (!scanData || !scanData.result) {
+                throw new Error(`Scan result not found in DB for scanId=${scanId}`);
+            }
+            const result = JSON.parse(scanData.result);
             await job.updateProgress(20);
             // Generate email content
             const { subject, html, text } = generateScanResultEmail({
@@ -34,38 +45,27 @@ export class EmailWorker extends BaseWorker {
                 completedAt,
             });
             await job.updateProgress(60);
-            // Prepare attachments (PDF if enabled)
-            logger.info("[EmailWorker] PDF buffer check", {
-                scanId,
-                pdfBufferExists: !!pdfBuffer,
-                pdfBufferType: pdfBuffer ? typeof pdfBuffer : "none",
-                isBuffer: pdfBuffer ? Buffer.isBuffer(pdfBuffer) : false,
-                hasDataField: pdfBuffer ? !!pdfBuffer.data : false,
-                byteLength: pdfBuffer
-                    ? Buffer.isBuffer(pdfBuffer)
-                        ? pdfBuffer.length
-                        : pdfBuffer.data?.length ?? 0
-                    : 0,
-            });
-            const resolvedPdfBuffer = pdfBuffer
-                ? Buffer.isBuffer(pdfBuffer)
-                    ? pdfBuffer
-                    : Buffer.from(pdfBuffer.data ?? pdfBuffer)
-                : undefined;
-            const attachments = resolvedPdfBuffer
-                ? [
-                    {
-                        filename: `sitecheck-report-${scanId}.pdf`,
-                        content: resolvedPdfBuffer,
-                        contentType: "application/pdf",
-                    },
-                ]
-                : undefined;
-            logger.info("[EmailWorker] Attachment prepared", {
-                scanId,
-                hasAttachment: !!attachments,
-                attachmentCount: attachments?.length ?? 0,
-            });
+            // Generate PDF if enabled
+            let pdfBuffer;
+            if (env.ENABLE_PDF_GENERATION) {
+                try {
+                    pdfBuffer = await generateScanReportPdf(pdfGenerator, {
+                        url,
+                        scanId,
+                        completedAt,
+                        checks,
+                        result,
+                    });
+                    logger.info("[EmailWorker] PDF generated", { scanId });
+                }
+                catch (pdfError) {
+                    logger.error("[EmailWorker] Failed to generate PDF", {
+                        scanId,
+                        err: pdfError.message,
+                    });
+                    // Continue without PDF
+                }
+            }
             // Send email (will skip if SMTP not configured)
             try {
                 await this.mailer.sendEmail({
@@ -73,7 +73,15 @@ export class EmailWorker extends BaseWorker {
                     subject,
                     html,
                     text,
-                    attachments,
+                    attachments: pdfBuffer
+                        ? [
+                            {
+                                filename: `sitecheck-report-${scanId}.pdf`,
+                                content: pdfBuffer,
+                                contentType: "application/pdf",
+                            },
+                        ]
+                        : undefined,
                     cc: env.CC_EMAIL ? env.CC_EMAIL.split(",").map((email) => email.trim()) : undefined,
                     bcc: env.BCC_EMAIL ? env.BCC_EMAIL.split(",").map((email) => email.trim()) : undefined,
                 });
@@ -91,7 +99,10 @@ export class EmailWorker extends BaseWorker {
             };
         }
         catch (error) {
-            logger.error("[EmailWorker] Error processing email", { scanId, err: error.message });
+            logger.error("[EmailWorker] Error processing email", {
+                scanId,
+                err: error.message,
+            });
             return {
                 scanId,
                 email: to,
@@ -101,8 +112,8 @@ export class EmailWorker extends BaseWorker {
         }
     }
     onCompleted(job) {
-        const { scanId, to, pdfBuffer } = job.data;
-        logger.info("[EmailWorker] Email sent", { scanId, to, pdf: !!pdfBuffer });
+        const { scanId, to } = job.data;
+        logger.info("[EmailWorker] Email sent", { scanId, to });
     }
     onFailed(job, error) {
         if (job) {
