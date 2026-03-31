@@ -33,14 +33,7 @@ export function PageCounter({
   return (
     <div className='bg-background handy-border border border-border p-4 md:p-6'>
       <div className='flex items-start gap-3 md:gap-4'>
-        <div className='shrink-0 w-10 h-10 md:w-12 md:h-12 bg-primary/10 handy-border flex items-center justify-center text-xl md:text-2xl'>
-          📊
-        </div>
         <div className='flex-1'>
-          <h3 className='text-base md:text-lg font-semibold text-text-primary mb-3 md:mb-4'>
-            Page Counter
-          </h3>
-
           <div className='grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4'>
             <div className='bg-background px-4 py-3 rounded-lg'>
               <div className='flex items-center gap-1 text-sm text-text-primary'>

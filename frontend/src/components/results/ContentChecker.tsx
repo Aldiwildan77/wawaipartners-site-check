@@ -85,13 +85,7 @@ export function ContentChecker({ report }: ContentCheckerProps) {
   return (
     <div className='bg-background border border-border p-4 md:p-6'>
       <div className='flex items-start gap-3 md:gap-4'>
-        <div className='shrink-0 w-10 h-10 md:w-12 md:h-12 bg-primary/10 flex items-center justify-center text-xl md:text-2xl'>
-          📝
-        </div>
         <div className='flex-1'>
-          <h3 className='text-base md:text-lg font-semibold text-text-primary mb-2'>
-            Content Quality
-          </h3>
           <p className='text-sm md:text-base text-text-primary mb-4'>
             {report.summary}
           </p>
