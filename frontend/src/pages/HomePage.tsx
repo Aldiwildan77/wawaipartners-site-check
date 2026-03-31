@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Footer } from '../components/Footer';
 import { ResultsView } from '../components/results';
 import {
   EmailDialog,
@@ -266,7 +265,14 @@ export function HomePage() {
 
       {/* Show footer only in idle, complete, and error states */}
       {(state === 'idle' || state === 'complete' || state === 'error') && (
-        <Footer />
+        // <Footer />
+        <div className='flex flex-1 w-full h-full items-start justify-center -mt-10 mb-4 opacity-90 hover:opacity-100 transition-opacity'>
+          <img
+            src='/images/logo/WhiteTexture_01.png'
+            alt='Wawai Partners Icon'
+            className='w-18 h-14 opacity-90 hover:opacity-100 transition-opacity'
+          />
+        </div>
       )}
 
       {/* Scan started modal */}

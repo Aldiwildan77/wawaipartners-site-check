@@ -102,12 +102,6 @@ export function ResultsView({
           </h2>
           <p className='text-xs md:text-sm text-background/80 break-all'>
             {url}
-            {result.emails && result.emails.length > 0 && (
-              <span className='ml-2 text-xs text-background/70'>
-                • {result.emails.length} email
-                {result.emails.length !== 1 ? 's' : ''} found
-              </span>
-            )}
           </p>
           {formattedDate && (
             <p className='text-[10px] md:text-xs text-background/60 mt-1'>
