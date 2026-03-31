@@ -191,6 +191,13 @@ samp,
  *
  * Non-layered CSS has higher cascade priority than Tailwind's @layer utilities,
  * so border-color: transparent reliably overrides all border-color utility classes. */
+/* Tints an <img> icon to match --color-secondary (sage green).
+ * brightness(0) normalises any original colours to black,
+ * then the chain re-colours to the target hue. */
+.icon-active {
+  filter: brightness(0) saturate(100%) invert(55%) sepia(20%) saturate(450%) hue-rotate(73deg);
+}
+
 .handy-border {
   position: relative;
   border-color: transparent;

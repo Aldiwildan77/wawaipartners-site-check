@@ -248,7 +248,13 @@ export function ScanForm({
                           : 'bg-transparent text-background border-background/60 hover:border-background'
                       }`}
                     >
-                      <span className='text-sm md:text-base'>{check.icon}</span>
+                      <span className='text-sm md:text-base'>
+                        <img
+                          src={check.icon}
+                          alt={check.label}
+                          className={`w-5 h-5 transition-all ${isActive ? 'icon-active' : ''}`}
+                        />
+                      </span>
                       <span className='font-medium'>{check.label}</span>
                     </button>
                   );

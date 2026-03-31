@@ -24,25 +24,25 @@ const AVAILABLE_CHECKS = [
     id: 'page_counter',
     label: 'Page Counter',
     description: 'Crawl domain, count/list internal pages',
-    icon: '',
+    icon: '/public/images/bookmark.png',
   },
   {
     id: 'link_checker',
     label: 'Link Checker',
     description: 'Find broken links (4xx/5xx)',
-    icon: '',
+    icon: '/public/images/link.png',
   },
   {
     id: 'content_checker',
     label: 'Content Checker',
     description: 'Detect spelling & placeholder content',
-    icon: '',
+    icon: '/public/images/sound.png',
   },
   {
     id: 'ui_advice',
     label: 'UI Advice',
     description: 'UX feedback for desktop, mobile, tablet',
-    icon: '',
+    icon: '/public/images/ideas.png',
   },
 ];
 
@@ -268,9 +268,9 @@ export function HomePage() {
         // <Footer />
         <div className='flex flex-1 w-full h-full items-start justify-center -mt-10 mb-4'>
           <img
-            src='/images/logo/WhiteTexture_01.png'
+            src='/images/logo/white-merged.png'
             alt='Wawai Partners Icon'
-            className='w-18 h-14'
+            className='w-28 h-24'
           />
         </div>
       )}
