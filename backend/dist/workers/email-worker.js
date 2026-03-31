@@ -4,6 +4,7 @@ import { generateScanResultEmail } from "../core/modules/scan.template.js";
 import { BaseWorker } from "../infrastructure/bullmq/index.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { pdfGenerator } from "../infrastructure/pdf/index.js";
+import { safeParse } from "../utils/json.js";
 /**
  * Email Worker
  * Processes email sending jobs with PDF attachments
@@ -34,7 +35,11 @@ export class EmailWorker extends BaseWorker {
             if (!scanData || !scanData.result) {
                 throw new Error(`Scan result not found in DB for scanId=${scanId}`);
             }
-            const result = JSON.parse(scanData.result);
+            // mysql2 may auto-deserialize JSON columns into objects; safeParse handles both cases
+            const result = safeParse(scanData.result);
+            if (!result) {
+                throw new Error(`Failed to parse scan result for scanId=${scanId}`);
+            }
             await job.updateProgress(20);
             // Generate email content
             const { subject, html, text } = generateScanResultEmail({
