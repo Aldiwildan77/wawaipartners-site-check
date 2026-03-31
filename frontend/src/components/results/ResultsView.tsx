@@ -353,7 +353,13 @@ export function ResultsView({
               className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300'
             >
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
-                <span>📊</span>
+                <span>
+                  <img
+                    src='/public/images/icons/bookmark.svg'
+                    alt='Pages Icon'
+                    className='w-5 h-5 brightness-50'
+                  />
+                </span>
                 <span>Page Counter</span>
               </h3>
               <svg
@@ -396,7 +402,13 @@ export function ResultsView({
               className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300'
             >
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
-                <span>📧</span>
+                <span>
+                  <img
+                    src='/public/images/icons/email.svg'
+                    alt='Email Icon'
+                    className='w-5 h-5 brightness-50'
+                  />
+                </span>
                 <span>Emails Found</span>
               </h3>
               <svg
@@ -430,7 +442,13 @@ export function ResultsView({
               className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300'
             >
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
-                <span>🔗</span>
+                <span>
+                  <img
+                    src='/public/images/icons/link.svg'
+                    alt='Link Icon'
+                    className='w-5 h-5 brightness-50'
+                  />
+                </span>
                 <span>Link Checker</span>
               </h3>
               <svg
@@ -464,7 +482,13 @@ export function ResultsView({
               className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300'
             >
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
-                <span>📝</span>
+                <span>
+                  <img
+                    src='/public/images/icons/sound.svg'
+                    alt='Sound Icon'
+                    className='w-5 h-5 brightness-50'
+                  />
+                </span>
                 <span>Content Checker</span>
               </h3>
               <svg
@@ -498,7 +522,13 @@ export function ResultsView({
               className='w-full flex items-center justify-between p-3 md:p-4 bg-background border border-border hover:bg-border/50 transition-all duration-300'
             >
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
-                <span>🎨</span>
+                <span>
+                  <img
+                    src='/public/images/icons/ideas.svg'
+                    alt='Ideas Icon'
+                    className='w-5 h-5 brightness-50'
+                  />
+                </span>
                 <span>UI/UX Advice</span>
               </h3>
               <svg

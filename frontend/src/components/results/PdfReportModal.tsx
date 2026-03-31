@@ -729,22 +729,22 @@ export function PdfReportModal({
       />
 
       {/* Modal container */}
-      <div className='relative flex flex-col w-full h-full max-w-5xl mx-auto my-6 rounded-2xl shadow-2xl overflow-hidden bg-gray-100'>
+      <div className='relative flex flex-col w-full h-full max-w-5xl mx-auto my-6 overflow-hidden bg-background border-2 border-border shadow-2xl'>
         {/* Actions bar */}
-        <div className='flex items-center justify-between px-6 py-3 bg-gray-100 border-b border-gray-200 shrink-0'>
-          <span className='text-sm font-medium text-gray-600'>
+        <div className='flex items-center justify-between px-6 py-3 bg-background border-b border-border shrink-0'>
+          <span className='text-sm font-medium text-text-secondary truncate max-w-xs'>
             PDF Preview — {url}
           </span>
-          <div className='flex items-center gap-2'>
+          <div className='flex items-center gap-2 ml-4 shrink-0'>
             <button
               onClick={onClose}
-              className='px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900 rounded-lg hover:bg-gray-200 transition-colors'
+              className='px-3 py-1.5 text-sm text-text-secondary hover:text-text-primary hover:bg-border transition-colors cursor-pointer'
             >
               Close
             </button>
             <button
               onClick={handlePrint}
-              className='flex items-center gap-1.5 px-4 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors'
+              className='flex items-center gap-1.5 px-4 py-1.5 bg-primary hover:bg-primary-hover text-background text-sm font-semibold border-2 border-primary transition-colors cursor-pointer'
             >
               <svg
                 width='14'
@@ -765,7 +765,7 @@ export function PdfReportModal({
           </div>
         </div>
 
-        {/* iframe preview — CSS is isolated, no bleed into admin styles */}
+        {/* iframe preview — CSS is isolated, no bleed into app styles */}
         <iframe
           ref={iframeRef}
           srcDoc={html}

@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
-import { ResultsView } from '../components/results';
+import { PdfReportModal, ResultsView } from '../components/results';
 import { ScanningState } from '../components/scan';
 import { Toast } from '../components/Toast';
 import {
@@ -27,6 +27,7 @@ export function ResultPage() {
   const [resultData, setResultData] = useState<ScanResultResponse | null>(null);
   const [showToast, setShowToast] = useState(false);
   const [isResultURLCopied, setResultURLCopied] = useState(false);
+  const [showPdf, setShowPdf] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Keep latest backend progress in a ref so the animation interval
@@ -249,7 +250,7 @@ export function ResultPage() {
 
   return (
     <div className='min-h-screen bg-primary flex flex-col px-4 md:px-6 lg:px-8'>
-      <Header />
+      {/* <Header /> */}
 
       <div className='grow flex flex-col items-center justify-center pt-24 pb-8'>
         <ResultsView
@@ -258,11 +259,24 @@ export function ResultPage() {
           checks={resultData.checks}
           completedAt={resultData.completedAt}
           onReset={handleReset}
+          onPdf={() => setShowPdf(true)}
           sharedEvent={{
             onShare: () => setResultURLCopied(true),
             isShared: isResultURLCopied,
           }}
         />
+
+        {showPdf && (
+          <PdfReportModal
+            url={resultData.url}
+            scanId={resultData.serial}
+            result={resultData.result}
+            checks={resultData.checks}
+            completedAt={resultData.completedAt}
+            email={resultData.email}
+            onClose={() => setShowPdf(false)}
+          />
+        )}
       </div>
 
       <Footer />
