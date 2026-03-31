@@ -29,35 +29,37 @@ export function HandyBorderFilter() {
           height='140%'
           colorInterpolationFilters='sRGB'
         >
-          {/* 1. Soften edges — turns hard pixel edge into a smooth gradient for clean displacement */}
+          {/* 1. Wider pre-blur — wider alpha gradient = more room for anti-aliasing after sharpening.
+               stdDeviation 1.2 (vs 0.4) gives ~1px visible AA zone at 1× (Windows) instead of ~0.1px. */}
           <feGaussianBlur
             in='SourceGraphic'
-            stdDeviation='0.4'
+            stdDeviation='1.2'
             result='blurred'
           />
 
           {/* 2. Low-frequency noise — long wavelengths = smooth hand-like curves, not grainy */}
           <feTurbulence
             type='fractalNoise'
-            baseFrequency='0.012 0.028'
+            baseFrequency='0.010 0.025'
             numOctaves='2'
             seed='7'
             result='noise'
           />
 
-          {/* 3. Displace the softened source — gradients move cleanly, no pixel scatter */}
+          {/* 3. Displace the softened source — scale raised to 4 to compensate for wider blur */}
           <feDisplacementMap
             in='blurred'
             in2='noise'
-            scale='3.5'
+            scale='4'
             xChannelSelector='R'
             yChannelSelector='G'
             result='displaced'
           />
 
-          {/* 4. Sharpen alpha — removes semi-transparent fringe, restores clean hard edge */}
+          {/* 4. Gentle alpha sharpening — slope 3 (vs 8) leaves ~1px AA transition at 1× DPI.
+               On Mac Retina (2×) it is ~0.5px — still crisp. On Windows (1×) it looks smooth. */}
           <feComponentTransfer in='displaced'>
-            <feFuncA type='linear' slope='8' intercept='-2' />
+            <feFuncA type='linear' slope='3' intercept='-1' />
           </feComponentTransfer>
         </filter>
       </defs>

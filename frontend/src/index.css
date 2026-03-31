@@ -89,6 +89,17 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Windows ClearType fix: GPU compositing layer switches from subpixel (ClearType) to
+ * grayscale antialiasing, eliminating the white RGB fringe on colored backgrounds.
+ * -webkit-font-smoothing above handles macOS; this handles Windows Chrome/Edge. */
+.bg-primary h1,
+.bg-primary h2,
+.bg-primary p,
+.bg-primary span,
+.bg-primary label {
+  transform: translateZ(0);
+}
+
 code,
 pre,
 kbd,
