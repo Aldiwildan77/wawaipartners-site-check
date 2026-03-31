@@ -86,7 +86,7 @@ async function startWorkers() {
     env.CRAWL_WORKER_CONCURRENCY,
     env.METRICS_ENABLED,
   );
-  const emailWorker = new EmailWorker(QUEUE_NAMES.EMAIL, mailer, env.EMAIL_WORKER_CONCURRENCY, env.METRICS_ENABLED);
+  const emailWorker = new EmailWorker(QUEUE_NAMES.EMAIL, mailer, scanRepository, env.EMAIL_WORKER_CONCURRENCY, env.METRICS_ENABLED);
 
   // Register repeatable maintenance job (idempotent — BullMQ deduplicates by name+repeat key)
   await queueManager.addJob(

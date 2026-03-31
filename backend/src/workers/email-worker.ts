@@ -2,22 +2,25 @@ import { Job } from "bullmq";
 
 import { env } from "../config/index.js";
 import { CrawlResult } from "../core/modules/crawler/types.js";
+import { generateScanReportPdf } from "../core/modules/pdf-report.js";
 import { generateScanResultEmail } from "../core/modules/scan.template.js";
+import { IScanRepository } from "../core/repositories/scan.js";
 import { BaseWorker } from "../infrastructure/bullmq/index.js";
 import { logger } from "../infrastructure/logger/index.js";
 import { MailerService } from "../infrastructure/mailer/index.js";
+import { pdfGenerator } from "../infrastructure/pdf/index.js";
 
 /**
- * Email job payload
+ * Email job payload — kept small intentionally.
+ * Large data (crawl result, PDF) is fetched/generated inside the worker
+ * to avoid storing megabytes of data in Redis per job.
  */
 export interface EmailJobPayload {
   scanId: string;
   to: string;
   url: string;
   checks: string[];
-  result: CrawlResult;
   completedAt: string;
-  pdfBuffer?: Buffer;
 }
 
 /**
@@ -37,25 +40,46 @@ export interface EmailJobResult {
 export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
   private mailer: MailerService;
   private queueName: string;
+  private repository: IScanRepository;
 
-  constructor(queueName: string, mailer: MailerService, concurrency = 10, metricsEnabled = false) {
-    super(queueName, {
-      concurrency,
-      limiter: {
-        max: 20,
-        duration: 1000, // 20 emails per second max
+  constructor(
+    queueName: string,
+    mailer: MailerService,
+    repository: IScanRepository,
+    concurrency = 10,
+    metricsEnabled = false,
+  ) {
+    super(
+      queueName,
+      {
+        concurrency,
+        limiter: {
+          max: 20,
+          duration: 1000, // 20 emails per second max
+        },
       },
-    }, metricsEnabled);
+      metricsEnabled,
+    );
 
     this.queueName = queueName;
     this.mailer = mailer;
+    this.repository = repository;
   }
 
   protected async process(job: Job<EmailJobPayload>): Promise<EmailJobResult> {
-    const { scanId, to, url, checks, result, completedAt, pdfBuffer } = job.data;
+    const { scanId, to, url, checks, completedAt } = job.data;
 
     try {
       logger.info("[EmailWorker] Sending results", { scanId, to });
+
+      await job.updateProgress(10);
+
+      // Fetch crawl result from DB (not from Redis job payload)
+      const scanData = await this.repository.findById(scanId);
+      if (!scanData || !scanData.result) {
+        throw new Error(`Scan result not found in DB for scanId=${scanId}`);
+      }
+      const result: CrawlResult = JSON.parse(scanData.result as string);
 
       await job.updateProgress(20);
 
@@ -70,38 +94,26 @@ export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
 
       await job.updateProgress(60);
 
-      // Prepare attachments (PDF if enabled)
-      logger.info("[EmailWorker] PDF buffer check", {
-        scanId,
-        pdfBufferExists: !!pdfBuffer,
-        pdfBufferType: pdfBuffer ? typeof pdfBuffer : "none",
-        isBuffer: pdfBuffer ? Buffer.isBuffer(pdfBuffer) : false,
-        hasDataField: pdfBuffer ? !!(pdfBuffer as any).data : false,
-        byteLength: pdfBuffer
-          ? Buffer.isBuffer(pdfBuffer)
-            ? pdfBuffer.length
-            : (pdfBuffer as any).data?.length ?? 0
-          : 0,
-      });
-      const resolvedPdfBuffer = pdfBuffer
-        ? Buffer.isBuffer(pdfBuffer)
-          ? pdfBuffer
-          : Buffer.from((pdfBuffer as any).data ?? (pdfBuffer as any))
-        : undefined;
-      const attachments = resolvedPdfBuffer
-        ? [
-            {
-              filename: `sitecheck-report-${scanId}.pdf`,
-              content: resolvedPdfBuffer,
-              contentType: "application/pdf",
-            },
-          ]
-        : undefined;
-      logger.info("[EmailWorker] Attachment prepared", {
-        scanId,
-        hasAttachment: !!attachments,
-        attachmentCount: attachments?.length ?? 0,
-      });
+      // Generate PDF if enabled
+      let pdfBuffer: Buffer | undefined;
+      if (env.ENABLE_PDF_GENERATION) {
+        try {
+          pdfBuffer = await generateScanReportPdf(pdfGenerator, {
+            url,
+            scanId,
+            completedAt,
+            checks,
+            result,
+          });
+          logger.info("[EmailWorker] PDF generated", { scanId });
+        } catch (pdfError) {
+          logger.error("[EmailWorker] Failed to generate PDF", {
+            scanId,
+            err: (pdfError as Error).message,
+          });
+          // Continue without PDF
+        }
+      }
 
       // Send email (will skip if SMTP not configured)
       try {
@@ -110,7 +122,15 @@ export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
           subject,
           html,
           text,
-          attachments,
+          attachments: pdfBuffer
+            ? [
+                {
+                  filename: `sitecheck-report-${scanId}.pdf`,
+                  content: pdfBuffer,
+                  contentType: "application/pdf",
+                },
+              ]
+            : undefined,
           cc: env.CC_EMAIL ? env.CC_EMAIL.split(",").map((email) => email.trim()) : undefined,
           bcc: env.BCC_EMAIL ? env.BCC_EMAIL.split(",").map((email) => email.trim()) : undefined,
         });
@@ -129,7 +149,10 @@ export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
         status: "sent",
       };
     } catch (error) {
-      logger.error("[EmailWorker] Error processing email", { scanId, err: (error as Error).message });
+      logger.error("[EmailWorker] Error processing email", {
+        scanId,
+        err: (error as Error).message,
+      });
 
       return {
         scanId,
@@ -141,8 +164,8 @@ export class EmailWorker extends BaseWorker<EmailJobPayload, EmailJobResult> {
   }
 
   protected onCompleted(job: Job<EmailJobPayload>): void {
-    const { scanId, to, pdfBuffer } = job.data;
-    logger.info("[EmailWorker] Email sent", { scanId, to, pdf: !!pdfBuffer });
+    const { scanId, to } = job.data;
+    logger.info("[EmailWorker] Email sent", { scanId, to });
   }
 
   protected onFailed(job: Job<EmailJobPayload> | undefined, error: Error): void {
