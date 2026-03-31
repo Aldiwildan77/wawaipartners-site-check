@@ -355,7 +355,7 @@ export function ResultsView({
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>
                   <img
-                    src='/public/images/icons/bookmark.svg'
+                    src='/images/icons/bookmark.svg'
                     alt='Pages Icon'
                     className='w-5 h-5 brightness-50'
                   />
@@ -404,7 +404,7 @@ export function ResultsView({
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>
                   <img
-                    src='/public/images/icons/email.svg'
+                    src='/images/icons/email.svg'
                     alt='Email Icon'
                     className='w-5 h-5 brightness-50'
                   />
@@ -444,7 +444,7 @@ export function ResultsView({
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>
                   <img
-                    src='/public/images/icons/link.svg'
+                    src='/images/icons/link.svg'
                     alt='Link Icon'
                     className='w-5 h-5 brightness-50'
                   />
@@ -484,7 +484,7 @@ export function ResultsView({
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>
                   <img
-                    src='/public/images/icons/sound.svg'
+                    src='/images/icons/sound.svg'
                     alt='Sound Icon'
                     className='w-5 h-5 brightness-50'
                   />
@@ -524,7 +524,7 @@ export function ResultsView({
               <h3 className='text-sm md:text-base font-semibold text-text-primary flex items-center gap-2'>
                 <span>
                   <img
-                    src='/public/images/icons/ideas.svg'
+                    src='/images/icons/ideas.svg'
                     alt='Ideas Icon'
                     className='w-5 h-5 brightness-50'
                   />
