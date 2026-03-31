@@ -70,13 +70,15 @@ export function PreScanEmailDialog({
           </div>
           {/* Email input */}
           <div>
-            <div className={`relative bg-background handy-border border-2 ${
-                  error
-                    ? 'border-accent'
-                    : isEmailValid
-                      ? 'border-secondary'
-                      : 'border-text-primary'
-                }`}>
+            <div
+              className={`relative bg-background border-2 ${
+                error
+                  ? 'border-accent'
+                  : isEmailValid
+                    ? 'border-secondary'
+                    : 'border-text-primary'
+              }`}
+            >
               <input
                 type='email'
                 placeholder='your@email.com'
@@ -130,14 +132,14 @@ export function PreScanEmailDialog({
             <button
               onClick={onCancel}
               disabled={submitting}
-              className='flex-1 bg-background hover:bg-background text-text-primary font-medium py-3 px-6 handy-border border-2 border-border disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm cursor-pointer'
+              className='flex-1 bg-background hover:bg-background text-text-primary font-medium py-3 px-6 border-2 border-border disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm cursor-pointer'
             >
               Cancel
             </button>
             <button
               onClick={onSubmit}
               disabled={!isEmailValid || submitting}
-              className='flex-1 bg-primary hover:bg-primary-hover text-background font-medium py-3 px-6 border-2 border-text-primary handy-border disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm'
+              className='flex-1 bg-primary hover:bg-primary-hover text-background font-medium py-3 px-6 border-2 border-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm'
             >
               {submitting ? (
                 <span className='flex items-center justify-center gap-2'>

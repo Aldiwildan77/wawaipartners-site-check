@@ -107,7 +107,7 @@ export function ShareResultPage() {
             </p>
             <Link
               to='/'
-              className='inline-flex items-center gap-2 px-5 py-2.5 bg-background text-primary border-2 border-background handy-border hover:bg-border transition-colors text-sm font-medium'
+              className='inline-flex items-center gap-2 px-5 py-2.5 bg-background text-primary border-2 border-background hover:bg-border transition-colors text-sm font-medium'
             >
               ← Go Home
             </Link>
@@ -136,7 +136,7 @@ export function ShareResultPage() {
             </p>
             <Link
               to='/'
-              className='inline-flex items-center gap-2 px-5 py-2.5 bg-background text-primary border-2 border-background handy-border hover:bg-border transition-colors text-sm font-medium'
+              className='inline-flex items-center gap-2 px-5 py-2.5 bg-background text-primary border-2 border-background hover:bg-border transition-colors text-sm font-medium'
             >
               ← Go Home
             </Link>
@@ -165,7 +165,7 @@ export function ShareResultPage() {
             </p>
             <Link
               to='/'
-              className='inline-flex items-center gap-2 px-5 py-2.5 bg-background text-primary border-2 border-background handy-border hover:bg-border transition-colors text-sm font-medium'
+              className='inline-flex items-center gap-2 px-5 py-2.5 bg-background text-primary border-2 border-background hover:bg-border transition-colors text-sm font-medium'
             >
               ← Go Home
             </Link>

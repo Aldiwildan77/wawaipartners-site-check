@@ -34,9 +34,9 @@ export function UIAdvice({ report }: UIAdviceProps) {
   const execSummary = report.executiveSummary ?? report.summary;
 
   return (
-    <div className='bg-background handy-border border border-border p-4 md:p-6'>
+    <div className='bg-background border border-border p-4 md:p-6'>
       <div className='flex items-start gap-3 md:gap-4'>
-        <div className='shrink-0 w-10 h-10 md:w-12 md:h-12 bg-primary/10 handy-border flex items-center justify-center text-xl md:text-2xl'>
+        <div className='shrink-0 w-10 h-10 md:w-12 md:h-12 bg-primary/10 flex items-center justify-center text-xl md:text-2xl'>
           🎨
         </div>
         <div className='flex-1 min-w-0'>

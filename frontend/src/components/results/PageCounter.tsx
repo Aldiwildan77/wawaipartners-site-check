@@ -31,7 +31,7 @@ export function PageCounter({
   const allPages = [...pages, ...subdomainPages, ...(sitemapOnlyPages ?? [])];
 
   return (
-    <div className='bg-background handy-border border border-border p-4 md:p-6'>
+    <div className='bg-background border border-border p-4 md:p-6'>
       <div className='flex items-start gap-3 md:gap-4'>
         <div className='flex-1'>
           <div className='grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4'>

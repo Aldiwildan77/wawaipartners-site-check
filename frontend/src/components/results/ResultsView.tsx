@@ -165,7 +165,7 @@ export function ResultsView({
               >
                 <button
                   disabled={sharedEvent?.isShared}
-                  className={`flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium handy-border ${sharedEvent?.isShared ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
+                  className={`flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium ${sharedEvent?.isShared ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
                 >
                   <svg
                     xmlns='http://www.w3.org'
@@ -188,7 +188,7 @@ export function ResultsView({
           </div>
           {/* Row 2: admin toolbar slot */}
           {toolbarSlot && (
-            <div className='flex items-center gap-1.5 w-full md:w-auto handy-border border'>
+            <div className='flex items-center gap-1.5 w-full md:w-auto border'>
               {toolbarSlot}
             </div>
           )}

@@ -134,13 +134,15 @@ export function EmailDialog({
           </div>
 
           <div>
-            <div className={`relative bg-background handy-border border-2 ${
-                  error
-                    ? 'border-accent'
-                    : isEmailValid
-                      ? 'border-secondary'
-                      : 'border-text-primary'
-                }`}>
+            <div
+              className={`relative bg-background border-2 ${
+                error
+                  ? 'border-accent'
+                  : isEmailValid
+                    ? 'border-secondary'
+                    : 'border-text-primary'
+              }`}
+            >
               <input
                 type='email'
                 placeholder='your@email.com'

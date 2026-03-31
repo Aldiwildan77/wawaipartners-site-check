@@ -86,7 +86,7 @@ export function ScanForm({
                 Website URL
               </p>
               <div
-                className={`relative h-10 bg-background handy-border border-2 ${
+                className={`relative h-10 bg-background border-2 ${
                   urlError
                     ? 'border-accent'
                     : urlValid && url.length > 0
@@ -159,7 +159,7 @@ export function ScanForm({
                 Email Address
               </p>
               <div
-                className={`relative h-10 bg-background handy-border border-2 ${
+                className={`relative h-10 bg-background border-2 ${
                   emailError
                     ? 'border-accent'
                     : emailValid && email.length > 0
@@ -242,7 +242,7 @@ export function ScanForm({
                         setChecksTouched(true);
                         onCheckToggle(check.id);
                       }}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs md:text-sm border-2 transition-all duration-200 hover:scale-105 cursor-pointer handy-border ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs md:text-sm border-2 transition-all duration-200 hover:scale-105 cursor-pointer ${
                         isActive
                           ? 'bg-background text-primary border-background font-semibold'
                           : 'bg-transparent text-background border-background/60 hover:border-background'

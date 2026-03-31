@@ -299,9 +299,7 @@ export function URLListPage() {
         ? 'bg-secondary/15 text-secondary border border-secondary/30'
         : 'bg-accent/15 text-accent border border-accent/30';
     return (
-      <span className={`px-2 py-1 text-xs font-medium ${styles}`}>
-        {type}
-      </span>
+      <span className={`px-2 py-1 text-xs font-medium ${styles}`}>{type}</span>
     );
   };
 
@@ -335,7 +333,7 @@ export function URLListPage() {
       {/* Filter + Search row */}
       <div className='flex flex-wrap items-center gap-3 justify-between'>
         {/* Search */}
-        <div className='relative flex-1 min-w-48 max-w-sm bg-background handy-border border-2 border-border'>
+        <div className='relative flex-1 min-w-48 max-w-sm bg-background border-2 border-border'>
           <input
             type='text'
             value={searchInput}
@@ -661,9 +659,7 @@ export function URLListPage() {
                   />
                 </div>
 
-                {addError && (
-                  <p className='text-xs text-accent'>{addError}</p>
-                )}
+                {addError && <p className='text-xs text-accent'>{addError}</p>}
               </div>
 
               <div className='flex gap-3 mt-6'>
