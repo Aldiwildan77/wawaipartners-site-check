@@ -56,7 +56,7 @@ export function ScanForm({
   };
 
   return (
-    <div className='w-full max-w-full md:max-w-2xl min-h-screen md:min-h-0 md:pb-10 space-y-2 md:space-y-6 flex flex-col justify-center animate-fade-in'>
+    <div className='w-full max-w-full md:max-w-2xl md:min-h-0 pb-10 space-y-2 md:space-y-6 flex flex-col justify-center animate-fade-in'>
       <div className='py-4' />
 
       {/* Header */}

@@ -28,7 +28,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const baseStyles =
-    'font-semibold py-3 px-8 border-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed';
+    'font-medium py-2.5 px-5 border-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed';
 
   return (
     <button

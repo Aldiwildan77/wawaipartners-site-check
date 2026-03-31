@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { Footer } from '../components/Footer';
-import { Header } from '../components/Header';
 import { PdfReportModal, ResultsView } from '../components/results';
 import { ScanningState } from '../components/scan';
 import { Toast } from '../components/Toast';
@@ -158,7 +157,7 @@ export function ResultPage() {
   if (scanning) {
     return (
       <div className='min-h-screen bg-primary flex items-center justify-center relative overflow-hidden'>
-        <Header />
+        {/* <Header /> */}
         <div className='relative z-10 pt-20'>
           <ScanningState
             url={searchParams.get('url') || resultData?.url || 'Scanning...'}
@@ -184,7 +183,7 @@ export function ResultPage() {
   if (error || !resultData) {
     return (
       <div className='min-h-screen bg-primary flex items-center justify-center px-4'>
-        <Header />
+        {/* <Header /> */}
         <div className='text-center max-w-md animate-fade-in'>
           <div className='w-16 h-16 bg-accent/30 border-2 border-accent flex items-center justify-center mx-auto mb-6 animate-scale-in'>
             <svg
@@ -228,7 +227,7 @@ export function ResultPage() {
   if (!resultData.result) {
     return (
       <div className='min-h-screen bg-primary flex items-center justify-center px-4'>
-        <Header />
+        {/* <Header /> */}
         <div className='text-center max-w-md animate-fade-in'>
           <div className='text-4xl animate-bounce mb-6'>⏳</div>
           <h2 className='text-2xl font-bold text-background mb-2 animate-slide-down'>
@@ -249,10 +248,10 @@ export function ResultPage() {
   }
 
   return (
-    <div className='min-h-screen bg-primary flex flex-col px-4 md:px-6 lg:px-8'>
+    <div className='bg-primary flex flex-col px-4 md:px-6 lg:px-8'>
       {/* <Header /> */}
 
-      <div className='grow flex flex-col items-center justify-center pt-24 pb-8'>
+      <div className='min-h-screen md:min-h-0 grow flex flex-col items-center justify-center'>
         <ResultsView
           url={resultData.url}
           result={resultData.result}
