@@ -529,7 +529,7 @@ export function ResultsView({
       {onReset && (
         <button
           onClick={onReset}
-          className='w-full h-10 px-5 bg-background hover:bg-border text-primary font-semibold text-sm md:text-base border-2 border-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-1 cursor-pointer handy-border'
+          className='w-full h-10 px-5 bg-background hover:bg-border text-primary font-semibold text-sm md:text-base border-2 border-background transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-1 cursor-pointer'
         >
           Start New Scan
         </button>
