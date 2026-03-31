@@ -9,8 +9,8 @@ export function Footer() {
         >
           <img
             src='/images/logo/WhiteTexture_01.png'
-            alt='Wawai Partners'
-            className='h-12 opacity-90 hover:opacity-100 transition-opacity'
+            alt='Wawai Partners Icon'
+            className='w-18 h-14'
           />
         </a>
       </div>

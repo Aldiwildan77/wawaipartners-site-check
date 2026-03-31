@@ -266,11 +266,11 @@ export function HomePage() {
       {/* Show footer only in idle, complete, and error states */}
       {(state === 'idle' || state === 'complete' || state === 'error') && (
         // <Footer />
-        <div className='flex flex-1 w-full h-full items-start justify-center -mt-10 mb-4 opacity-90 hover:opacity-100 transition-opacity'>
+        <div className='flex flex-1 w-full h-full items-start justify-center -mt-10 mb-4'>
           <img
             src='/images/logo/WhiteTexture_01.png'
             alt='Wawai Partners Icon'
-            className='w-18 h-14 opacity-90 hover:opacity-100 transition-opacity'
+            className='w-18 h-14'
           />
         </div>
       )}
