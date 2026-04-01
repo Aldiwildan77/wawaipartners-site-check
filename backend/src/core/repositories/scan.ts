@@ -8,7 +8,7 @@ export interface IScanRepository {
   findByIdMeta(id: string): Promise<ScanResultMeta | null>;
   addEmail(scanId: string, email: string): Promise<void>;
   findAll(limit?: number, offset?: number): Promise<ScanResult[]>;
-  findWithCursor(limit: number, cursor?: string): Promise<{ results: ScanResult[]; nextCursor: string | null }>;
+  findWithCursor(limit: number, cursor?: string): Promise<{ results: ScanResultMeta[]; nextCursor: string | null }>;
   findUniqueEmails(): Promise<Array<{ email: string; count: number; lastSubmitted: Date | string }>>;
   findUniqueEmailsWithCursor(limit: number, cursor?: string): Promise<{ results: Array<{ email: string; count: number; lastSubmitted: Date | string }>; nextCursor: string | null }>;
   findByDateRange(startDate: string, endDate: string): Promise<ScanResult[]>;

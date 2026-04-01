@@ -102,8 +102,14 @@ export class ScanRepository implements IScanRepository {
   async findWithCursor(
     limit: number = 10,
     cursor?: string,
-  ): Promise<{ results: ScanResult[]; nextCursor: string | null }> {
-    let query = this.db.selectFrom("scan_results").selectAll().orderBy("created_at", "desc");
+  ): Promise<{ results: ScanResultMeta[]; nextCursor: string | null }> {
+    let query = this.db
+      .selectFrom("scan_results")
+      .select([
+        "id", "serial", "email", "url", "status", "checks",
+        "share_visibility", "completed_at", "created_at", "updated_at", "deleted_at",
+      ])
+      .orderBy("created_at", "desc");
 
     // If cursor is provided, fetch records created before the cursor
     if (cursor) {

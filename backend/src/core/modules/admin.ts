@@ -1,6 +1,6 @@
 import { env } from "../../config/index.js";
 import { queueManager } from "../../infrastructure/bullmq/queue-manager.js";
-import { ScanResult } from "../../infrastructure/database/types.js";
+import { ScanResult, ScanResultMeta } from "../../infrastructure/database/types.js";
 import { logger } from "../../infrastructure/logger/index.js";
 import { pdfGenerator } from "../../infrastructure/pdf/index.js";
 import { RedisClient } from "../../infrastructure/redis/redis-client.js";
@@ -326,7 +326,7 @@ export class AdminService {
   /**
    * Transform database ScanResult to SubmissionResponse
    */
-  private transformScanToSubmission(scan: ScanResult): SubmissionResponse {
+  private transformScanToSubmission(scan: ScanResultMeta): SubmissionResponse {
     return {
       id: scan.serial,
       url: scan.url,
