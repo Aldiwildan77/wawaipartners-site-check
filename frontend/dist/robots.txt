@@ -1,0 +1,8 @@
+# robots.txt for SiteCheck
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+
+Sitemap: https://sitecheck.wawaipartners.com/sitemap.xml
