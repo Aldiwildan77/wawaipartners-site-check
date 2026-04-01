@@ -212,14 +212,11 @@ export function SubmissionsPage() {
   const getStatusBadge = (status: Submission['status']) => {
     const statusStyles = {
       running: 'bg-primary/15 text-primary border border-primary/30',
-      completed:
-        'bg-secondary/15 text-secondary border border-secondary/30',
+      completed: 'bg-secondary/15 text-secondary border border-secondary/30',
       failed: 'bg-accent/15 text-accent border border-accent/30',
     };
     return (
-      <span
-        className={`px-2 py-1 text-xs font-medium ${statusStyles[status]}`}
-      >
+      <span className={`px-2 py-1 text-xs font-medium ${statusStyles[status]}`}>
         {status}
       </span>
     );
@@ -249,13 +246,13 @@ export function SubmissionsPage() {
           <button
             ref={exportButtonRef}
             onClick={() => setShowExportModal(!showExportModal)}
-            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-accent hover:text-background'
+            className='px-4 py-2 text-text-primary transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-accent hover:text-background'
           >
             <IoDownloadOutline className='w-4 h-4' />
           </button>
           <button
             onClick={() => fetchSubmissions()}
-            className='px-4 py-2 text-text-primary rounded-lg transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-accent hover:text-background'
+            className='px-4 py-2 text-text-primary transition-colors border border-border bg-transparent flex items-center gap-1 cursor-pointer hover:bg-accent hover:text-background'
           >
             <IoRefreshCircleOutline className='w-4 h-4' />
           </button>
@@ -323,9 +320,7 @@ export function SubmissionsPage() {
       {/* Error */}
       {error && !loading && (
         <div className='p-4 bg-accent/10 border border-accent'>
-          <p className='text-sm text-accent'>
-            Error: {error}
-          </p>
+          <p className='text-sm text-accent'>Error: {error}</p>
         </div>
       )}
 
