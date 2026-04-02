@@ -17,9 +17,9 @@ const sidebarItems: SidebarItem[] = [
   { name: 'Submissions', rel: '/', icon: '📋' },
   { name: 'Emails', rel: '/emails', icon: '📧' },
   // { name: 'AI Usage', rel: '/ai-usage', icon: '🤖' },
-  { name: 'Queues', rel: '/queues', icon: '⚙️' },
-  { name: 'URL Lists', rel: '/url-lists', icon: '🔒' },
-  { name: 'Authenticator', rel: '/totp-setup', icon: '🔑' },
+  // { name: 'Queues', rel: '/queues', icon: '⚙️' },
+  // { name: 'URL Lists', rel: '/url-lists', icon: '🔒' },
+  // { name: 'Authenticator', rel: '/totp-setup', icon: '🔑' },
 ];
 
 export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
