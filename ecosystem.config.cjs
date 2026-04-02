@@ -14,6 +14,16 @@
  *  pm2 monit                                              # live CPU/RAM monitor
  *  pm2 logs                                               # tail all logs
  *
+ * Log rotation — run ONCE on the server after first deploy (uses pm2-logrotate)
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  pm2 install pm2-logrotate
+ *  pm2 set pm2-logrotate:max_size 100M   # rotate when a log file hits 100 MB
+ *  pm2 set pm2-logrotate:retain 3        # keep last 3 rotated files (~3 days)
+ *  pm2 set pm2-logrotate:compress true   # gzip old files — saves ~70% disk space
+ *  pm2 set pm2-logrotate:dateFormat YYYY-MM-DD_HH-mm-ss
+ *  pm2 set pm2-logrotate:rotateInterval '0 0 * * *'  # also rotate daily at midnight
+ *  pm2 set pm2-logrotate:workerInterval 3600          # check every hour
+ *
  * RAM budget at full load (~2.5 GB / 4 GB)
  * ─────────────────────────────────────────────────────────────────────────────
  *  OS + Redis            ~700 MB
@@ -33,9 +43,8 @@ module.exports = {
       name: 'sitecheck-api',
       script: 'dist/cmd/api.js',
       cwd: `${BASE}/public_html/backend`,
-      log_file: `${BASE}/private_html/logs/sitecheck-api.log`,
-      out_file: '/dev/null',   // suppress separate stdout file — merged into log_file
-      error_file: '/dev/null', // suppress separate stderr file — merged into log_file
+      out_file: `${BASE}/private_html/logs/sitecheck-api.log`,
+      error_file: `${BASE}/private_html/logs/sitecheck-api.log`,
       namespace: 'app',
       instances: 1,
       exec_mode: 'cluster',
@@ -57,9 +66,8 @@ module.exports = {
       name: 'sitecheck-worker',
       script: 'dist/cmd/worker.js',
       cwd: `${BASE}/public_html/backend`,
-      log_file: `${BASE}/private_html/logs/sitecheck-worker.log`,
-      out_file: '/dev/null',   // suppress separate stdout file — merged into log_file
-      error_file: '/dev/null', // suppress separate stderr file — merged into log_file
+      out_file: `${BASE}/private_html/logs/sitecheck-worker.log`,
+      error_file: `${BASE}/private_html/logs/sitecheck-worker.log`,
       namespace: 'app',
       instances: 1,          // keep at 1 — 4 GB RAM can't safely run 2 workers with Puppeteer
       exec_mode: 'fork',     // explicit fork — worker is a queue consumer, not an HTTP server
