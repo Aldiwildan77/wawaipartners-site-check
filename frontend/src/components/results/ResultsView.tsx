@@ -35,7 +35,7 @@ export function ResultsView({
   onReset,
   className,
   onPdf,
-  onQueue,
+  // onQueue,
   sharedEvent,
   toolbarSlot,
 }: ResultsViewProps) {
@@ -112,7 +112,7 @@ export function ResultsView({
         <div className='flex flex-col items-start md:items-end gap-1.5 w-full md:w-auto shrink-0'>
           {/* Row 1: Queue, PDF, Raw */}
           <div className='flex items-center gap-1.5 w-full md:w-auto'>
-            {onQueue && (
+            {/* {onQueue && (
               <button
                 onClick={onQueue}
                 className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium'
@@ -134,7 +134,7 @@ export function ResultsView({
                 </svg>
                 Queue
               </button>
-            )}
+            )} */}
             {onPdf && (
               <button
                 onClick={onPdf}

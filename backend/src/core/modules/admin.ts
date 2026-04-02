@@ -42,7 +42,7 @@ export class AdminService {
    * Get submissions with cursor-based pagination
    */
   async getSubmissions(limit: number, cursor?: string): Promise<PaginatedSubmissionsResponse> {
-    const cacheKey = `submissions:${limit}`;
+    const cacheKey = `submissions:${limit}:${cursor ?? ''}`;
 
     const cachedResult = await this.cache?.get(cacheKey);
 

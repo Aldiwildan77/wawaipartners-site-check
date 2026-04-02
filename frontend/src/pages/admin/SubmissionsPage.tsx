@@ -241,6 +241,9 @@ export function SubmissionsPage() {
           <p className='text-sm text-text-primary mt-1'>
             View and manage website submissions
           </p>
+          <p className='text-xs text-text-secondary mt-1'>
+            Large datasets may take a few minutes to load.
+          </p>
         </div>
         <div className='flex items-center gap-2 relative'>
           <button
