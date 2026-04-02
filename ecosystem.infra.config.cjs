@@ -24,6 +24,7 @@ module.exports = {
     {
       // VictoriaMetrics — time-series storage, listens on 127.0.0.1:8428
       // Pre-requisite: mkdir -p <BASE>/private_html/victoria-metrics-data
+      //                mkdir -p <BASE>/private_html/logs
       // Dashboard JSON files live in <BASE>/private_html/victoriametrics/dashboards/
       name: 'victoria-metrics',
       script: `${BASE}/private_html/victoria-metrics`,
@@ -53,6 +54,7 @@ module.exports = {
       script: `${BASE}/private_html/vmagent`,
       args: [
         `-promscrape.config=${BASE}/private_html/victoriametrics/scrape.yml`,
+        `-remoteWrite.tmpDataPath=${BASE}/private_html/vmagent-remotewrite-data`,
         '-remoteWrite.url=http://localhost:8428/api/v1/write',
         ...(process.env.GRAFANA_REMOTE_WRITE_URL ? [
           `-remoteWrite.url=${process.env.GRAFANA_REMOTE_WRITE_URL}`,
