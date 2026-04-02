@@ -34,6 +34,8 @@ module.exports = {
       script: 'dist/cmd/api.js',
       cwd: `${BASE}/public_html/backend`,
       log_file: `${BASE}/private_html/logs/sitecheck-api.log`,
+      out_file: '/dev/null',   // suppress separate stdout file — merged into log_file
+      error_file: '/dev/null', // suppress separate stderr file — merged into log_file
       namespace: 'app',
       instances: 1,
       exec_mode: 'cluster',
@@ -56,6 +58,8 @@ module.exports = {
       script: 'dist/cmd/worker.js',
       cwd: `${BASE}/public_html/backend`,
       log_file: `${BASE}/private_html/logs/sitecheck-worker.log`,
+      out_file: '/dev/null',   // suppress separate stdout file — merged into log_file
+      error_file: '/dev/null', // suppress separate stderr file — merged into log_file
       namespace: 'app',
       instances: 1,          // keep at 1 — 4 GB RAM can't safely run 2 workers with Puppeteer
       exec_mode: 'fork',     // explicit fork — worker is a queue consumer, not an HTTP server
