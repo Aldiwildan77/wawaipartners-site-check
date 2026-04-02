@@ -367,11 +367,7 @@ function ResendModal({ id, defaultEmail, onClose }: ResendModalProps) {
                 />
               </div>
 
-              {error && (
-                <p className='text-xs text-accent'>
-                  {error}
-                </p>
-              )}
+              {error && <p className='text-xs text-accent'>{error}</p>}
 
               <div className='flex items-center gap-2'>
                 <button
@@ -481,73 +477,69 @@ export function SubmissionDetailPage() {
 
   const getStatusBadge = (status: SubmissionMeta['status']) => {
     const styles = {
-      pending:
-        'bg-accent/10 text-accent border border-accent/20',
+      pending: 'bg-accent/10 text-accent border border-accent/20',
       running: 'bg-primary/15 text-primary border border-primary/30',
-      completed:
-        'bg-secondary/15 text-secondary border border-secondary/30',
+      completed: 'bg-secondary/15 text-secondary border border-secondary/30',
       failed: 'bg-accent/15 text-accent border border-accent/30',
     };
     return (
-      <span
-        className={`px-3 py-1 text-sm font-medium ${styles[status]}`}
-      >
+      <span className={`px-3 py-1 text-sm font-medium ${styles[status]}`}>
         {status}
       </span>
     );
   };
 
   // Admin toolbar buttons — injected into ResultsView row 2
-  const adminToolbar = meta ? (
-    <>
-      <button
-        onClick={() => setShowShare(true)}
-        title='Share settings'
-        className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium'
-      >
-        <svg
-          width='13'
-          height='13'
-          viewBox='0 0 24 24'
-          fill='none'
-          stroke='currentColor'
-          strokeWidth='2'
-          strokeLinecap='round'
-          strokeLinejoin='round'
-        >
-          <circle cx='18' cy='5' r='3' />
-          <circle cx='6' cy='12' r='3' />
-          <circle cx='18' cy='19' r='3' />
-          <line x1='8.59' y1='13.51' x2='15.42' y2='17.49' />
-          <line x1='15.41' y1='6.51' x2='8.59' y2='10.49' />
-        </svg>
-        Share
-      </button>
+  // const adminToolbar = meta ? (
+  //   <>
+  //     <button
+  //       onClick={() => setShowShare(true)}
+  //       title='Share settings'
+  //       className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium'
+  //     >
+  //       <svg
+  //         width='13'
+  //         height='13'
+  //         viewBox='0 0 24 24'
+  //         fill='none'
+  //         stroke='currentColor'
+  //         strokeWidth='2'
+  //         strokeLinecap='round'
+  //         strokeLinejoin='round'
+  //       >
+  //         <circle cx='18' cy='5' r='3' />
+  //         <circle cx='6' cy='12' r='3' />
+  //         <circle cx='18' cy='19' r='3' />
+  //         <line x1='8.59' y1='13.51' x2='15.42' y2='17.49' />
+  //         <line x1='15.41' y1='6.51' x2='8.59' y2='10.49' />
+  //       </svg>
+  //       Share
+  //     </button>
 
-      {meta.status === 'completed' && (
-        <button
-          onClick={() => setShowResend(true)}
-          title='Resend results email'
-          className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium'
-        >
-          <svg
-            width='13'
-            height='13'
-            viewBox='0 0 24 24'
-            fill='none'
-            stroke='currentColor'
-            strokeWidth='2'
-            strokeLinecap='round'
-            strokeLinejoin='round'
-          >
-            <path d='M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z' />
-            <polyline points='22,6 12,13 2,6' />
-          </svg>
-          Resend
-        </button>
-      )}
-    </>
-  ) : null;
+  //     {meta.status === 'completed' && (
+  //       <button
+  //         onClick={() => setShowResend(true)}
+  //         title='Resend results email'
+  //         className='flex flex-1 md:flex-none items-center justify-center gap-1.5 px-2.5 py-1.5 border border-border bg-background hover:bg-border/50 text-text-primary hover:text-text-primary transition-colors text-xs font-medium'
+  //       >
+  //         <svg
+  //           width='13'
+  //           height='13'
+  //           viewBox='0 0 24 24'
+  //           fill='none'
+  //           stroke='currentColor'
+  //           strokeWidth='2'
+  //           strokeLinecap='round'
+  //           strokeLinejoin='round'
+  //         >
+  //           <path d='M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z' />
+  //           <polyline points='22,6 12,13 2,6' />
+  //         </svg>
+  //         Resend
+  //       </button>
+  //     )}
+  //   </>
+  // ) : null;
 
   // ── Loading skeleton ────────────────────────────────────────────────────────
   if (metaLoading) {
@@ -570,10 +562,7 @@ export function SubmissionDetailPage() {
               <div className='animate-pulse bg-border rounded h-3 w-28' />
               <div className='flex gap-2'>
                 {[1, 2, 3].map((i) => (
-                  <div
-                    key={i}
-                    className='animate-pulse bg-border h-7 w-24'
-                  />
+                  <div key={i} className='animate-pulse bg-border h-7 w-24' />
                 ))}
               </div>
             </div>
@@ -802,7 +791,7 @@ export function SubmissionDetailPage() {
                     adminPath(`/queues?queue=sitecheck-crawl&scanId=${id}`),
                   )
                 }
-                toolbarSlot={adminToolbar}
+                toolbarSlot={null} // adminToolbar
               />
               {showPdf && (
                 <PdfReportModal
