@@ -18,7 +18,7 @@ export class AdminService {
      * Get submissions with cursor-based pagination
      */
     async getSubmissions(limit, cursor) {
-        const cacheKey = `submissions:${limit}`;
+        const cacheKey = `submissions:${limit}:${cursor ?? ''}`;
         const cachedResult = await this.cache?.get(cacheKey);
         if (cachedResult) {
             logger.debug("[AdminService] Cache hit for submissions");
