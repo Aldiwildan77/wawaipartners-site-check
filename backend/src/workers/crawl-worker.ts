@@ -51,6 +51,9 @@ export class CrawlWorker extends BaseWorker<CrawlJobPayload, CrawlJobResult> {
       crawlQueueName,
       {
         concurrency,
+        // Crawls with AI checks can take several minutes — raise the lock
+        // duration so BullMQ doesn't mark a slow-but-running job as stalled.
+        lockDuration: 10 * 60 * 1000, // 10 minutes
         limiter: {
           max: 5,
           duration: 1000, // 5 crawls per second max

@@ -5,8 +5,8 @@ Description=VictoriaMetrics Agent
 After=network.target
 
 [Service]
-ExecStart=/home/master/applications/cvgzhcgjfh/private_html/vmagent \
-  -promscrape.config=/home/master/applications/cvgzhcgjfh/private_html/victoriametrics/scrape.yml \
+ExecStart=/home/master/applications/ncjgwbxanu/private_html/vmagent \
+  -promscrape.config=/home/master/applications/ncjgwbxanu/private_html/victoriametrics/scrape.yml \
   -remoteWrite.url=http://localhost:8428/api/v1/write
 Restart=always
 RestartSec=5

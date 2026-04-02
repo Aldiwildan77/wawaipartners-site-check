@@ -5,8 +5,8 @@ Description=VictoriaMetrics
 After=network.target
 
 [Service]
-ExecStart=/home/master/applications/cvgzhcgjfh/private_html/victoria-metrics \
-  -storageDataPath=/home/master/applications/cvgzhcgjfh/private_html/victoria-metrics-data \
+ExecStart=/home/master/applications/ncjgwbxanu/private_html/victoria-metrics \
+  -storageDataPath=/home/master/applications/ncjgwbxanu/private_html/victoria-metrics-data \
   -httpListenAddr=127.0.0.1:8428 \
   -retentionPeriod=14d
 Restart=always

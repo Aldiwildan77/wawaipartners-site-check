@@ -5,43 +5,54 @@
  * Reload:  pm2 reload ecosystem.infra.config.cjs
  * Stop:    pm2 stop ecosystem.infra.config.cjs
  * Save:    pm2 save   (persist across reboots via pm2 startup)
+ *
+ * Grafana Cloud remote-write (optional)
+ * ─────────────────────────────────────────────────────────────────────────────
+ * Set these env vars on the server BEFORE starting/restarting vmagent.
+ * They are read at PM2 config-parse time, so a plain "pm2 reload" is not
+ * enough — use "pm2 restart --update-env vmagent" after changing them.
+ *
+ *   export GRAFANA_REMOTE_WRITE_URL=https://prometheus-prod-XX.grafana.net/api/prom/push
+ *   export GRAFANA_USERNAME=123456
+ *   export GRAFANA_PASSWORD=glc_eyJ...
  */
 
-const BASE = '/home/master/applications/cvgzhcgjfh/private_html';
+const BASE = '/home/master/applications/ncjgwbxanu';
 
 module.exports = {
   apps: [
     {
       // VictoriaMetrics — time-series storage, listens on 127.0.0.1:8428
-      // Pre-requisite: mkdir -p <BASE>/victoria-metrics-data
-      // Dashboard JSON files live in <BASE>/victoriametrics/dashboards/
+      // Pre-requisite: mkdir -p <BASE>/private_html/victoria-metrics-data
+      // Dashboard JSON files live in <BASE>/private_html/victoriametrics/dashboards/
       name: 'victoria-metrics',
-      script: `${BASE}/victoria-metrics`,
+      script: `${BASE}/private_html/victoria-metrics`,
       args: [
-        `-storageDataPath=${BASE}/victoria-metrics-data`,
+        `-storageDataPath=${BASE}/private_html/victoria-metrics-data`,
         '-httpListenAddr=127.0.0.1:8428',
         '-retentionPeriod=14d',
-        `-vmui.customDashboardsPath=${BASE}/victoriametrics/dashboards`,
+        `-vmui.customDashboardsPath=${BASE}/private_html/victoriametrics/dashboards`,
       ],
       cwd: BASE,
+      log_file: `${BASE}/logs/victoria-metrics.log`,
       namespace: 'infra',
       instances: 1,
       exec_mode: 'fork',
       kill_timeout: 10000,
       max_memory_restart: '200M',
       autorestart: true,
+      merge_logs: true,
+      time: true,
     },
     {
       // vmagent — scrapes metrics targets and remote-writes to VictoriaMetrics + Grafana Cloud
+      // NOTE: GRAFANA_* vars are evaluated at config-parse time.
+      //       Use "pm2 restart --update-env vmagent" after changing them.
       name: 'vmagent',
-      script: `${BASE}/vmagent`,
+      script: `${BASE}/private_html/vmagent`,
       args: [
-        `-promscrape.config=${BASE}/victoriametrics/scrape.yml`,
+        `-promscrape.config=${BASE}/private_html/victoriametrics/scrape.yml`,
         '-remoteWrite.url=http://localhost:8428/api/v1/write',
-        // Grafana Cloud (optional) — set these env vars on the server, then reload vmagent
-        // export GRAFANA_REMOTE_WRITE_URL=https://prometheus-prod-XX.grafana.net/api/prom/push
-        // export GRAFANA_USERNAME=123456
-        // export GRAFANA_PASSWORD=glc_eyJ...
         ...(process.env.GRAFANA_REMOTE_WRITE_URL ? [
           `-remoteWrite.url=${process.env.GRAFANA_REMOTE_WRITE_URL}`,
           `-remoteWrite.basicAuth.username=${process.env.GRAFANA_USERNAME}`,
@@ -49,12 +60,15 @@ module.exports = {
         ] : []),
       ],
       cwd: BASE,
+      log_file: `${BASE}/logs/vmagent.log`,
       namespace: 'infra',
       instances: 1,
       exec_mode: 'fork',
       kill_timeout: 10000,
       max_memory_restart: '100M',
       autorestart: true,
+      merge_logs: true,
+      time: true,
     },
   ],
 };

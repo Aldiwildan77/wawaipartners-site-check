@@ -259,11 +259,21 @@ If no significant issues are found, return {"issues": []}.`;
       return { issues: [], metrics };
     }
 
-    const result = JSON.parse(jsonMatch[0]);
+    let result: { issues?: unknown[] };
+    try {
+      result = JSON.parse(jsonMatch[0]);
+    } catch {
+      // LLM occasionally returns invalid JSON (e.g. single-quoted CSS selectors).
+      // Log as warning and skip AI issues rather than failing the whole crawl.
+      logger.warn("[content-checker] LLM returned unparseable JSON, skipping AI issues", {
+        content_preview: jsonMatch[0].substring(0, 200),
+      });
+      return { issues: [], metrics };
+    }
     logger.info("[content-checker] LLM parsed result", {
       issues_found: result.issues?.length ?? 0,
     });
-    return { issues: result.issues || [], metrics };
+    return { issues: (result.issues as ContentIssue[]) || [], metrics };
   } catch (err) {
     const llmDuration = Date.now() - llmStart;
     logger.error("[content-checker] Error calling OpenRouter", {
