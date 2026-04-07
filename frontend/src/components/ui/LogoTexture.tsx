@@ -9,12 +9,7 @@ function LogoTexture() {
     >
       <div className='flex flex-col items-center justify-center w-32'>
         <img
-          src='/images/logo/WhiteTexture_01.png'
-          alt='Wawai Partners Icon'
-          className='w-full h-full'
-        />
-        <img
-          src='/images/logo/WhiteTexture_02.png'
+          src='/images/logo/webp/White/Wawai Textured Stack Logo White.webp'
           alt='Wawai Partners Icon'
           className='w-full h-full'
         />
