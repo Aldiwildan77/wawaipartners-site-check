@@ -314,7 +314,9 @@ export function URLListPage() {
       {/* Header */}
       <div className='flex items-center justify-between'>
         <div>
-          <h1 className='text-3xl font-bold text-text-primary'>URL Lists</h1>
+          <h1 className='font-display text-3xl font-bold text-text-primary'>
+            URL Lists
+          </h1>
           <p className='text-sm text-text-primary mt-1'>
             Manage whitelist and blacklist entries for automatic scan results
           </p>

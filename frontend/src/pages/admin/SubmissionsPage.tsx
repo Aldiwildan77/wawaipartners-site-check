@@ -237,7 +237,9 @@ export function SubmissionsPage() {
       {/* Header */}
       <div className='flex items-center justify-between'>
         <div>
-          <h1 className='text-3xl font-bold text-text-primary'>Submissions</h1>
+          <h1 className='font-display text-3xl font-bold text-text-primary'>
+            Submissions
+          </h1>
           <p className='text-sm text-text-primary mt-1'>
             View and manage website submissions
           </p>

@@ -61,7 +61,7 @@ export function ScanForm({
 
       {/* Header */}
       <div className='text-center space-y-2 md:space-y-4 animate-slide-down'>
-        <h1 className='text-2xl md:text-3xl lg:text-4xl font-bold text-background'>
+        <h1 className='font-display text-2xl md:text-3xl lg:text-4xl font-bold text-background'>
           Web Page Counter & QA Assistant
         </h1>
         <p className='text-background text-sm md:text-lg max-w-xl mx-auto px-2'>

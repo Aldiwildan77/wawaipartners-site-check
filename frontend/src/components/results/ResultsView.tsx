@@ -97,14 +97,14 @@ export function ResultsView({
       {/* Header */}
       <div className='mb-6 md:mb-8 animate-slide-down flex flex-col md:flex-row md:items-start md:justify-between gap-3 md:gap-x-4'>
         <div className='min-w-0 flex-1'>
-          <h2 className='text-lg md:text-2xl text-text-primary font-semibold mb-2'>
+          <h2 className='font-display text-lg md:text-2xl text-background font-semibold mb-2'>
             Quality Check Results
           </h2>
-          <p className='text-xs md:text-sm text-text-primary/80 break-all'>
+          <p className='text-xs md:text-sm text-background/80 break-all'>
             {url}
           </p>
           {formattedDate && (
-            <p className='text-[10px] md:text-xs text-text-primary/60 mt-1'>
+            <p className='text-[10px] md:text-xs text-background/60 mt-1'>
               Scanned on {formattedDate}
             </p>
           )}

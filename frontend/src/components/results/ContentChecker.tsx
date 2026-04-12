@@ -138,7 +138,7 @@ export function ContentChecker({ report }: ContentCheckerProps) {
               <h4 className='text-sm font-medium text-text-primary'>
                 Content Issues:
               </h4>
-              <div className='space-y-4 max-h-[36rem] overflow-y-auto pr-1'>
+              <div className='space-y-4 max-h-144 overflow-y-auto pr-1'>
                 {groups.map((group) => (
                   <div key={group.pageUrl} className='space-y-2'>
                     <div className='flex items-center gap-2'>

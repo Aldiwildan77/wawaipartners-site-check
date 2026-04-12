@@ -211,7 +211,9 @@ export function EmailsPage() {
       {/* Header */}
       <div className='flex items-center justify-between'>
         <div>
-          <h1 className='text-3xl font-bold text-text-primary'>Email List</h1>
+          <h1 className='font-display text-3xl font-bold text-text-primary'>
+            Email List
+          </h1>
           <p className='text-sm text-text-primary mt-1'>
             Unique emails from all submissions
           </p>
@@ -294,9 +296,7 @@ export function EmailsPage() {
       {/* Error */}
       {error && !loading && (
         <div className='p-4 bg-accent/10 border border-accent'>
-          <p className='text-sm text-accent'>
-            Error: {error}
-          </p>
+          <p className='text-sm text-accent'>Error: {error}</p>
         </div>
       )}
 

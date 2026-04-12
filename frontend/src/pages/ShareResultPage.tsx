@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router-dom';
-import { Footer } from '../components/Footer';
-import { Header } from '../components/Header';
 import { ResultsView } from '../components/results';
+import { LogoTexture } from '../components/ui/LogoTexture';
 import type { CrawlResult } from '../lib/api';
 
 type ShareState =
@@ -19,6 +18,14 @@ type ShareState =
       shareVisibility: 'unlisted' | 'public';
       result: CrawlResult;
     };
+
+function FooterSimple() {
+  return (
+    <div className='flex flex-1 w-full h-full items-start justify-center -mt-10 mb-4'>
+      <LogoTexture />
+    </div>
+  );
+}
 
 export function ShareResultPage() {
   const { id } = useParams<{ id: string }>();
@@ -69,7 +76,6 @@ export function ShareResultPage() {
   if (state.kind === 'loading') {
     return (
       <div className='min-h-screen bg-primary text-background flex flex-col'>
-        <Header />
         <div className='grow flex items-center justify-center pt-24 pb-8'>
           <div className='w-full max-w-4xl space-y-6 px-4'>
             {[1, 2, 3].map((i) => (
@@ -84,7 +90,7 @@ export function ShareResultPage() {
             ))}
           </div>
         </div>
-        <Footer />
+        <FooterSimple />
       </div>
     );
   }
@@ -95,11 +101,10 @@ export function ShareResultPage() {
         <Helmet>
           <meta name='robots' content='noindex, nofollow' />
         </Helmet>
-        <Header />
         <div className='grow flex items-center justify-center px-4'>
           <div className='text-center max-w-md'>
             <div className='text-5xl mb-6'>🔒</div>
-            <h2 className='text-2xl font-bold text-background mb-2'>
+            <h2 className='font-display text-2xl font-bold text-background mb-2'>
               This report is private
             </h2>
             <p className='text-background/80 mb-8'>
@@ -113,7 +118,7 @@ export function ShareResultPage() {
             </Link>
           </div>
         </div>
-        <Footer />
+        <FooterSimple />
       </div>
     );
   }
@@ -124,7 +129,6 @@ export function ShareResultPage() {
         <Helmet>
           <meta name='robots' content='noindex, nofollow' />
         </Helmet>
-        <Header />
         <div className='grow flex items-center justify-center px-4'>
           <div className='text-center max-w-md'>
             <div className='text-5xl mb-6'>🔍</div>
@@ -142,7 +146,7 @@ export function ShareResultPage() {
             </Link>
           </div>
         </div>
-        <Footer />
+        <FooterSimple />
       </div>
     );
   }
@@ -153,7 +157,6 @@ export function ShareResultPage() {
         <Helmet>
           <meta name='robots' content='noindex, nofollow' />
         </Helmet>
-        <Header />
         <div className='grow flex items-center justify-center px-4'>
           <div className='text-center max-w-md'>
             <div className='text-5xl mb-6'>⚠️</div>
@@ -171,7 +174,7 @@ export function ShareResultPage() {
             </Link>
           </div>
         </div>
-        <Footer />
+        <FooterSimple />
       </div>
     );
   }
@@ -197,8 +200,6 @@ export function ShareResultPage() {
         </Helmet>
       )}
 
-      <Header />
-
       <div className='grow flex flex-col items-center justify-center pt-24 pb-8'>
         <ResultsView
           url={url}
@@ -208,7 +209,7 @@ export function ShareResultPage() {
         />
       </div>
 
-      <Footer />
+      <FooterSimple />
     </div>
   );
 }

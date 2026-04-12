@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Breadcrumb } from '../../components/admin/Breadcrumb';
-import { ResultsView } from '../../components/results';
+import { ResultsViewAdmin } from '../../components/results';
 import { PdfReportModal } from '../../components/results/PdfReportModal';
 import { adminPath } from '../../config/domains';
 import type { CrawlResult } from '../../lib/api';
@@ -603,7 +603,7 @@ export function SubmissionDetailPage() {
       <div className='bg-background border border-border p-6'>
         <div className='flex items-start justify-between mb-4'>
           <div className='flex-1'>
-            <h1 className='text-3xl font-bold text-text-primary mb-2'>
+            <h1 className='font-display text-3xl font-bold text-text-primary mb-2'>
               Submission Details
             </h1>
             <a
@@ -779,7 +779,7 @@ export function SubmissionDetailPage() {
         <>
           {result && (
             <>
-              <ResultsView
+              <ResultsViewAdmin
                 url={meta.url}
                 result={result}
                 checks={meta.checks}

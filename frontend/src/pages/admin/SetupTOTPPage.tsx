@@ -129,7 +129,7 @@ export function SetupTOTPPage() {
           <div className='inline-flex items-center justify-center w-16 h-16 bg-primary mb-4'>
             <span className='text-3xl'>🔑</span>
           </div>
-          <h1 className='text-2xl font-bold text-text-primary mb-2'>
+          <h1 className='font-display text-2xl font-bold text-text-primary mb-2'>
             Authenticator Setup
           </h1>
           <p className='text-sm text-text-primary'>{stepSubtitle[step]}</p>

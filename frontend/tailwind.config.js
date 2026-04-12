@@ -7,16 +7,29 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["Iosevka Charon", "system-ui", "sans-serif"],
+        display: ["TAY Flapjack", "system-ui", "sans-serif"],
+        mono: ["TAY Wingman", "Cascadia Code", "ui-monospace", "monospace"],
+      },
       colors: {
-        background: "hsl(var(--background))",
-        surface: "hsl(var(--surface))",
-        border: "hsl(var(--border))",
-        "text-primary": "hsl(var(--text-primary))",
-        "text-secondary": "hsl(var(--text-secondary))",
+        background: "#f7f2ed",
+        surface: "#ffffff",
+        border: "#d7d2cc",
+        "text-primary": "#424242",
+        "text-secondary": "#757575",
         primary: {
-          DEFAULT: "hsl(var(--primary))",
-          hover: "hsl(var(--primary-hover))",
-          subtle: "hsl(var(--primary-subtle))",
+          DEFAULT: "#0d7575",
+          hover: "#0a5c5c",
+          subtle: "#e0f7f7",
+        },
+        accent: {
+          DEFAULT: "#b6573d",
+          subtle: "#f9ebe6",
+        },
+        secondary: {
+          DEFAULT: "#7c9b70",
+          subtle: "#ecf1ea",
         },
       },
       keyframes: {
