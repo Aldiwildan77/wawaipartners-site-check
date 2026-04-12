@@ -53,18 +53,18 @@
   --radius-2xl: 1.25rem;
   --radius-3xl: 1.5rem;
 
-  --color-background: hsl(34 18% 92%); /* #eeebe7 warm cream */
-  --color-surface: hsl(0 0% 100%); /* white cards */
-  --color-border: hsl(34 12% 82%); /* #d7d2cc light taupe */
-  --color-text-primary: hsl(0 0% 26%); /* #424242 charcoal */
-  --color-text-secondary: hsl(0 0% 46%);
-  --color-primary: hsl(180 80% 25%); /* #0D7575 teal */
-  --color-primary-hover: hsl(180 80% 20%);
-  --color-primary-subtle: hsl(180 55% 93%);
-  --color-accent: hsl(13 50% 48%); /* #B6573D terracotta */
-  --color-accent-subtle: hsl(13 55% 93%);
-  --color-secondary: hsl(103 18% 52%); /* #7C9B70 sage green */
-  --color-secondary-subtle: hsl(103 20% 93%);
+  --color-background: #f7f2ed; /* #F7F2ED or hsl(30 38% 95%) warm cream */
+  --color-surface: #ffffff; /* white cards */
+  --color-border: #d7d2cc; /* #d7d2cc light taupe */
+  --color-text-primary: #424242; /* #424242 or hsl(0 0% 26%) charcoal */
+  --color-text-secondary: #757575; /* #757575 or hsl(0 0% 46%) medium gray */
+  --color-primary: #0d7575; /* #0D7575 or hsl(180 80% 25%) teal */
+  --color-primary-hover: #0a5c5c; /* #0A5C5C or hsl(180 80% 20%) */
+  --color-primary-subtle: #e0f7f7; /* #E0F7F7 or hsl(180 55% 93%) */
+  --color-accent: #b6573d; /* #B6573D or hsl(13 50% 48%) terracotta */
+  --color-accent-subtle: #f9ebe6; /* #F9EBE6 or hsl(13 55% 93%) */
+  --color-secondary: #7c9b70; /* #7C9B70 or hsl(103 18% 52%)sage green */
+  --color-secondary-subtle: #ecf1ea; /* #ECF1EA or hsl(103 20% 93%) */
 
   /* Toast colors - Light mode */
   --toast-success-bg: hsl(103 25% 93%); /* sage green tint */
@@ -195,7 +195,8 @@ samp,
  * brightness(0) normalises any original colours to black,
  * then the chain re-colours to the target hue. */
 .icon-active {
-  filter: brightness(0) saturate(100%) invert(55%) sepia(20%) saturate(450%) hue-rotate(73deg);
+  filter: brightness(0) saturate(100%) invert(55%) sepia(20%) saturate(450%)
+    hue-rotate(73deg);
 }
 
 .handy-border {
@@ -205,20 +206,45 @@ samp,
   --_hb-width: 2px;
 }
 
-.handy-border.border-border        { --_hb-color: var(--color-border); }
-.handy-border.border-text-primary  { --_hb-color: var(--color-text-primary); }
-.handy-border.border-background    { --_hb-color: var(--color-background); }
-.handy-border.border-primary       { --_hb-color: var(--color-primary); }
-.handy-border.border-accent        { --_hb-color: var(--color-accent); }
-.handy-border.border-secondary     { --_hb-color: var(--color-secondary); }
+.handy-border.border-border {
+  --_hb-color: var(--color-border);
+}
+.handy-border.border-text-primary {
+  --_hb-color: var(--color-text-primary);
+}
+.handy-border.border-background {
+  --_hb-color: var(--color-background);
+}
+.handy-border.border-primary {
+  --_hb-color: var(--color-primary);
+}
+.handy-border.border-accent {
+  --_hb-color: var(--color-accent);
+}
+.handy-border.border-secondary {
+  --_hb-color: var(--color-secondary);
+}
 
-.handy-border.toast-success { --_hb-color: var(--toast-success-border); border-color: transparent; }
-.handy-border.toast-info    { --_hb-color: var(--toast-info-border);    border-color: transparent; }
-.handy-border.toast-warning { --_hb-color: var(--toast-warning-border); border-color: transparent; }
-.handy-border.toast-error   { --_hb-color: var(--toast-error-border);   border-color: transparent; }
+.handy-border.toast-success {
+  --_hb-color: var(--toast-success-border);
+  border-color: transparent;
+}
+.handy-border.toast-info {
+  --_hb-color: var(--toast-info-border);
+  border-color: transparent;
+}
+.handy-border.toast-warning {
+  --_hb-color: var(--toast-warning-border);
+  border-color: transparent;
+}
+.handy-border.toast-error {
+  --_hb-color: var(--toast-error-border);
+  border-color: transparent;
+}
 
-.handy-border.border { --_hb-width: 1px; }
-
+.handy-border.border {
+  --_hb-width: 1px;
+}
 
 .handy-border::before {
   content: '';
