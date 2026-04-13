@@ -1,3 +1,4 @@
+import { env } from "../../config/index.js";
 /**
  * Generate scan result email (compact version with PDF attachment expected)
  */
@@ -19,6 +20,11 @@ Thank you for using SiteCheck.
 
 The analysis of the URL you submitted (${url}) has been completed.
 Please find the full result and summary attached in the PDF file.
+
+You can also view your results online at:
+https://sitecheck.wawaipartners.com/result/${data.serial}
+
+Note: This link will expire after ${env.RESULT_RETENTION_DAYS} days. The attached PDF can be downloaded and kept for your permanent records.
 
 If you have any questions or need further assistance, feel free to contact joncoss@wawaipartners.com
 
@@ -116,6 +122,10 @@ https://sitecheck.wawaipartners.com
           </a>
         </p>
       </div>
+
+      <p style="font-size: 13px; color: #6b7280; background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px 16px; margin: 0 0 16px 0;">
+        ⏳ <strong>Note:</strong> This results link will expire after ${env.RESULT_RETENTION_DAYS} days. The attached PDF can be downloaded and kept for your permanent records.
+      </p>
 
       <p>If you have any questions or need further assistance, feel free to contact <a href="mailto:joncoss@wawaipartners.com">joncoss@wawaipartners.com</a></p>
     </div>
