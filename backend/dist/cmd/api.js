@@ -155,6 +155,7 @@ async function startApiServer() {
     });
     const admin = new AdminHandler(adminService, mailer, app, env.ADMIN_EMAILS, auth, aiUsageService, urlListService);
     await app.register(scan.handleScan.bind(scan));
+    await app.register(scan.handleGetScanMeta.bind(scan));
     await app.register(scan.handleGetScanStatus.bind(scan));
     await app.register(scan.handleGetScanResult.bind(scan));
     await app.register(scan.handleSubmitEmailScan.bind(scan));
