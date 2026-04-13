@@ -132,10 +132,28 @@ async function fetchWithPuppeteer(
       Object.defineProperty(navigator, "webdriver", { get: () => undefined });
     });
 
-    const response = await page.goto(url, {
-      waitUntil: "domcontentloaded",
-      timeout: timeoutMs,
-    });
+    let response;
+    try {
+      response = await page.goto(url, {
+        waitUntil: "domcontentloaded",
+        timeout: timeoutMs,
+      });
+    } catch (navErr: any) {
+      const isTimeout =
+        navErr?.name === "TimeoutError" || navErr?.message?.includes("Navigation timeout");
+      if (isTimeout) {
+        // Page may have partial content loaded — attempt recovery before giving up
+        const partial = await page.content().catch(() => "");
+        if (partial.length > 500) {
+          logger.warn("[fetcher] Puppeteer navigation timed out, using partial content", {
+            url,
+            length: partial.length,
+          });
+          return partial;
+        }
+      }
+      throw navErr;
+    }
 
     if (response && !response.ok()) {
       const status = response.status();

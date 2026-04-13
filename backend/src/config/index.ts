@@ -18,7 +18,7 @@ const envSchema = z.object({
     .default("none"),
 
   MAX_PAGES: z.string().transform(Number).default(50),
-  SCAN_TIMEOUT_MS: z.string().transform(Number).default(15000),
+  SCAN_TIMEOUT_MS: z.string().transform(Number).default(30000),
   CONTENT_TEXT_LIMIT: z.string().transform(Number).default(12000),
   CONTENT_CHECK_MAX_PAGES: z.string().transform(Number).default(5),
 
