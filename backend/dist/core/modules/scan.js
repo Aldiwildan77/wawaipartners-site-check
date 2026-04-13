@@ -184,6 +184,7 @@ export class ScanService {
                 return {
                     serial: scan.serial,
                     url: scan.url,
+                    email: scan.email,
                     status: scan.status,
                     checks,
                     completedAt,
@@ -194,11 +195,12 @@ export class ScanService {
             catch (err) {
                 logger.error("[ScanService] Error getting scan meta job info", err);
             }
-            return { serial: scan.serial, url: scan.url, status: scan.status, checks, completedAt };
+            return { serial: scan.serial, url: scan.url, email: scan.email, status: scan.status, checks, completedAt };
         }
         return {
             serial: scan.serial,
             url: scan.url,
+            email: scan.email,
             status: scan.status,
             checks,
             completedAt,

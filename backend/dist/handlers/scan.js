@@ -105,6 +105,7 @@ class ScanHandler {
                     200: z.object({
                         serial: z.string(),
                         url: z.string(),
+                        email: z.string().optional(),
                         status: z.enum(["pending", "running", "completed", "failed"]),
                         checks: z.array(z.string()),
                         completedAt: z.string(),
