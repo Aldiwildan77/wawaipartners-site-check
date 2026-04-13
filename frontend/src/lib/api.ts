@@ -110,6 +110,7 @@ export interface ScanMetaResponse {
   completedAt: string;
   progress?: number;
   queueLength?: number;
+  email?: string;
 }
 
 export interface ScanResultResponse {

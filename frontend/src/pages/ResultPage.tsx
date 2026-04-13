@@ -10,6 +10,7 @@ import {
   getScanResult,
   getScanStatus,
   ScanNotFoundError,
+  startScan,
   type CrawlResult,
   type ScanResultResponse,
 } from '../lib/api';
@@ -26,7 +27,7 @@ type PageState =
     }
   | { phase: 'loading-results' }
   | { phase: 'ready'; result: ScanResultResponse & { result: CrawlResult } }
-  | { phase: 'expired' }
+  | { phase: 'expired'; url: string; checks: string[]; email?: string }
   | { phase: 'error'; message: string };
 
 export function ResultPage() {
@@ -101,11 +102,13 @@ export function ResultPage() {
 
     let cancelled = false;
 
-    const loadResult = async () => {
+    type ScanOrigin = { url: string; checks: string[]; email?: string };
+
+    const loadResult = async (origin: ScanOrigin) => {
       const data = await getScanResult(id);
       if (cancelled) return;
       if (!data.result) {
-        setState({ phase: 'expired' });
+        setState({ phase: 'expired', ...origin });
         return;
       }
       setState({
@@ -114,7 +117,7 @@ export function ResultPage() {
       });
     };
 
-    const pollStatus = async (): Promise<boolean> => {
+    const pollStatus = async (origin: ScanOrigin): Promise<boolean> => {
       try {
         const status = await getScanStatus(id);
         if (cancelled) return true;
@@ -125,7 +128,7 @@ export function ResultPage() {
             clearInterval(pollRef.current);
             pollRef.current = null;
           }
-          await loadResult();
+          await loadResult(origin);
           return true;
         }
 
@@ -175,9 +178,15 @@ export function ResultPage() {
         const meta = await getScanMeta(id);
         if (cancelled) return;
 
+        const origin: ScanOrigin = {
+          url: meta.url,
+          checks: meta.checks,
+          email: meta.email,
+        };
+
         if (meta.status === 'completed') {
           setState({ phase: 'loading-results' });
-          await loadResult();
+          await loadResult(origin);
         } else if (meta.status === 'failed') {
           setState({
             phase: 'error',
@@ -187,15 +196,15 @@ export function ResultPage() {
         } else {
           setState({
             phase: 'scanning',
-            url: meta.url,
-            checks: meta.checks,
+            url: origin.url,
+            checks: origin.checks,
             scanStatus: meta.status,
             progress: meta.progress ?? 0,
             queueLength: meta.queueLength,
           });
-          const done = await pollStatus();
+          const done = await pollStatus(origin);
           if (!done && !cancelled) {
-            pollRef.current = setInterval(pollStatus, 2000);
+            pollRef.current = setInterval(() => pollStatus(origin), 2000);
           }
         }
       } catch (err) {
@@ -222,6 +231,29 @@ export function ResultPage() {
   }, [id, navigate, emailParam]);
 
   const handleReset = () => navigate('/');
+
+  const [isRerunning, setIsRerunning] = useState(false);
+  const [rerunError, setRerunError] = useState<string | null>(null);
+
+  const handleRunAgain = async (
+    url: string,
+    checks: string[],
+    email?: string,
+  ) => {
+    setIsRerunning(true);
+    setRerunError(null);
+    try {
+      const res = await startScan({ url, checks, ...(email ? { email } : {}) });
+      navigate(`/result/${res.scanId}`);
+    } catch (err) {
+      setRerunError(
+        err instanceof Error
+          ? err.message
+          : 'Failed to start scan. Please try again.',
+      );
+      setIsRerunning(false);
+    }
+  };
 
   if (state.phase === 'initializing') {
     return (
@@ -320,12 +352,29 @@ export function ResultPage() {
             Your previous results have expired. Please rerun the site to
             generate your fresh report.
           </p>
-          <Button
-            onClick={handleReset}
-            className='animate-slide-up [animation-delay:200ms] cursor-pointer'
-          >
-            ← Run Again
-          </Button>
+          {rerunError && (
+            <p className='text-sm text-red-400 mb-4 animate-fade-in'>
+              {rerunError}
+            </p>
+          )}
+          <div className='flex flex-col sm:flex-row gap-3 justify-center animate-slide-up [animation-delay:200ms]'>
+            <button
+              onClick={handleReset}
+              disabled={isRerunning}
+              className='border-2 border-background text-background hover:bg-background/10 font-medium py-2.5 px-5 transition-all duration-200 text-sm disabled:opacity-50 cursor-pointer'
+            >
+              Scan Another Website
+            </button>
+            <Button
+              onClick={() =>
+                handleRunAgain(state.url, state.checks, state.email)
+              }
+              disabled={isRerunning}
+              className='cursor-pointer'
+            >
+              {isRerunning ? 'Starting scan...' : 'Run Again'}
+            </Button>
+          </div>
         </div>
       </div>
     );

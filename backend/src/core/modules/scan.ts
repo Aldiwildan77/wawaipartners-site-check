@@ -224,6 +224,7 @@ export class ScanService {
   async getScanMeta(scanId: string): Promise<{
     serial: string;
     url: string;
+    email: string;
     status: "pending" | "running" | "completed" | "failed";
     checks: string[];
     completedAt: string;
@@ -249,6 +250,7 @@ export class ScanService {
         return {
           serial: scan.serial,
           url: scan.url,
+          email: scan.email,
           status: scan.status,
           checks,
           completedAt,
@@ -259,12 +261,13 @@ export class ScanService {
         logger.error("[ScanService] Error getting scan meta job info", err);
       }
 
-      return { serial: scan.serial, url: scan.url, status: scan.status, checks, completedAt };
+      return { serial: scan.serial, url: scan.url, email: scan.email, status: scan.status, checks, completedAt };
     }
 
     return {
       serial: scan.serial,
       url: scan.url,
+      email: scan.email,
       status: scan.status,
       checks,
       completedAt,
