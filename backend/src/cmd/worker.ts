@@ -105,7 +105,7 @@ async function startWorkers() {
   const maintenanceWorker = new Worker(
     QUEUE_NAMES.MAINTENANCE,
     async (_job: Job) => {
-      const truncated = await scanRepository.truncateOldResults(3);
+      const truncated = await scanRepository.truncateOldResults(env.RESULT_RETENTION_DAYS);
       logger.info("[MaintenanceWorker] Old results truncated", { truncated });
     },
     { connection: redisConnection, concurrency: 1, ...defaultWorkerOptions },
