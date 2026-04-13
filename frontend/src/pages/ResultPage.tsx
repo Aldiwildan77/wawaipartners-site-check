@@ -361,19 +361,19 @@ export function ResultPage() {
             <button
               onClick={handleReset}
               disabled={isRerunning}
-              className='border-2 border-background text-background hover:bg-background/10 font-medium py-2.5 px-5 transition-all duration-200 text-sm disabled:opacity-50 cursor-pointer'
+              className='text-background hover:bg-background/10 font-medium py-2.5 px-5 transition-all duration-200 text-sm disabled:opacity-50 cursor-pointer'
             >
-              Scan Another Website
+              Start New Scan
             </button>
-            <Button
+            <button
               onClick={() =>
                 handleRunAgain(state.url, state.checks, state.email)
               }
               disabled={isRerunning}
-              className='cursor-pointer'
+              className='border-2 border-background text-background hover:bg-background/10 font-medium py-2.5 px-5 transition-all duration-200 text-sm disabled:opacity-50 cursor-pointer'
             >
               {isRerunning ? 'Starting scan...' : 'Run Again'}
-            </Button>
+            </button>
           </div>
         </div>
       </div>
