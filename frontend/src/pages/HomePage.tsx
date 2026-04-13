@@ -226,6 +226,7 @@ export function HomePage() {
             onCheckToggle={handleCheckToggle}
             onSubmit={handleStartScan}
             availableChecks={AVAILABLE_CHECKS}
+            isLoading={emailSubmitting}
           />
         )}
 
