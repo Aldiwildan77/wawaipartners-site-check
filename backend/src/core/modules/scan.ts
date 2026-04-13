@@ -221,6 +221,57 @@ export class ScanService {
     logger.info("[ScanService] Email job queued", { scanId });
   }
 
+  async getScanMeta(scanId: string): Promise<{
+    serial: string;
+    url: string;
+    status: "pending" | "running" | "completed" | "failed";
+    checks: string[];
+    completedAt: string;
+    progress?: number;
+    queueLength?: number;
+  }> {
+    const scan = await this.repository.findByIdMeta(scanId);
+
+    if (!scan) {
+      throw new Error("Scan not found");
+    }
+
+    const checks = safeParse<string[]>(scan.checks) ?? [];
+    const completedAt = scan.completed_at ? scan.completed_at.toISOString() : new Date().toISOString();
+
+    if (scan.status === "pending" || scan.status === "running") {
+      try {
+        const job = await queueManager.getJob(this.crawlQueueName, scanId);
+        const counts = await queueManager.getJobCounts(this.crawlQueueName);
+        const queueLength = (counts.waiting ?? 0) + (counts.active ?? 0);
+        const progress = job ? await job.progress : 0;
+
+        return {
+          serial: scan.serial,
+          url: scan.url,
+          status: scan.status,
+          checks,
+          completedAt,
+          progress: typeof progress === "number" ? progress : 0,
+          queueLength,
+        };
+      } catch (err) {
+        logger.error("[ScanService] Error getting scan meta job info", err);
+      }
+
+      return { serial: scan.serial, url: scan.url, status: scan.status, checks, completedAt };
+    }
+
+    return {
+      serial: scan.serial,
+      url: scan.url,
+      status: scan.status,
+      checks,
+      completedAt,
+      progress: scan.status === "completed" ? 100 : undefined,
+    };
+  }
+
   async getJobStatus(scanId: string): Promise<{
     status: string;
     progress?: number;

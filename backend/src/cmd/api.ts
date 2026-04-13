@@ -185,6 +185,7 @@ async function startApiServer() {
   );
 
   await app.register(scan.handleScan.bind(scan));
+  await app.register(scan.handleGetScanMeta.bind(scan));
   await app.register(scan.handleGetScanStatus.bind(scan));
   await app.register(scan.handleGetScanResult.bind(scan));
   await app.register(scan.handleSubmitEmailScan.bind(scan));

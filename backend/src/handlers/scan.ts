@@ -116,6 +116,56 @@ class ScanHandler {
     );
   }
 
+  async handleGetScanMeta() {
+    const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
+
+    appRouter.get(
+      "/api/scan/:id/meta",
+      {
+        schema: {
+          tags: ["Scan"],
+          summary: "Get scan metadata without full results",
+          params: z.object({
+            id: z.string().uuid(),
+          }),
+          response: {
+            200: z.object({
+              serial: z.string(),
+              url: z.string(),
+              status: z.enum(["pending", "running", "completed", "failed"]),
+              checks: z.array(z.string()),
+              completedAt: z.string(),
+              progress: z.number().optional(),
+              queueLength: z.number().optional(),
+            }),
+            404: z.object({
+              message: z.string(),
+            }),
+            500: z.object({
+              message: z.string(),
+            }),
+          },
+        },
+      },
+      async (req, reply) => {
+        const { id } = req.params;
+
+        try {
+          const meta = await this.scanService.getScanMeta(id);
+          return reply.status(200).send(meta);
+        } catch (err) {
+          if (err instanceof Error && err.message === "Scan not found") {
+            return reply.status(404).send({ message: "Scan not found" });
+          }
+
+          logger.error("[ScanHandler] Request error", err as Error);
+
+          return reply.status(500).send({ message: "Error retrieving scan metadata" });
+        }
+      },
+    );
+  }
+
   async handleGetScanStatus() {
     const appRouter = this.app.withTypeProvider<ZodTypeProvider>();
 

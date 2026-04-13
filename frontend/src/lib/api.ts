@@ -102,6 +102,16 @@ export interface StatusResponse {
   queueLength?: number;
 }
 
+export interface ScanMetaResponse {
+  serial: string;
+  url: string;
+  status: 'pending' | 'running' | 'completed' | 'failed';
+  checks: string[];
+  completedAt: string;
+  progress?: number;
+  queueLength?: number;
+}
+
 export interface ScanResultResponse {
   serial: string;
   url: string;
@@ -118,6 +128,13 @@ export class EmailRequiredError extends Error {
   constructor() {
     super('Email not provided');
     this.name = 'EmailRequiredError';
+  }
+}
+
+export class ScanNotFoundError extends Error {
+  constructor() {
+    super('Scan not found');
+    this.name = 'ScanNotFoundError';
   }
 }
 
@@ -145,10 +162,23 @@ export async function startScan(request: ScanRequest): Promise<ScanResponse> {
   return response.json();
 }
 
+export async function getScanMeta(scanId: string): Promise<ScanMetaResponse> {
+  const response = await fetch(`${API_BASE}/api/scan/${scanId}/meta`);
+
+  if (!response.ok) {
+    if (response.status === 404) throw new ScanNotFoundError();
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.message || `Failed to get scan meta: ${response.statusText}`);
+  }
+
+  return response.json();
+}
+
 export async function getScanStatus(scanId: string): Promise<StatusResponse> {
   const response = await fetch(`${API_BASE}/api/scan/${scanId}/status`);
 
   if (!response.ok) {
+    if (response.status === 404) throw new ScanNotFoundError();
     const data = await response.json().catch(() => ({}));
     throw new Error(data.message || `Failed to get status: ${response.statusText}`);
   }
