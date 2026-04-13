@@ -17,9 +17,8 @@ interface ScanFormProps {
   onEmailChange: (email: string) => void;
   selectedChecks: string[];
   onCheckToggle: (checkId: string) => void;
-  onSubmit: () => void;
+  onSubmit: () => Promise<void>;
   availableChecks: Check[];
-  isLoading?: boolean;
 }
 
 export function ScanForm({
@@ -31,11 +30,11 @@ export function ScanForm({
   onCheckToggle,
   onSubmit,
   availableChecks,
-  isLoading: isLoadingProp,
 }: ScanFormProps) {
   const [urlTouched, setUrlTouched] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
   const [checksTouched, setChecksTouched] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   // Validation states
   const urlValid = isValidUrl(url);
@@ -44,15 +43,17 @@ export function ScanForm({
   const emailError = emailTouched && !emailValid && email.length > 0;
   const checksError = checksTouched && selectedChecks.length === 0;
 
-  const isLoading = isLoadingProp ?? false;
-
   // Form is valid if all required fields are filled and valid
   const isFormValid = urlValid && emailValid && selectedChecks.length > 0;
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     setChecksTouched(true);
-    if (isFormValid) {
-      onSubmit();
+    if (!isFormValid) return;
+    setIsLoading(true);
+    try {
+      await onSubmit();
+    } finally {
+      setIsLoading(false);
     }
   };
 
