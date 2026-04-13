@@ -7,6 +7,27 @@ import { extractLinks } from "./parser.js";
 import { fetchRobotsTxt, fetchSitemap } from "./robots.js";
 import { analyzeUI } from "./ui-advisor.js";
 import { isHtmlUrl, isSameRootDomain, isSubdomain, normalizeUrl } from "./url.js";
+/**
+ * Convert raw fetcher/Puppeteer error messages into short, user-friendly strings
+ * that are safe to surface in the UI and email reports.
+ */
+function normalizeCrawlError(msg) {
+    const lower = msg.toLowerCase();
+    if (lower.includes("navigation timeout") || lower.includes("timeout exceeded")) {
+        return "The website did not respond in time.";
+    }
+    if (lower.includes("fetch failed") || lower.includes("network error") || lower.includes("econnrefused") || lower.includes("enotfound")) {
+        return "Could not connect to the website.";
+    }
+    if (lower.includes("ssl") || lower.includes("tls") || lower.includes("certificate")) {
+        return "Could not establish a secure connection to the website.";
+    }
+    if (lower.includes("not html")) {
+        return "The URL does not point to a webpage.";
+    }
+    // Truncate long raw messages so they don't overflow the UI
+    return msg.length > 120 ? msg.substring(0, 120) + "…" : msg;
+}
 export async function crawl(startUrl, options) {
     const base = new URL(startUrl);
     const visited = new Set();
@@ -96,7 +117,7 @@ export async function crawl(startUrl, options) {
         }
         catch (err) {
             const msg = err.message;
-            crawlError = msg;
+            crawlError = normalizeCrawlError(msg);
             isBlocked = isBlockError(err);
             logger.warn("[crawler] Failed to fetch start URL", {
                 url: normalizedStartUrl,
