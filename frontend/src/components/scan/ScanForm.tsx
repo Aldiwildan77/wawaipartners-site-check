@@ -66,10 +66,14 @@ export function ScanForm({
         <h1 className='font-display text-2xl md:text-3xl lg:text-4xl font-bold text-background'>
           Web Page Counter & QA Assistant
         </h1>
-        <p className='text-background text-sm md:text-lg max-w-xl mx-auto px-2'>
-          Get a comprehensive assessment of any website sent directly to your
-          email.
-        </p>
+        <div className='space-y-1 px-2'>
+          <p className='text-background text-sm md:text-lg max-w-xl mx-auto px-2'>
+            Get a comprehensive assessment of any website
+          </p>
+          <p className='text-background text-sm md:text-lg max-w-xl mx-auto px-2'>
+            sent directly to your email.
+          </p>
+        </div>
       </div>
 
       {/* Input Container - Unified Clean Design */}
